@@ -1,0 +1,1562 @@
+/*
+ * POTVMS charts — chrome, marks, legend, tooltip and table view for App\Core\Chart
+ * (docs/design-system.md §3 "Data visualisation" and "Chart API").
+ *
+ * Rules: every colour is a token from tokens.css; no gradients; no inline styles (Chart emits classes and
+ * SVG geometry attributes only). The data is the only loud thing: gridlines are solid 1px hairlines, text
+ * wears text tokens, marks are thin. Motion is progressive (charts.js adds .is-pending / .is-revealed) and
+ * is switched off under prefers-reduced-motion.
+ *
+ * Geometry model: a chart <svg> has CSS padding for its axes; inside, x is a percentage of the plot and
+ * y is in pixels, so text, strokes and bar thickness keep true sizes at every width. The .pl-N / .pr-N
+ * classes (N × 8px) are the only per-chart layout values and come from the server. The calendar is the
+ * exception: its days are fixed 14px squares, right-anchored, and container queries choose how many weeks
+ * show (.cal-fit-N). The unit matrix (waffle) is HTML groups that wrap, each holding its own small SVG.
+ */
+
+/* ---------- Colour roles: fixed categorical order, de-emphasis, status, ordinal ramp ---------- */
+
+.s1 { --mark: var(--series-1); }
+.s2 { --mark: var(--series-2); }
+.s3 { --mark: var(--series-3); }
+.s4 { --mark: var(--series-4); }
+.s5 { --mark: var(--series-5); }
+.s-other { --mark: var(--series-other); }
+.st-good { --mark: var(--status-good); }
+.st-warning { --mark: var(--status-warning); }
+.st-serious { --mark: var(--status-serious); }
+.st-critical { --mark: var(--status-critical); }
+.ramp-1 { --mark: var(--ramp-1); }
+.ramp-2 { --mark: var(--ramp-2); }
+.ramp-3 { --mark: var(--ramp-3); }
+.ramp-4 { --mark: var(--ramp-4); }
+.ramp-5 { --mark: var(--ramp-5); }
+.mk-ink { --mark: var(--ink); --meter-track: var(--chart-track); }
+
+/* ---------- Figure ---------- */
+
+.chart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    min-width: 0;
+    margin: 0;
+    color: var(--text-body);
+    font-family: var(--font);
+}
+
+.chart--panel {
+    padding: var(--s-5);
+    background: var(--chart-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+}
+
+.chart-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin: 0;
+}
+
+.chart-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* The one panel title size (app.css §25: .section-head h2, .card h2 and this are all 18px bold). */
+.chart-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.chart-sub {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+}
+
+.chart-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    text-align: right;
+}
+
+.chart-summary-value {
+    color: var(--ink);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: proportional-nums;
+}
+
+.chart-summary-label {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+/* In a narrow block (a phone, a narrow .dash cell) the summary figure would squeeze the title into a
+   thin column: it drops below the title instead, as one inline figure ("16 requests in 6 months"). */
+@container block (max-width: 400px) {
+    .chart-head {
+        flex-wrap: wrap;
+        row-gap: var(--s-2);
+    }
+
+    .chart-heading { flex: 1 1 100%; }
+
+    .chart-summary {
+        flex-direction: row;
+        align-items: baseline;
+        gap: var(--s-2);
+        text-align: left;
+    }
+
+    .chart-summary-label { margin-top: 0; }
+}
+
+/* ---------- Legend: line keys for lines, rounded squares for bars, glyphs for status ---------- */
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    line-height: 1.3;
+}
+
+.chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.chart-key {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    overflow: visible;
+}
+
+.chart-key--line { width: 16px; }
+.chart-key--status { width: 16px; height: 16px; }
+
+.chart-key-rect { fill: var(--mark); }
+
+.chart-key-line {
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.chart-glyph {
+    fill: var(--mark);
+    stroke: var(--mark);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.chart-glyph-mark {
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chart-glyph-mark.is-ink { stroke: var(--ink); }
+.chart-glyph-mark.is-paper { stroke: var(--paper); }
+
+/* ---------- Plot ---------- */
+
+.chart-body {
+    position: relative;
+    min-width: 0;
+    container: chart-body / inline-size;
+}
+
+.chart-svg {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 16px 0 32px;
+    overflow: visible;
+    font-family: var(--font);
+}
+
+.chart-svg--caps { padding-top: 24px; }
+.chart-svg--rows { padding-top: 0; padding-bottom: 0; }
+
+/* Plot insets from the server (multiples of 8px). */
+.pl-0 { padding-left: 0; }
+.pl-1 { padding-left: 8px; }
+.pl-2 { padding-left: 16px; }
+.pl-3 { padding-left: 24px; }
+.pl-4 { padding-left: 32px; }
+.pl-5 { padding-left: 40px; }
+.pl-6 { padding-left: 48px; }
+.pl-7 { padding-left: 56px; }
+.pl-8 { padding-left: 64px; }
+.pl-9 { padding-left: 72px; }
+.pl-10 { padding-left: 80px; }
+.pl-11 { padding-left: 88px; }
+.pl-12 { padding-left: 96px; }
+.pl-13 { padding-left: 104px; }
+.pl-14 { padding-left: 112px; }
+.pl-15 { padding-left: 120px; }
+.pl-16 { padding-left: 128px; }
+.pl-17 { padding-left: 136px; }
+.pl-18 { padding-left: 144px; }
+.pl-19 { padding-left: 152px; }
+.pl-20 { padding-left: 160px; }
+.pr-0 { padding-right: 0; }
+.pr-1 { padding-right: 8px; }
+.pr-2 { padding-right: 16px; }
+.pr-3 { padding-right: 24px; }
+.pr-4 { padding-right: 32px; }
+.pr-5 { padding-right: 40px; }
+.pr-6 { padding-right: 48px; }
+.pr-7 { padding-right: 56px; }
+.pr-8 { padding-right: 64px; }
+.pr-9 { padding-right: 72px; }
+.pr-10 { padding-right: 80px; }
+.pr-11 { padding-right: 88px; }
+.pr-12 { padding-right: 96px; }
+.pr-13 { padding-right: 104px; }
+.pr-14 { padding-right: 112px; }
+.pr-15 { padding-right: 120px; }
+.pr-16 { padding-right: 128px; }
+.pr-17 { padding-right: 136px; }
+.pr-18 { padding-right: 144px; }
+.pr-19 { padding-right: 152px; }
+.pr-20 { padding-right: 160px; }
+
+.chart-svg text {
+    fill: var(--chart-text);
+    font-family: var(--font);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-gridline,
+.chart-baseline {
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+}
+
+.chart-gridline { stroke: var(--chart-grid); }
+.chart-baseline { stroke: var(--chart-axis); }
+
+/* Lines and areas (stretched plot; strokes do not scale). */
+.chart-line {
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.chart-area {
+    fill: var(--mark);
+    fill-opacity: 0.1;
+    stroke: none;
+}
+
+.chart-dot {
+    fill: var(--mark);
+    stroke: var(--chart-surface);
+    stroke-width: 2;
+}
+
+.chart-dot--sm { stroke-width: 1.5; }
+
+.chart-svg .chart-end {
+    fill: var(--chart-text-strong);
+    font-weight: var(--fw-semibold);
+}
+
+.chart-svg .chart-end-name {
+    fill: var(--text-body);
+    font-weight: var(--fw-medium);
+}
+
+/* Bars, columns and stacked segments. */
+.chart-bar,
+.chart-seg {
+    fill: var(--mark);
+}
+
+.chart-gap { fill: var(--chart-surface); }
+
+/* A period still in progress (Chart 'partial' / 'partialFrom': month, week or day to date). The mark is a
+   lighter step of its own colour with an outline in the full colour; a line's last segment is lighter and
+   ends in a hollow ring. The legend adds a neutral "To date" key, and the tooltip, table and description
+   say "(to date)", so the lighter tone never carries the meaning alone. */
+.chart-bar.is-partial,
+.chart-seg.is-partial {
+    fill: color-mix(in srgb, var(--mark) 32%, var(--chart-surface));
+    stroke: var(--mark);
+    stroke-width: 1.5;
+}
+
+.chart-line.is-partial { stroke: color-mix(in srgb, var(--mark) 45%, var(--chart-surface)); }
+
+.chart-dot.is-partial {
+    fill: var(--chart-surface);
+    stroke: var(--mark);
+    stroke-width: 2;
+}
+
+.chart-key-rect.is-partial,
+.chart-key-dot.is-partial {
+    fill: color-mix(in srgb, var(--chart-text) 22%, var(--chart-surface));
+    stroke: var(--chart-text);
+    stroke-width: 1.5;
+}
+
+.chart-key-dot.is-partial { fill: var(--chart-surface); }
+
+.chart-svg .chart-cap {
+    fill: var(--chart-text-strong);
+    font-weight: var(--fw-semibold);
+}
+
+.chart-svg .chart-cap--row { font-size: var(--fs-small); }
+
+.chart-svg .chart-cap.is-muted {
+    fill: var(--chart-text);
+    font-weight: var(--fw-medium);
+}
+
+.chart-svg .chart-rowlabel {
+    fill: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    font-variant-numeric: normal;
+}
+
+.chart-svg .chart-inlabel {
+    font-weight: var(--fw-semibold);
+    pointer-events: none;
+}
+
+.chart-svg .chart-inlabel.is-ink { fill: var(--ink); }
+.chart-svg .chart-inlabel.is-paper { fill: var(--paper); }
+
+/* Width tiers (Chart::TIERS): x labels are thinned per tier, in-segment labels appear only where they fit,
+   and a long row label (.chart-tiered) is shortened only in the tiers too narrow for it. Each label lists
+   the tiers it belongs to; the widest matching tier wins. */
+.chart-svg .chart-xtick,
+.chart-svg .chart-inlabel,
+.chart-svg .chart-tiered { display: none; }
+.chart-svg .xt-n,
+.chart-svg .lt-n { display: inline; }
+
+@container chart-body (min-width: 380px) {
+    .chart-svg .xt-n,
+    .chart-svg .lt-n { display: none; }
+    .chart-svg .xt-s,
+    .chart-svg .lt-s { display: inline; }
+}
+
+@container chart-body (min-width: 480px) {
+    .chart-svg .xt-s,
+    .chart-svg .lt-s { display: none; }
+    .chart-svg .xt-m,
+    .chart-svg .lt-m { display: inline; }
+}
+
+@container chart-body (min-width: 620px) {
+    .chart-svg .xt-m,
+    .chart-svg .lt-m { display: none; }
+    .chart-svg .xt-l,
+    .chart-svg .lt-l { display: inline; }
+}
+
+@container chart-body (min-width: 760px) {
+    .chart-svg .xt-l,
+    .chart-svg .lt-l { display: none; }
+    .chart-svg .xt-w,
+    .chart-svg .lt-w { display: inline; }
+}
+
+/* Series names at line ends need room: on narrow charts the legend carries identity instead. */
+@container chart-body (max-width: 479.98px) {
+    .chart-svg.has-end-names { padding-right: 16px; }
+    .chart-svg .chart-end-name { display: none; }
+}
+
+/* Emphasis while a mark is hovered or focused (charts.js sets .has-active / .is-active). */
+.chart.has-active .chart-bar:not(.is-active),
+.chart.has-active .chart-seg:not(.is-active) {
+    opacity: 0.4;
+}
+
+/* ---------- Pointer and keyboard layer ---------- */
+
+.chart-hits {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+}
+
+.chart-hit { outline: none; }
+
+.chart-hit-area {
+    fill: transparent;
+    stroke: transparent;
+    pointer-events: all;
+}
+
+/* Keyboard focus: a 2px ink outline round the whole data band (21:1 on the chart surface). */
+.chart-hit:focus-visible .chart-hit-area {
+    stroke: var(--ink);
+    stroke-width: 2;
+}
+
+.chart-crosshair {
+    stroke: var(--chart-text);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.chart-hover-dot {
+    fill: var(--mark);
+    stroke: var(--chart-surface);
+    stroke-width: 2;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.chart-hit:hover .chart-crosshair,
+.chart-hit:hover .chart-hover-dot,
+.chart-hit:focus-visible .chart-crosshair,
+.chart-hit:focus-visible .chart-hover-dot,
+.chart-hit.is-active .chart-crosshair,
+.chart-hit.is-active .chart-hover-dot {
+    opacity: 1;
+}
+
+/* ---------- Tooltip (one per page, built by charts.js) ---------- */
+
+.chart-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    min-width: 96px;
+    max-width: 280px;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    background: var(--ink);
+    box-shadow: var(--shadow-2);
+    color: var(--paper);
+    font-family: var(--font);
+    font-size: var(--fs-small);
+    line-height: 1.35;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.chart-tip.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.chart-tip-head {
+    margin-bottom: 2px;
+    color: var(--text-on-ink-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.chart-tip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    white-space: nowrap;
+}
+
+/* A plain fact in a readout (a date range, a note): no key, and it may wrap. */
+.chart-tip-row.is-plain {
+    align-items: baseline;
+    white-space: normal;
+}
+
+.chart-tip-row.is-total {
+    margin-top: 2px;
+    padding-top: 6px;
+    border-top: 1px solid var(--text-body);
+}
+
+.chart-tip-key {
+    flex: none;
+    width: 12px;
+    height: 3px;
+    border-radius: var(--r-pill);
+    background: var(--mark, var(--text-on-ink-muted));
+}
+
+.chart-tip-value {
+    color: var(--paper);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-tip-name {
+    overflow: hidden;
+    color: var(--text-on-ink-muted);
+    font-weight: var(--fw-medium);
+    text-overflow: ellipsis;
+}
+
+/* ---------- Table view: the WCAG twin of every chart ---------- */
+
+/* Scoped under .chart so the app's generic <details> disclosure style does not apply here. */
+.chart details.chart-table {
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--fs-small);
+}
+
+.chart details.chart-table[open] { padding: 0; }
+
+.chart details.chart-table > :not(summary) {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.chart details.chart-table > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s-2);
+    min-height: 32px;
+    margin: 0 0 0 calc(-1 * var(--s-3));
+    padding: 6px var(--s-3);
+    border-radius: var(--r-pill);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.chart details.chart-table[open] > summary { margin-bottom: 0; }
+
+.chart details.chart-table > summary::-webkit-details-marker { display: none; }
+
+.chart details.chart-table > summary::after { content: none; }
+
+.chart details.chart-table > summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin: 0 2px;
+    border-right: 1.75px solid currentColor;
+    border-bottom: 1.75px solid currentColor;
+    transform: rotate(-45deg);
+}
+
+.chart details.chart-table[open] > summary::before { transform: translate(0, -2px) rotate(45deg); }
+
+.chart details.chart-table > summary:hover {
+    background: var(--hover-light);
+    color: var(--ink);
+}
+
+.chart details.chart-table > summary:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Touch screens: the disclosure is a 44px target. */
+@media (pointer: coarse) {
+    .chart details.chart-table > summary { min-height: 44px; }
+}
+
+/* A panel in a .dash cell stretches to its row's height (app.css §25). "View as table" then stays right
+   under the plot, never below a gap: a column or line chart settles on the panel's baseline, so the spare
+   height is headroom above the plot and neighbouring x-axes line up; horizontal bars keep their rows under
+   the caption and the spare height falls below the link; an empty chart centres its message in it. */
+.chart.chart--panel > details.chart-table { margin-top: 0; }
+.chart--panel:is(.chart--vertical, .chart--line) > .chart-body { margin-top: auto; }
+
+.chart--panel > .chart-body:has(> .chart-empty) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.chart--panel > .chart-body > .chart-empty { flex: 1 0 auto; }
+
+.chart-table-wrap {
+    margin-top: var(--s-2);
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+}
+
+.chart-table table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text-body);
+}
+
+.chart-table th,
+.chart-table td {
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-table thead th {
+    background: var(--canvas);
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.chart-table thead th:first-child,
+.chart-table tbody th {
+    text-align: left;
+}
+
+.chart-table tbody th {
+    color: var(--ink);
+    font-weight: var(--fw-medium);
+}
+
+.chart-table tbody tr:last-child > * { border-bottom: 0; }
+
+.chart-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Empty state ---------- */
+
+.chart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    min-height: 200px;
+    padding: var(--s-5);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    text-align: center;
+}
+
+.chart-empty-art {
+    width: 144px;
+    max-width: 60%;
+    height: auto;
+}
+
+.chart-empty-text {
+    max-width: 36ch;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.chart-empty-axis,
+.chart-empty-line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chart-empty-axis { stroke: var(--chart-axis); }
+.chart-empty-line { stroke: var(--series-other); }
+.chart-empty-dot { fill: var(--series-1); stroke: var(--canvas); stroke-width: 2; }
+
+/* Inside a panel the panel is the box: no second plane. */
+.chart--panel .chart-empty {
+    background: transparent;
+}
+
+/* ---------- Stat tile ----------
+   Chart::statTile() emits the app's one stat family (.stat, .stat-label, .stat-figure, .stat-value,
+   .stat-trend, .stat-meta), styled in app.css §9. Only the delta pill and sparkline live here. */
+
+/* ---------- Delta pill ---------- */
+
+.chart-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    padding: 2px var(--s-2);
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--text-body);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.chart-delta.is-good { background: var(--zw-green-soft); color: var(--zw-green); }
+.chart-delta.is-bad { background: var(--zw-red-soft); color: var(--zw-red); }
+
+.chart-delta-arrow {
+    width: 8px;
+    height: 8px;
+    fill: currentColor;
+}
+
+/* ---------- Sparkline ---------- */
+
+.chart-spark {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 4px 6px 4px 0;
+    overflow: visible;
+}
+
+.chart-spark-line {
+    fill: none;
+    stroke: var(--series-other);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.chart-spark-dot {
+    fill: var(--series-1);
+    stroke: var(--chart-surface);
+    stroke-width: 2;
+}
+
+/* Today (or this week) so far: a lighter last segment and a hollow end, never a false "crash". */
+.chart-spark-line.is-partial { stroke: color-mix(in srgb, var(--series-other) 50%, var(--chart-surface)); }
+
+.chart-spark-dot.is-partial {
+    fill: var(--chart-surface);
+    stroke: var(--series-1);
+    stroke-width: 2;
+}
+
+/* ---------- Hero figure ---------- */
+
+.chart-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    min-width: 0;
+    font-family: var(--font);
+}
+
+.chart-hero-label {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-semibold);
+}
+
+.chart-hero-value {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(3rem, 2rem + 3.5vw, 4.5rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    font-variant-numeric: proportional-nums;
+}
+
+.chart-hero-sub .chart-delta {
+    margin-right: var(--s-2);
+    vertical-align: 1px;
+}
+
+.chart-hero-unit {
+    margin-left: 0.08em;
+    color: var(--text-body);
+    font-size: 0.5em;
+    font-weight: var(--fw-bold);
+    letter-spacing: 0;
+}
+
+.chart-hero-sub {
+    margin: var(--s-1) 0 0;
+    line-height: 1.6;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+/* ---------- Meter ---------- */
+
+.chart-meter {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+    font-family: var(--font);
+}
+
+.chart-meter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+}
+
+.chart-meter-label {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.chart-meter-value {
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: proportional-nums;
+}
+
+.chart-meter-svg {
+    display: block;
+    width: 100%;
+    height: 8px;
+    overflow: visible;
+}
+
+/* Track: neutral --chart-track under an ink meter; under a status or series fill, a light step of the
+   fill's own hue (derived from the token; fallback: the grid hairline tone). */
+.chart-meter-track {
+    fill: var(--chart-grid);
+    fill: var(--meter-track, color-mix(in srgb, var(--mark) 16%, var(--chart-surface)));
+}
+
+.chart-meter-fill { fill: var(--mark); }
+
+.chart-meter-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+.chart-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-body);
+    font-weight: var(--fw-semibold);
+}
+
+.chart-status .chart-key--status { width: 14px; height: 14px; }
+
+/* ---------- Calendar heatmap (Chart::calendar) ----------
+   Days are 14px squares on a 16px pitch (the 2px surface gap), Monday to Sunday down, weeks across, the
+   latest week on the right. Colour is the validated ordinal ramp (five steps); a day with none is the grid
+   hairline tone. The drawing is right-anchored, so a container too narrow for every week keeps the latest
+   ones: .cal-fit-39/-53 drop to the last 26 weeks below their own width, and every calendar longer than
+   13 weeks drops to the last 13 below 446px (a phone). The table view always lists every week. */
+
+.chart-cell { fill: var(--mark); }
+.chart-cell.is-zero,
+.chart-key-rect.is-zero { fill: var(--chart-grid); }
+
+/* Today so far ('includeToday'): a lighter step of its own colour with an outline, as a period to date. */
+.chart-cell.is-partial {
+    fill: color-mix(in srgb, var(--mark) 32%, var(--chart-surface));
+    stroke: var(--mark);
+    stroke-width: 1.5;
+}
+
+.chart-cell.is-zero.is-partial {
+    fill: var(--chart-surface);
+    stroke: var(--chart-axis);
+}
+
+.chart-cell.is-active {
+    stroke: var(--chart-text-strong);
+    stroke-width: 1.5;
+}
+
+.chart-cal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s-5) var(--s-7);
+}
+
+.chart-cal-main {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-3);
+    max-width: 100%;
+}
+
+.chart-cal-plot {
+    position: relative;
+    max-width: 100%;
+}
+
+.chart-cal-svg {
+    display: block;
+    overflow: visible;
+    font-family: var(--font);
+}
+
+.chart-cal-svg text {
+    fill: var(--chart-text);
+    font-family: var(--font);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.chart-cal-svg .chart-cal-month {
+    fill: var(--text-body);
+    font-weight: var(--fw-semibold);
+}
+
+.cal-only13,
+.cal-only26 { display: none; }
+
+@container chart-body (max-width: 877.98px) {
+    .cal-fit-53 .cal-old26 { display: none; }
+    .cal-fit-53 .cal-only26 { display: inline; }
+    .cal-fit-53 .chart-cal-svg { width: 446px; }
+}
+
+@container chart-body (max-width: 653.98px) {
+    .cal-fit-39 .cal-old26 { display: none; }
+    .cal-fit-39 .cal-only26 { display: inline; }
+    .cal-fit-39 .chart-cal-svg { width: 446px; }
+}
+
+@container chart-body (max-width: 445.98px) {
+    :is(.cal-fit-26, .cal-fit-39, .cal-fit-53) .cal-old13 { display: none; }
+    :is(.cal-fit-26, .cal-fit-39, .cal-fit-53) .cal-only26 { display: none; }
+    :is(.cal-fit-26, .cal-fit-39, .cal-fit-53) .cal-only13 { display: inline; }
+    :is(.cal-fit-26, .cal-fit-39, .cal-fit-53) .chart-cal-svg { width: 238px; }
+}
+
+/* The "Less … More" key: each step's square over its lower bound (the full range is read to assistive
+   technology). */
+.chart-cal-scale {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    color: var(--chart-text);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    line-height: 12px;
+}
+
+.chart-cal-keys {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-cal-keys li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 22px;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-cal-keys .chart-key {
+    width: 12px;
+    height: 12px;
+}
+
+/* The takeaway beside the calendar: busiest day, daily average, days with none. */
+.chart-cal-facts {
+    display: grid;
+    flex: 1 1 176px;
+    align-content: start;
+    gap: var(--s-4);
+    min-width: 0;
+    max-width: 320px;
+    margin: 0;
+}
+
+.chart-cal-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--line);
+}
+
+.chart-cal-facts dt {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.chart-cal-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.chart-cal-facts dd span {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0;
+}
+
+/* Below the calendar (a narrow card or a phone) the facts read as one row of three. */
+@container chart-body (max-width: 699.98px) {
+    .chart-cal-facts {
+        flex-basis: 100%;
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+        max-width: none;
+    }
+
+    .chart-cal-facts dd { font-size: var(--fs-body); }
+}
+
+/* On a phone (300px of chart and up) the row of three keeps columns only as wide as their words ("Days
+   with none" on one line) with the spare width between them, rather than wrapping two and one; below
+   300px it wraps as above. */
+@container chart-body (min-width: 300px) and (max-width: 499.98px) {
+    .chart-cal-facts {
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-between;
+        gap: var(--s-3);
+    }
+
+    .chart-cal-facts > div { padding-left: var(--s-3); }
+
+    .chart-cal-facts dd { font-size: var(--fs-ui); }
+}
+
+/* ---------- Unit matrix (Chart::waffle) ----------
+   One 14px rounded square per unit on a 16px pitch, grouped under small labels; the groups wrap with the
+   container. A group is one focusable target (.chart-waffle-hit) with a readout of its states. */
+
+.chart-waffle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s-5) var(--s-6);
+}
+
+.chart-waffle-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.chart-waffle-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    max-width: 16rem;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    line-height: 1.3;
+}
+
+.chart-waffle-label a {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 2px;
+}
+
+.chart-waffle-label a:hover { text-decoration-color: currentColor; }
+
+.chart-waffle-count {
+    flex: none;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-waffle-hit {
+    display: inline-flex;
+    width: max-content;
+    max-width: 100%;
+    min-height: 24px;
+    align-items: flex-start;
+    border-radius: var(--r-sm);
+    outline: none;
+    cursor: default;
+}
+
+/* Keyboard focus: the chart's 2px ink outline, clear of the units (a surface gap, then ink). */
+.chart-waffle-hit:focus-visible {
+    box-shadow: 0 0 0 3px var(--chart-surface), 0 0 0 5px var(--ink);
+}
+
+.chart.has-active .chart-waffle-hit:not(.is-active) { opacity: 0.45; }
+
+.chart-waffle-svg {
+    display: block;
+    overflow: visible;
+}
+
+.chart-waffle-none {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.chart-unit { fill: var(--mark); }
+
+.chart-unit.is-hollow {
+    fill: var(--chart-surface);
+    stroke: var(--mark);
+    stroke-width: 1.5;
+}
+
+.chart-unit.is-partial {
+    fill: color-mix(in srgb, var(--mark) 32%, var(--chart-surface));
+    stroke: var(--mark);
+    stroke-width: 1.5;
+}
+
+.chart-unit-mark {
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chart-unit-mark.is-ink { stroke: var(--ink); }
+.chart-unit-mark.is-paper { stroke: var(--paper); }
+.chart-unit-dot.is-ink { fill: var(--ink); }
+.chart-unit-dot.is-paper { fill: var(--paper); }
+
+.chart-key--unit {
+    width: 14px;
+    height: 14px;
+}
+
+.chart-legend-count {
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Timeline of windows (Chart::timeline) ----------
+   Label-over-bar rows on a shared date axis; bars ≤ 24px with 4px rounded ends, a solid "Today" rule,
+   what each window means now at its end. */
+
+/* Longhands: the right inset is the server's .pr-N (room for the end labels). The top inset holds the
+   "Today" label; the date axis sits in the 32px bottom inset, as on the other charts. */
+.chart-svg--timeline {
+    padding-top: 24px;
+}
+
+.chart-span { fill: var(--mark); }
+
+/* A window that has not started yet reads like a period to date: a lighter step with its outline. */
+.chart-span.is-upcoming {
+    fill: color-mix(in srgb, var(--mark) 32%, var(--chart-surface));
+    stroke: var(--mark);
+    stroke-width: 1.5;
+}
+
+.chart.has-active .chart-span:not(.is-active) { opacity: 0.4; }
+
+.chart-today {
+    stroke: var(--chart-text-strong);
+    stroke-width: 1.5;
+}
+
+.chart-svg .chart-today-label {
+    fill: var(--chart-text-strong);
+    font-weight: var(--fw-semibold);
+}
+
+/* Row labels and end labels keep a surface halo, so the Today rule never strikes through a word. 8px, not
+   4px: at phone widths a 1.5px rule can land between two glyphs ("Closed 1|3 Sep"), which 4px left open. */
+.chart-svg--timeline .chart-rowlabel,
+.chart-svg--timeline .chart-cap--end {
+    paint-order: stroke;
+    stroke: var(--chart-surface);
+    stroke-width: 8px;
+    stroke-linejoin: round;
+}
+
+.chart-svg .chart-cap--end {
+    fill: var(--chart-text-strong);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---------- Age pyramid (Chart::pyramid) ----------
+   Two groups on one scale, growing out from a centre rule: the left side leftwards, the right side rightwards,
+   the band label over the centre of its row, each side's value at its tip ("Fewer than 5" beside the centre
+   when a cell is suppressed, with no bar). The bars grow out from the centre. */
+.chart-svg--pyramid .chart-grow { transform-origin: 50% 0; }
+
+.chart-svg .chart-pyr-band {
+    fill: var(--chart-text-strong);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---------- Heat table (Chart::heatTable) ----------
+   Areas by measures. The figure is ink; a 12px swatch beside it carries the step of the ordinal ramp within
+   its column, so the table stays black and white first. A suppressed cell has no swatch and reads "<5". */
+.chart-heat-wrap {
+    margin: 0;
+}
+
+.chart .chart-heat {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart .chart-heat th,
+.chart .chart-heat td {
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    vertical-align: middle;
+}
+
+.chart .chart-heat thead th {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+    border-bottom-color: var(--line-strong);
+}
+
+.chart .chart-heat th:first-child { padding-left: 0; text-align: left; }
+.chart .chart-heat tbody tr:last-child th,
+.chart .chart-heat tbody tr:last-child td { border-bottom: 0; }
+
+.chart .chart-heat tbody th {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    min-width: 128px;
+}
+
+.chart-heat-sub {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.chart .chart-heat-cell {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.chart-heat-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: var(--s-2);
+    border-radius: 3px;
+    background: var(--mark);
+    vertical-align: -1px;
+}
+
+.chart-heat-swatch.is-zero { background: var(--chart-grid); }
+.chart .chart-heat-cell.is-total { font-weight: var(--fw-bold); }
+
+.chart .chart-heat-cell.is-missing {
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.chart .chart-heat-cell.is-withheld {
+    font-size: var(--fs-micro);
+    letter-spacing: 0.02em;
+}
+
+/* The selected area among its siblings (a ward or locality filter): a ring on its row header, not a fill. */
+.chart .chart-heat tbody tr.is-current th { box-shadow: inset 3px 0 0 var(--ink); padding-left: var(--s-3); }
+.chart .chart-heat tbody th a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.chart .chart-heat tbody th a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+
+.chart-heat-key .chart-legend-item { gap: var(--s-2); }
+
+.chart-heat-steps {
+    width: 68px;
+    height: 12px;
+    flex: none;
+}
+
+.chart-heat-step { fill: var(--mark); }
+
+.chart-heat-keynote { color: var(--text-muted); }
+
+.chart-heat-missing {
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Motion (progressive; screen only, never under reduced motion) ----------
+   Print always shows every chart and meter in its final state: the pending (hidden) state is scoped
+   to screen, and charts.js also reveals everything on beforeprint. */
+
+.chart-rise {
+    transform-box: view-box;
+    transform-origin: 0 100%;
+}
+
+.chart-grow {
+    transform-box: view-box;
+    transform-origin: 0 0;
+}
+
+.chart-meter-fill {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .chart.is-pending .chart-reveal { clip-path: inset(0 100% 0 0); }
+    .chart.is-pending .chart-rise { transform: scaleY(0); }
+    .chart.is-pending .chart-grow { transform: scaleX(0); }
+    .chart.is-pending .chart-dots,
+    .chart.is-pending .chart-ends { opacity: 0; }
+
+    .chart.is-revealed .chart-reveal { animation: chart-wipe 720ms var(--ease-out) both; }
+    .chart.is-revealed .chart-rise { animation: chart-rise 560ms var(--ease-out) both; }
+    .chart.is-revealed .chart-grow { animation: chart-grow 560ms var(--ease-out) both; }
+    .chart.is-revealed .chart-dots,
+    .chart.is-revealed .chart-ends { animation: chart-fade 240ms 480ms var(--ease) both; }
+
+    .chart.is-pending .chart-waffle-svg { opacity: 0; }
+    .chart.is-revealed .chart-waffle-svg { animation: chart-fade 400ms var(--ease) both; }
+
+    .chart-meter.is-pending .chart-meter-fill { transform: scaleX(0); }
+    .chart-meter.is-revealed .chart-meter-fill { animation: chart-grow 640ms var(--ease-out) both; }
+
+    .chart-bar,
+    .chart-seg,
+    .chart-span,
+    .chart-waffle-hit { transition: opacity var(--dur) var(--ease); }
+
+    .chart-tip { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast); }
+}
+
+@keyframes chart-wipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes chart-rise {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes chart-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes chart-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ---------- Forced colours: keep marks and focus visible ---------- */
+
+@media (forced-colors: active) {
+    .chart-bar,
+    .chart-seg,
+    .chart-dot,
+    .chart-key-rect,
+    .chart-cell,
+    .chart-unit,
+    .chart-span,
+    .chart-meter-fill { fill: CanvasText; }
+
+    .chart-cell.is-zero,
+    .chart-unit.is-hollow {
+        fill: Canvas;
+        stroke: CanvasText;
+    }
+
+    .chart-waffle-hit:focus-visible { box-shadow: none; outline: 2px solid Highlight; }
+    .chart-line,
+    .chart-key-line { stroke: CanvasText; }
+    .chart-hit:focus-visible .chart-hit-area { stroke: Highlight; }
+}
+
+/* ---------- Design gallery (app/Views/design/charts.php, shown at /_design) ---------- */
+
+.chart-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+    min-width: 0;
+    container: chart-gallery / inline-size;
+    font-family: var(--font);
+}
+
+.chart-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s-5);
+}
+
+.chart-gallery-grid > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.cg-wide,
+.cg-half,
+.cg-major {
+    display: flex;
+    flex-direction: column;
+}
+
+.cg-wide > .chart,
+.cg-half > .chart,
+.cg-major > .chart {
+    flex: 1;
+}
+
+.chart-gallery-panel {
+    padding: var(--s-5);
+    background: var(--chart-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+}
+
+.cg-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-6);
+}
+
+.cg-hero-spark { margin-top: auto; }
+
+.cg-tiles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+}
+
+/* Tiles share label / figure / meta rows, so figures line up across the pair. */
+.cg-tiles > .stat {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-height: 0;
+}
+
+.cg-tiles > .stat > :is(.stat-value, .stat-figure) {
+    align-self: start;
+}
+
+.cg-meters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+}
+
+.cg-palette {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+}
+
+.cg-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cg-swatches li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+.cg-swatch {
+    display: block;
+    width: 48px;
+    height: 28px;
+}
+
+@container chart-gallery (min-width: 560px) {
+    .cg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container chart-gallery (min-width: 880px) {
+    .cg-hero { grid-column: span 5; }
+    .cg-tiles { grid-column: span 7; }
+    .cg-half { grid-column: span 6; }
+    .cg-major { grid-column: span 7; }
+    .cg-minor { grid-column: span 5; }
+}

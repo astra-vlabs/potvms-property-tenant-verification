@@ -1,0 +1,137 @@
+{
+    "description": "Every fixture file under canonical/ and merkle/ with the sha256 of its text (LF line endings) and the length of each top-level array. Written by tests/js/generate-fixtures.mjs; tests/Unit/Chain/FixtureManifestTest.php and tests/js/fixtures.test.mjs assert that the files on disk are exactly these.",
+    "files": {
+        "canonical/generic.json": {
+            "sha256": "f95ce222228a2e3a32954cef27272869d61e5220265069f8d06d3fe1c8e8e37f",
+            "counts": {
+                "cases": 37
+            }
+        },
+        "canonical/keccak-random.json": {
+            "sha256": "d8c927cbf3142d5ca16b833e372f20e0271b0ba9509e0b407bcea559ea5d4922",
+            "counts": {
+                "cases": 200
+            }
+        },
+        "canonical/keccak.json": {
+            "sha256": "a4f1b49e0d30aecdc709b2a688e5571c84c4e1412fc0e13e440c4cfc2ba84769",
+            "counts": {
+                "vectors": 24,
+                "generated": 3
+            }
+        },
+        "canonical/keys.json": {
+            "sha256": "ea9b9725428e8e5d5cedd9b3abfc7fc8042c6fa548f792ead7a4b05b5aca3cb9",
+            "counts": {
+                "cases": 62
+            }
+        },
+        "canonical/records.json": {
+            "sha256": "ac344d56000bc5cec3d4b9314a54049b8eb0137de23b365de39d4d10c1e6fb97",
+            "counts": {
+                "cases": 22
+            }
+        },
+        "canonical/reject.json": {
+            "sha256": "37287d4ef3d39cae284a016d8807956e7bdafd7453c6ebf1598f9c9189e8a471",
+            "counts": {
+                "cases": 87
+            }
+        },
+        "canonical/utf8.json": {
+            "sha256": "a4c3b25f2fc0017254b3567974a4bb4c54406c6ef0bcee3752220ebfa95e86d9",
+            "counts": {
+                "cases": 520
+            }
+        },
+        "merkle/invalid.json": {
+            "sha256": "64001068af316a026194d893973a7d38f2cb21ddac0a69101a106c22d9d991cb",
+            "counts": {
+                "record_cases": 6,
+                "cases": 11
+            }
+        },
+        "merkle/tree-01.json": {
+            "sha256": "84fe449f1c8be8302a606c1efda80929d2e425db21c939d7de24b834b9e0ae8f",
+            "counts": {
+                "leaves": 1,
+                "proofs": 1,
+                "levels": 1
+            }
+        },
+        "merkle/tree-02.json": {
+            "sha256": "f5b8ce5bb138f4d4d64d6be16968fd84bf26ae8e7308da60dd3b670ce5ebdd00",
+            "counts": {
+                "leaves": 2,
+                "proofs": 2,
+                "levels": 2
+            }
+        },
+        "merkle/tree-03.json": {
+            "sha256": "7b6c52b7d5d28439537fbc1cadee7781f75361aa6c9046bdefe37531dbdf26b8",
+            "counts": {
+                "leaves": 3,
+                "proofs": 3,
+                "levels": 3
+            }
+        },
+        "merkle/tree-04-duplicate-leaves.json": {
+            "sha256": "e54b2fa0e2ec32d594a5252a6f9b72c6716fa4b37821b25cddad4d5a5c2f526b",
+            "counts": {
+                "leaves": 4,
+                "proofs": 4,
+                "levels": 3
+            }
+        },
+        "merkle/tree-04.json": {
+            "sha256": "28c420237efb1f4ace5c13c675982d8a81c2441832eff0d6784fb09f59b3888c",
+            "counts": {
+                "leaves": 4,
+                "proofs": 4,
+                "levels": 3
+            }
+        },
+        "merkle/tree-05-audit.json": {
+            "sha256": "75234abef72a44c6b4bb0ae51dfb80112581600838593e94f9dc390f40ad72e1",
+            "counts": {
+                "entries": 5,
+                "leaves": 5,
+                "proofs": 5,
+                "levels": 4
+            }
+        },
+        "merkle/tree-06-audit-stored-bytes.json": {
+            "sha256": "aa075b003c1889f5e3964d21b064b1d0868930f93f16a128c347e6d451c25199",
+            "counts": {
+                "entries": 6,
+                "leaves": 6,
+                "proofs": 6,
+                "levels": 4
+            }
+        },
+        "merkle/tree-07.json": {
+            "sha256": "b7e9ef1df1677d36e782fea95f0832394cecdc501087e448ae0cccec9d7e5708",
+            "counts": {
+                "leaves": 7,
+                "proofs": 7,
+                "levels": 4
+            }
+        },
+        "merkle/tree-08.json": {
+            "sha256": "8eade36a5759086d1c02953fccccba8c46009a0d2f6734803e1e959a4c7d4f40",
+            "counts": {
+                "leaves": 8,
+                "proofs": 8,
+                "levels": 4
+            }
+        },
+        "merkle/tree-33.json": {
+            "sha256": "33e227e9b81f439add85f4a17b72a90c1ea0af8fe565c11ab151461eaed308f5",
+            "counts": {
+                "leaves": 33,
+                "proofs": 33,
+                "levels": 7
+            }
+        }
+    }
+}

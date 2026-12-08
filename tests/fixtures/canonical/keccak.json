@@ -1,0 +1,175 @@
+{
+    "description": "Keccak-256 (original Keccak, 0x01 padding; NOT NIST SHA3-256). Expected values from js-sha3 0.9.3. input_utf8 is hashed as UTF-8 bytes, input_hex as raw bytes; generate.pattern \"mod251\" means byte i = i % 251, \"a\" means that many 0x61 bytes.",
+    "vectors": [
+        {
+            "name": "empty string (CHAIN-ARCHITECTURE.md §3)",
+            "input_utf8": "",
+            "length": 0,
+            "keccak256": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+        },
+        {
+            "name": "\"abc\" (CHAIN-ARCHITECTURE.md §3)",
+            "input_utf8": "abc",
+            "length": 3,
+            "keccak256": "0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45"
+        },
+        {
+            "name": "pangram",
+            "input_utf8": "The quick brown fox jumps over the lazy dog",
+            "length": 43,
+            "keccak256": "0x4d741b6f1eb29cb2a9b9911c82f56fa8d73b04959d3d9d222895df6c0b28aa15"
+        },
+        {
+            "name": "pangram with full stop",
+            "input_utf8": "The quick brown fox jumps over the lazy dog.",
+            "length": 44,
+            "keccak256": "0x578951e24efd62a3d63a86f7cd19aaa53c898fe287d2552133220370240b572d"
+        },
+        {
+            "name": "multi-byte UTF-8: Shona orthography and an em dash",
+            "input_utf8": "Nyasha Mùtasa — Ʋambe, Chiŋono, ɓaba, ɗama (Harare)",
+            "length": 58,
+            "keccak256": "0x80a7f5e122a5568f05668accf5122f273f41ac38038c775069d555c07e5f64d3"
+        },
+        {
+            "name": "multi-byte UTF-8: 4-byte code point",
+            "input_utf8": "𝐓endai Moyo",
+            "length": 14,
+            "keccak256": "0xe7550181ce6771b6a23ab195ac19a533b78f79aaeef5f26a61ecdc63dc9e3efd"
+        },
+        {
+            "name": "multi-byte UTF-8: NFD combining grave",
+            "input_utf8": "Mùtasa",
+            "length": 8,
+            "keccak256": "0x18795f01e374bba80f7ad9c29ccd0da4b937def6664bab6fca1c70b5cfd8ccdd"
+        },
+        {
+            "name": "a canonical record prefix",
+            "input_utf8": "{\"t\":\"property\",\"v\":1}",
+            "length": 22,
+            "keccak256": "0xf224cace488e662c538efd5327d1c3681aabce9b6196911b8b34d7a896d2f376"
+        },
+        {
+            "name": "1 bytes (rate is 136)",
+            "input_hex": "23",
+            "length": 1,
+            "keccak256": "0xace738c68088218d015fbdce138f062893d86818ac98932f7ce2907c5976fbde"
+        },
+        {
+            "name": "55 bytes (rate is 136)",
+            "input_hex": "9d84f4bccb436a28a93fe0670b6d84eda578f692dbd139be23e381acba3a2df69f699b63ac0727346b10d72edb632794bb2f86cdf54585",
+            "length": 55,
+            "keccak256": "0xafd05170a4cc8406a58450f2fa0c66b95ae513ac3caede1645adc4c45d2c5d36"
+        },
+        {
+            "name": "56 bytes (rate is 136)",
+            "input_hex": "f7196eb5fed3cda134f68b5e30f7094eb56cfd1ecb719bf4ba5d9eeeca99e4e030f85d4cef9eb368898054d773f4ee76e5cacea1a9094aec",
+            "length": 56,
+            "keccak256": "0xefea9ee4c03051bb0a7a187851ba3772d4a63a807f3fa671ddb476316d6f147f"
+        },
+        {
+            "name": "64 bytes (rate is 136)",
+            "input_hex": "40b0db8697e020d136cefea797f2e64bd83f0b5394c694fb4a1c60b4a52ee909ab80498e0b98b56ae935f700c08bd72c88a6a2a46276033548dab17f3ec4d31c",
+            "length": 64,
+            "keccak256": "0xe568d4987426c99d0c852f6e258c38f47bcbb768ce5f3d96b31779ea9a79c13e"
+        },
+        {
+            "name": "127 bytes (rate is 136)",
+            "input_hex": "83e6c029c3110b656c602279ff0558e00216752d44384251cb9cefcec9bcaa8252d4142443ecb4e90437eb7d60911533c4b0ebbee1cc99de6c1747f8db8c07b9e2e529ef06bfcca88c009bac4a7b8c4ef7b041fe99eab8cb88d5b8d4068efebcf0274c711ab2d475351c8ada7cbf3be6eae1cef15178d00ecaa4f2ddfb42ee",
+            "length": 127,
+            "keccak256": "0x4d0d099d25337c22f5f0263c3a21cb8110b5efb4d28d6079a80c88430ac58373"
+        },
+        {
+            "name": "128 bytes (rate is 136)",
+            "input_hex": "e498b0d61cf021c6d74778f971397e12800da9057fbf89186a5225064b87ddb78b2152437e2355e7a2b823d0c1e9982fe58b0d1c792688a580cac5b807146611b974dafb873b664ee934275df75f0fcf6bcb617e9f1f8a5c3f1c50c9b497af975dd3ddb30e953920f3193ce697bf5359179eba19f147c2724dfee458252b3fe9",
+            "length": 128,
+            "keccak256": "0x297704bb05ea54d5e54a218e50f0c200cf6178692461f19c3cb1992bade03820"
+        },
+        {
+            "name": "135 bytes (rate is 136)",
+            "input_hex": "8c6d9e6aef2d13f702cb2d3f0d1b9c4e105ae75833aae7e22d58e790d7fb4ee2704a060e1d7f6a9cf009d3563e73cee53f0470a328d704e43cfdfdede0a98b4b8c16437361332cbe436cb120d9ee3b081d34ab58b06011a2edd81e5655abcfe369bc75ad834309f8b982be4b88df108c2e5d254236b0866a37d32bc574df4d8b8e4c667390429d",
+            "length": 135,
+            "keccak256": "0xc816312263a32082b0b3d238f21816fdbee5b34c675a4bf36b88e673b969339a"
+        },
+        {
+            "name": "136 bytes (rate is 136)",
+            "input_hex": "06128e2aec31063b1d6c081c8e2855647e7c57c828e28c2350dfe5abac6a2cd5ebca464e8389941cba7b7ea781bfe28310bd2a7e379119f5a87db503a620dd44783db7d2333db6b28b473f2f3c4d591adf9a15e5a15623b57b698c4ed99a11279c99aee81adac4736d00808835f46229ecd4567a7f846b7097f7d034a80fe25f48a6b945933af699",
+            "length": 136,
+            "keccak256": "0x82ee901f38124620130aefe750fada2953ccbc7375288fe87d16a0a1e282e687"
+        },
+        {
+            "name": "137 bytes (rate is 136)",
+            "input_hex": "9ef8e5c1af4ed6974679b0c1d04673c2f8be92edfb5a8d687f011f7e9c309f06f02f4d60c1d6dbf220b76155fac28383126d9f13c0773f0338738534742c4e61e8e317d795b1fcdb603cae74442b9d559351a1ab4e9ba87f7c672fcb4815eeb165cf471b478925dbf4024bf51fdde13a9c41348134323d4d72561af18e13d8e69f077eb0bc2ada5935",
+            "length": 137,
+            "keccak256": "0xb0c204f225778ff0ea83a7003b4f5349455d4e7a625edf816395f0d3159a76dc"
+        },
+        {
+            "name": "200 bytes (rate is 136)",
+            "input_hex": "68d0816c3ff9c97fb07badc0a05259518629a50c3be610092c0e35cbe333428fea3e64c0fca4b11e459010a02f15b6c15b85bbd4ae4db06cb508d9ae3f1c0c64e477624f75fabdf8e78c4c6d267a1e50fac1c369b6d0b25b696f51186946c7c367c72b1d4cbe6203e3235c8df87d4f1aac0be9fa7d2d7adc2bb1c2926b222c9322fed605f6b9874cf7c5bc3330ff588154ae01e47b69afde1538c0da5e8b150259eae7e5f50e9c0712ddb42e29f1ad2903e0bcd1b10d68abc339f99824a760b571532fb6923e2162",
+            "length": 200,
+            "keccak256": "0x1c6c697534613a05458d7858d71f26db79271dcf790cf70de96c5d643866d64a"
+        },
+        {
+            "name": "271 bytes (rate is 136)",
+            "input_hex": "6a8cfa346f2edb6bc09a9c531b4d5509de25affdb69efdac8398725e2f39c342ac165146a5d2f120da73ea31ab9343c8e7b6f2f9879f11cd4cb8d74ba6fa797d99492cb09d3781d10f645e018c210a9f8c81965d1750308682da5e65db825b8f48ae8d2bd272a78f336263d4fd067194be6e7c00719c0332bec7ad5539576031234dc827c76bd4eeaf0a14f4b5207599f66f5522902bd7136482ef0f96200b95d99727c055a1ca2d1400e6a3095be9c617fcfa64f1f6a69f8ba7b69e1054febc02c98f184c5159d8707037f197d7185ebfb49123b570693e4f96d60742ae95e4b849cf89753c0ee6837290b48afe085d0c3cf76a54e653b811b975977e0295a14c7190af89a2afddd72157398949a9",
+            "length": 271,
+            "keccak256": "0x0ad2472b80e158ecd7f60eca090e6ad1a60adbaf02e6fd6fffa08a970931f2ca"
+        },
+        {
+            "name": "272 bytes (rate is 136)",
+            "input_hex": "2cbc051defb0f1ca465a9a36d0f3b6b3c90e1ccef96aa04759836c8a60deeac2e872b9564e5ed1df86e10696ca080c9f791a19504c409f7357eb5a5b49a4a3220c1cadd3ce1ba40d1c671a4b1a88ca6fd156453bf50e4076d29f0085580d97a654fe0efb9b76d584ea49be2697868f4d56b0ab4fedbb654197774349fbde397e1c841e528ad87e5b56b9d52cddc97572252c60d6271c09e4608f380d53ff13bcbb6007d2d5bdca11eaa875d49d0c89f64dd930ec82421dbc3e125955ed3fd18c048af02fc9d8decd112cb05a43fbe37e5e95fa0dbcf68298bb58c1f777e314bccf0f6e59be470d8668dd8aba94b88601dece9b188758b90608b2ec7d5e816c05cfd41f2065c54c3fb9dcf85b13320337",
+            "length": 272,
+            "keccak256": "0xbffa28c5bdd2011b00e7ee6261d2082e149e681207f3e84e764c174e09dda566"
+        },
+        {
+            "name": "273 bytes (rate is 136)",
+            "input_hex": "bf7777226820ba1ca649636e586f090f55e22e64a23a95a5939fb89e1faa0a0fb0a92d782d653faf5d73c08630552716781b72046a4e940174ec9c4e59101292708d7878021629e9a524a9555c9a334245df66f124cac5c8f9d91a22ac6d5bb4419c04739827778bd3e2abd00cfa727f64b7760542e95060b2304ef2d493dfb3b3a8aef7adadb4154ed875c56bec397d5409b304bb1dd72a616128c6b298cede3a492eea341dd26ec5cbd27ab3f06cbd6405d173c2ce00f53fee7826634dd7d451056042ff03dac3f737a9c14cb7c2ca70da726e4eb1ca110a40d7f14b70003598764aebedebb0096464950d2b4e48e6550b070989ba7739e15ba0b3bac9ee61be9b3327715811fb644f4e7c34f1339a4a",
+            "length": 273,
+            "keccak256": "0xe7a9dbc33371f938a55ace8739c1878287c9786d4da9af78eca3fe163f3096e7"
+        },
+        {
+            "name": "407 bytes (rate is 136)",
+            "input_hex": "70cedd0b418fa7f20d7755ecdc9be1ce4e1e53ef5c8c691a8e041f4bfb04aee32d54d6a8a8eb37c4bb4b4fe3f96e76b3d69149a1cf19ae254096694963c0153eafe6fe958b2187af1e37ecc39a2864edf1de6c69711819d7ca63381bab66b45a255d64784b36e48f063d225a778d79a97182e2e1f17a1447886e59fd82d24edd9be0da86481308e24a2ea375e3dff1d36d508a50c641d860e4d5f7027b97b4d1cc98d5b0ca2a634e023f240e8eb069d6a5553ba1632dec208fc292b37e9c3002111508f4d9280443637cb78167b2e56b07f741bcf52a8546ec78010b982d6392312515f82f957bbcb6b308662f4cc4e92de220564835bea5ed12b18854558a873e20f9e65b0391a0455f8634dec45775f4cba8942bfcc7304c2a73738218e4fe5200ab5db9f2114369ff0f317ca410820917dba6a9f77b4ba01e7e0a43a816a032fbc2f241ff806567af56bd1ff7a0f3c7e01b23fb4aa410f2a82370815d217ac80d33560ead29d6270a66949e020a3797abfdef8dd4b4257e2da0f63273a1066728e2452d44ce953caab279f2bf1aec381205ef55ea21",
+            "length": 407,
+            "keccak256": "0x5721f5ceaedad2104eb516c54c1c961746302b2c252646a58e0aeecf647ecc9c"
+        },
+        {
+            "name": "408 bytes (rate is 136)",
+            "input_hex": "8a4077e024d40388422987dbea2bfd824106f90e645f2685e1a6479a3cc1d134a877d18ac7be0dbaa7cf49e6a17ceb9751fdc1619f9dd6c2fb23aa5ef74bfe6dfa5138380755a4dce05739ed3d8cfaf7a3eb48141e3b67fd9b8fe59321812a90df995dce8d459d21c92e3060c8ac22ad68ef44898d55a1fe90c89ddbc6ea7038a0c7703f564258d3955f78979eb472771096e9841a569aaf5a80887c2034b8ce78b309bde0aecbf48a8b1f1ae85dc4bd870f05178ea8350858819785084cb88327bd7dccbc8d278609085cdfc4b3339cec12fa67cb65cedb472006cca49d8c6a1c0b747604cfa7a4be563e1227e6d4db74e1c1a48cd584772a4b8ab53ccb516257ed9a05caadff80137339ed3bb5f598121c19c2f4174c7aef37ec14a5ea7bf37a31e7465f95132e62cae407ef14fd06a74f425ad282c8dd9dcf6bff561627f58bb7f82bd74025b9427ae4aa8a6e99802ff0014557159b4e931eafa8351672af89213c42decda9715bd28777a0cfeb8a2befb1da5d52ec525ed0b51d9c510d976f2dce8eb598f3624440348ecb6ac9533a32b2060041d4a3",
+            "length": 408,
+            "keccak256": "0x3654efcfd91c8dc85eb05e18cbbea1882f9c9dfc537b2e38b74c2e62db8cabfc"
+        },
+        {
+            "name": "409 bytes (rate is 136)",
+            "input_hex": "32072b8fb0ae6f0c7a4a70acdb4bb651792dd8a7045f058baac8bacbe5f67cb26a9735ecf34954ca2789d84fd22e6f3633a0377371202fb9bf5aa3d803d57d76c54b70ac60be944f83437605d742e0abbac1b9cd5a70e0cde9a8326d58e22205f219c86a513efee391bf8f2e7a11c0ca1eed8c366b11af14945f865bc6622ea9f34d43a4920ba6923b75ea3ba956b7ac5ad32c71514465f4c57aa4cdcdfe38231d8fdbd45f9f21c39f0d6864600479d528e708c16ab537603fef0e0910de7df565af1e6b08541199094a25720151ceb353a2bd2770372e0418bcef7aa7ab8c6b09ac6ba28d22feee854199e78a2604524d3b8ddf90b5d379072a749d2856a2f8b1d2075a2df8bd74d6415b88efe232c36e9dc4c50810eb051baab89c9aa33fcc5ba0575ab205cabe877d57786d7497b99cdbd617d9f2a9041375dda2f8e297d2c7bac7f5c4ec294d819f0d154fe4c557c871579a612c39991b0a0ab76b2443afb55985e2ea5a85b9a4e5e221c9388895d2b193110c055dd472ced1dfa7ee3e9dacafa32f1831be201d74db7784f6622aca48ffe16e415780da",
+            "length": 409,
+            "keccak256": "0xc1be83770dd5aebf65b68d0bdac88e824ed308436113c255d03e3113430603eb"
+        }
+    ],
+    "generated": [
+        {
+            "name": "1 MiB: byte i is i mod 251",
+            "generate": {
+                "pattern": "mod251",
+                "length": 1048576
+            },
+            "keccak256": "0x2fd6b833d9e25ae8d7dda1c3ed07af04df131ce89010c888534d4e825e40e875"
+        },
+        {
+            "name": "one million ASCII \"a\"",
+            "generate": {
+                "pattern": "a",
+                "length": 1000000
+            },
+            "keccak256": "0xfadae6b49f129bbb812be8407b7b2894f34aecf6dbd1f9b0f0c7e9853098fc96"
+        },
+        {
+            "name": "2 KiB record-sized input: byte i is i mod 251",
+            "generate": {
+                "pattern": "mod251",
+                "length": 2048
+            },
+            "keccak256": "0x7011a2293052db045ce02a115cb73bbb7991fecb54f392f98bd026d59e0eaf59"
+        }
+    ]
+}

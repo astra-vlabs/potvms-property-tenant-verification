@@ -1,0 +1,150 @@
+{
+    "name": "5 audit entries",
+    "description": "Leaves are in batch order (audit_merkle_leaves.seq). Parents are keccak256(min(a,b) ‖ max(a,b)) over the raw 32-byte values; an odd node is promoted unchanged; a one-leaf root is the leaf. proofs[i] lists the sibling hashes from leaf i to the root (promotions contribute nothing), exactly what OpenZeppelin MerkleProof.verify expects. levels[0] is the leaves, the last level is [root]. Here each leaf is keccak256 of the RCS-1 bytes of the audit_entry record in entries (the same index).",
+    "entries": [
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "6abed0c1-4c5d-41af-8eb3-0b8395c7c125",
+            "actor_user_id": "d7cc04f6-a73d-464a-924b-4fc2ffe4c82b",
+            "actor_institution_id": null,
+            "actor_role": "tenant",
+            "action": "auth.login",
+            "subject_type": "user",
+            "subject_id": "c0d7b313-d35b-4508-8533-cb38ed4134d1",
+            "outcome": "success",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "192.168.1.20",
+            "user_agent": "Mozilla/5.0",
+            "context": null,
+            "created_at": "2026-09-26 10:00:00.000001"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "6106d864-7b46-4b0a-84e4-047e9363108f",
+            "actor_user_id": "dd4b60e8-c10b-43b5-86bf-3a5207fcd555",
+            "actor_institution_id": null,
+            "actor_role": "tenant",
+            "action": "tenancy.create",
+            "subject_type": "tenancy",
+            "subject_id": "bfaa4aa4-bd67-488e-9b18-6f12f0a14550",
+            "outcome": "success",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "192.168.1.21",
+            "user_agent": "Mozilla/5.0",
+            "context": null,
+            "created_at": "2026-09-26 10:00:05.250000"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "2191cdde-47ec-41d1-8d71-311e2ca8e8fc",
+            "actor_user_id": null,
+            "actor_institution_id": null,
+            "actor_role": "anonymous",
+            "action": "certificate.public_verify",
+            "subject_type": "certificate",
+            "subject_id": "d5711727-99f9-4c14-8609-647b9910d7b5",
+            "outcome": "success",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": null,
+            "user_agent": null,
+            "context": null,
+            "created_at": "2026-09-26 10:01:00.000000"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "6a6bb5fb-5516-4663-b084-4d54a6a0170c",
+            "actor_user_id": "d4cb251a-b963-45ca-aca9-d0f9268ff054",
+            "actor_institution_id": null,
+            "actor_role": "tenant",
+            "action": "zrp.request.submit",
+            "subject_type": "investigative_access_request",
+            "subject_id": "7b77ce1a-ded4-4757-ab2b-68649fa53c2f",
+            "outcome": "success",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "10.0.0.7",
+            "user_agent": "Mozilla/5.0",
+            "context": null,
+            "created_at": "2026-09-26 10:02:30.999999"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "9858a8c2-ad3d-40ee-8155-5d6b5d7e225b",
+            "actor_user_id": "85785ca9-6523-4b9e-84c3-cce73a91785a",
+            "actor_institution_id": null,
+            "actor_role": "tenant",
+            "action": "security.access_denied",
+            "subject_type": null,
+            "subject_id": null,
+            "outcome": "denied",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "203.0.113.9",
+            "user_agent": "Mozilla/5.0",
+            "context": "{\"route\":\"/admin/users\"}",
+            "created_at": "2026-09-26 10:03:00.500000"
+        }
+    ],
+    "leaves": [
+        "0xc623e6e0417431e6e0da246ac0f7a35afcd3e4038795cce4b4b44516de573dac",
+        "0x6ddec81b68536b6c9ffa62808be720abb37946b68ea0d998c6399b92e02e104b",
+        "0x817f7a9fbb85e34900ebe46ec131815ae3b3653a4b005dff47c20aafcab4f906",
+        "0xbdd986001fb4053cf4002a4d9fd85ea8290e889391acccc2622876244b61e7a8",
+        "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+    ],
+    "root": "0x2d13e254f1f6d10999d40e604c2b4a4322645686e09c59cdc4d8b4bfa2b92254",
+    "proofs": [
+        [
+            "0x6ddec81b68536b6c9ffa62808be720abb37946b68ea0d998c6399b92e02e104b",
+            "0xeaafc956cabc286c583efda0e1707617c0ceee49b371ac6d041dedd85471b3a0",
+            "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+        ],
+        [
+            "0xc623e6e0417431e6e0da246ac0f7a35afcd3e4038795cce4b4b44516de573dac",
+            "0xeaafc956cabc286c583efda0e1707617c0ceee49b371ac6d041dedd85471b3a0",
+            "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+        ],
+        [
+            "0xbdd986001fb4053cf4002a4d9fd85ea8290e889391acccc2622876244b61e7a8",
+            "0x419fc99570c2571d768c685713f8002917a4ec2593ea52c72214d37666dc38a5",
+            "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+        ],
+        [
+            "0x817f7a9fbb85e34900ebe46ec131815ae3b3653a4b005dff47c20aafcab4f906",
+            "0x419fc99570c2571d768c685713f8002917a4ec2593ea52c72214d37666dc38a5",
+            "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+        ],
+        [
+            "0x3f84c4638bcf9022e71c2ab7e36297a2e91142f5b747e24b6798fb4b0b02a629"
+        ]
+    ],
+    "levels": [
+        [
+            "0xc623e6e0417431e6e0da246ac0f7a35afcd3e4038795cce4b4b44516de573dac",
+            "0x6ddec81b68536b6c9ffa62808be720abb37946b68ea0d998c6399b92e02e104b",
+            "0x817f7a9fbb85e34900ebe46ec131815ae3b3653a4b005dff47c20aafcab4f906",
+            "0xbdd986001fb4053cf4002a4d9fd85ea8290e889391acccc2622876244b61e7a8",
+            "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+        ],
+        [
+            "0x419fc99570c2571d768c685713f8002917a4ec2593ea52c72214d37666dc38a5",
+            "0xeaafc956cabc286c583efda0e1707617c0ceee49b371ac6d041dedd85471b3a0",
+            "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+        ],
+        [
+            "0x3f84c4638bcf9022e71c2ab7e36297a2e91142f5b747e24b6798fb4b0b02a629",
+            "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+        ],
+        [
+            "0x2d13e254f1f6d10999d40e604c2b4a4322645686e09c59cdc4d8b4bfa2b92254"
+        ]
+    ]
+}

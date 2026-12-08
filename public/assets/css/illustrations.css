@@ -1,0 +1,476 @@
+/*
+ * POTVMS illustration system (docs/design-system.md §4). Load after tokens.css and app.css.
+ *
+ * The SVGs in app/Views/illustrations/*.php carry no colours of their own: every fill and
+ * stroke comes from the classes below, which only reference design tokens. One grammar for the
+ * whole family: 2px ink strokes with round caps and joins, flat paper objects on canvas grounds
+ * (a tile with a paper grid), one or two small flag-colour accents, no gradients, no shadows.
+ *
+ *   illustration('hero-verify', ['title' => 'Accessible name', 'class' => 'extra', 'animate' => true])
+ *   <svg class="il il-hero|il-spot|il-small">   640x480 hero, 320x240 spot, 240x180 empty/error
+ *   Each fills its container's width, capped (760 / 440 / 320px) so the 2px line never swells.
+ *
+ * Colour classes (inside the SVG only):
+ *   .il-stroke                   2px ink line, no fill
+ *   .il-paper                    paper object with a 2px ink outline
+ *   .il-canvas / .il-shade       ground tile, flat "lift" plane under an object
+ *   .il-ink / .il-green / .il-gold / .il-red / .il-white   solid fills (+ .il-stroke = ink outline)
+ *   .il-stroke-paper / -knock / -ink / -green / -red / -gold / -mute   stroke colour variants
+ *   .il-fill-paper               paper knock-out on a colour accent; .il-white inverts on ink
+ *   .il-grid                     the paper grid cut into ground tiles
+ *   .il-text / .il-text-ink (+ .il-text-lg)                 4px (6px) text bars on documents
+ *
+ * Surfaces: grounds step one tone deeper on canvas containers (.surface-canvas, .section-canvas,
+ * .card-canvas, .focus-panel-canvas, .empty-state, .error-art, .auth-split-panel, guest content, or
+ * .il-on-canvas); the whole drawing inverts to paper lines on black inside .section-ink, .card-ink,
+ * .focus-panel-ink, .ds-panel-ink or with .il-on-ink.
+ *
+ * The stripe ground: where the story's home stands (hero-verify, step-register-property) it stands
+ * on the four-colour brand stripe, echoing the logo: .il-green / .il-gold / .il-red / .il-ink blocks.
+ *
+ * Motion (progressive enhancement; screen only, only with prefers-reduced-motion: no-preference,
+ * and only once app.js has put .js on <html> and adds .is-visible / .is-inview to an .il in view;
+ * app.js reveals every drawing after 2.5s in any case):
+ *   .il-draw (+ pathLength="1")  the stroke draws in
+ *   .il-fade / .il-pop           fades or pops in after the drawing (stagger: .il-d1 … .il-d4)
+ *   .il-float / .il-float-alt    gentle ±4px drift
+ *   .il-shift / .il-shift-x      4px lift / slide when the parent .card, link or .il-hover is
+ *                                hovered or focused
+ * .il-static (animate => false) opts out. Without JavaScript, or with reduced motion, every
+ * illustration is fully drawn and still.
+ */
+
+/* ---------- Base and colour roles ---------- */
+.il {
+    --il-line: var(--ink);
+    --il-object: var(--paper);
+    --il-solid: var(--ink);
+    --il-bar: var(--line-strong);
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+}
+
+/* Each size is drawn for a render width (hero 640, spot 320, small 240). Past about 1.3x the
+   2px line swells, so a drawing never grows beyond these caps; it centres in wider frames. */
+.il.il-hero { max-width: min(100%, 760px); }
+.il.il-spot { max-width: min(100%, 440px); }
+.il.il-small { max-width: min(100%, 320px); }
+
+/* Paper containers: the ground is the canvas tone (the default). */
+.card,
+.auth-card,
+.section,
+.ds-panel,
+.il-gallery-item,
+.il-gallery-surface,
+.il-on-paper {
+    --il-ground: var(--canvas);
+    --il-shade: var(--hover);
+}
+
+/* Canvas containers: grounds step one tone deeper so the tile stays visible. */
+.is-guest .content,
+.surface-canvas,
+.section-canvas,
+.card-canvas,
+.focus-panel-canvas,
+.empty-state,
+.error-art,
+.auth-split-panel,
+.il-on-canvas {
+    --il-ground: var(--chip);
+    --il-shade: var(--hover);
+}
+
+/* ...unless the canvas plane was dropped for paper (empty states inside cards, the guest error
+   frame, workspace blocks). */
+.card .empty-state,
+.empty-state-compact,
+.is-guest .error-art,
+.focus-panel:not(.focus-panel-canvas, .focus-panel-ink),
+.record-hero {
+    --il-ground: var(--canvas);
+    --il-shade: var(--hover);
+}
+
+/* Black containers: the drawing inverts to paper lines on ink. */
+.section-ink .il,
+.card-ink .il,
+.ds-panel-ink .il,
+.focus-panel-ink .il,
+.il.il-on-ink {
+    --il-line: var(--paper);
+    --il-object: var(--ink);
+    --il-solid: var(--paper);
+    --il-bar: var(--text-muted);
+    --il-ground: var(--ink-raised);
+    --il-shade: var(--ink-lift);
+}
+
+/* ---------- Ground: the tile a drawing stands on ----------
+   'grid' (the paper grid cut into the tile: the public story's look), 'plain' (a flat tile) or 'none'
+   (only the objects and their shade planes). Workspaces default to plain, so a dashboard of drawings
+   does not read as one repeated grid-paper tile. illustration('x', ['ground' => 'grid|plain|none'])
+   adds .il-ground-grid / -plain / -none; every drawing's first two shapes are its tile (.il-canvas)
+   and grid (.il-grid). */
+.has-nav .il:not(.il-ground-grid) .il-grid,
+.il.il-ground-plain .il-grid,
+.il.il-ground-none .il-grid,
+.il.il-ground-none .il-canvas {
+    display: none;
+}
+
+/* ---------- Strokes ---------- */
+.il .il-stroke,
+.il .il-paper {
+    stroke: var(--il-line);
+    stroke-width: var(--il-sw, 2px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.il .il-stroke { fill: none; }
+.il .il-paper { fill: var(--il-object); }
+
+/* ---------- Flat fills (after the strokes: "il-stroke il-gold" = gold with an ink outline) ---------- */
+.il .il-canvas { fill: var(--il-ground, var(--canvas)); }
+.il .il-shade { fill: var(--il-shade, var(--hover)); }
+.il .il-white { fill: var(--il-object); }          /* knock-out on an ink solid */
+.il .il-fill-paper { fill: var(--paper); }          /* knock-out on a colour accent */
+.il .il-ink { fill: var(--il-solid); }
+.il .il-green { fill: var(--zw-green); }
+.il .il-gold { fill: var(--zw-gold); }
+.il .il-red { fill: var(--zw-red); }
+
+/* ---------- Stroke colour variants ---------- */
+.il .il-stroke-paper { stroke: var(--paper); }      /* knock-out on a colour accent: always paper */
+.il .il-stroke-knock { stroke: var(--il-object); }  /* knock-out on an ink solid: inverts with it */
+.il .il-stroke-ink { stroke: var(--ink); }          /* line on gold: always ink */
+.il .il-stroke-green { stroke: var(--zw-green); }
+.il .il-stroke-red { stroke: var(--zw-red); }
+.il .il-stroke-gold { stroke: var(--zw-gold-deep); }
+.il .il-stroke-mute { stroke: var(--il-bar); }
+
+/* Gold keeps an ink outline everywhere (it has no edge of its own on white). */
+.il .il-stroke.il-gold { stroke: var(--ink); }
+
+/* The paper grid cut into ground tiles. */
+.il .il-grid {
+    fill: none;
+    stroke: var(--il-object);
+    stroke-width: var(--il-sw, 2px);
+}
+
+/* The hero is drawn at 640 wide; on a phone it renders near half size, so its lines thicken
+   to stay at a visual 2px. */
+@media (max-width: 600px) {
+    .il.il-hero { --il-sw: 3px; }
+}
+
+/* ---------- Text bars on documents ---------- */
+.il .il-text,
+.il .il-text-ink {
+    fill: none;
+    stroke: var(--il-bar);
+    stroke-width: 4px;
+    stroke-linecap: round;
+}
+
+.il .il-text-ink { stroke: var(--il-line); }
+.il .il-text-lg { stroke-width: 6px; }
+
+/* ---------- Motion (progressive enhancement only) ----------
+   Screen only: print always shows every illustration fully drawn. app.js also forces the
+   revealed state after 2.5s, so a drawing can never stay hidden if the observer never fires. */
+@media screen and (prefers-reduced-motion: no-preference) {
+    /* pathLength="1": one dash the length of the path, then a longer gap. The hidden offset
+       parks the path in the middle of the gap, so no round cap of a dash end shows as a dot. */
+    .js .il:not(.il-static) .il-draw {
+        stroke-dasharray: 1 1.5;
+        stroke-dashoffset: 0;
+    }
+
+    .js .il:not(.il-static):not(.is-visible):not(.is-inview) .il-draw {
+        stroke-dashoffset: 1.25;
+    }
+
+    .js .il:not(.il-static):not(.is-visible):not(.is-inview) .il-fade,
+    .js .il:not(.il-static):not(.is-visible):not(.is-inview) .il-pop {
+        opacity: 0;
+    }
+
+    .js .il.is-visible:not(.il-static) .il-draw,
+    .js .il.is-inview:not(.il-static) .il-draw {
+        animation: il-draw var(--dur-draw) var(--ease-out) both;
+    }
+
+    .js .il.is-visible:not(.il-static) .il-fade,
+    .js .il.is-inview:not(.il-static) .il-fade {
+        animation: il-fade var(--dur-slow) var(--ease-out) calc(var(--dur-draw) * 0.4) both;
+    }
+
+    .js .il.is-visible:not(.il-static) .il-pop,
+    .js .il.is-inview:not(.il-static) .il-pop {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: il-pop var(--dur-slow) var(--ease-out) calc(var(--dur-draw) * 0.5) both;
+    }
+
+    .js .il:not(.il-static) .il-draw.il-d1,
+    .js .il:not(.il-static) .il-pop.il-d1,
+    .js .il:not(.il-static) .il-fade.il-d1 { animation-delay: 560ms; }
+
+    .js .il:not(.il-static) .il-draw.il-d2,
+    .js .il:not(.il-static) .il-pop.il-d2,
+    .js .il:not(.il-static) .il-fade.il-d2 { animation-delay: 800ms; }
+
+    .js .il:not(.il-static) .il-draw.il-d3,
+    .js .il:not(.il-static) .il-pop.il-d3,
+    .js .il:not(.il-static) .il-fade.il-d3 { animation-delay: 1040ms; }
+
+    .js .il:not(.il-static) .il-draw.il-d4,
+    .js .il:not(.il-static) .il-pop.il-d4,
+    .js .il:not(.il-static) .il-fade.il-d4 { animation-delay: 1280ms; }
+
+    .il:not(.il-static) .il-float,
+    .il:not(.il-static) .il-float-alt {
+        transform-box: fill-box;
+        animation: il-float 7s ease-in-out infinite;
+    }
+
+    .il:not(.il-static) .il-float-alt {
+        animation-duration: 8s;
+        animation-delay: -2.5s;
+    }
+
+    .il:not(.il-static) .il-shift,
+    .il:not(.il-static) .il-shift-x {
+        transform-box: fill-box;
+        transition: transform var(--dur-slow) var(--ease-out);
+    }
+
+    .card:hover .il:not(.il-static) .il-shift,
+    .card:focus-within .il:not(.il-static) .il-shift,
+    a:hover .il:not(.il-static) .il-shift,
+    a:focus-visible .il:not(.il-static) .il-shift,
+    .il-hover:hover .il:not(.il-static) .il-shift,
+    .il-hover:focus-within .il:not(.il-static) .il-shift {
+        transform: translateY(-4px);
+    }
+
+    .card:hover .il:not(.il-static) .il-shift-x,
+    .card:focus-within .il:not(.il-static) .il-shift-x,
+    a:hover .il:not(.il-static) .il-shift-x,
+    a:focus-visible .il:not(.il-static) .il-shift-x,
+    .il-hover:hover .il:not(.il-static) .il-shift-x,
+    .il-hover:focus-within .il:not(.il-static) .il-shift-x {
+        transform: translateX(4px);
+    }
+}
+
+@keyframes il-draw {
+    from { stroke-dashoffset: 1.25; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes il-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes il-pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes il-float {
+    0%, 100% { transform: translateY(4px); }
+    50% { transform: translateY(-4px); }
+}
+
+/* ---------- Gallery (app/Views/design/illustrations.php, shown at /_design) ---------- */
+.il-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: var(--s-7);
+}
+
+.il-gallery-spec {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.il-gallery-spec li {
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: var(--lh-body);
+}
+
+.il-gallery-spec strong {
+    display: block;
+    margin-bottom: var(--s-1);
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.il-gallery-group > h3 {
+    margin: 0 0 var(--s-1);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+}
+
+.il-gallery-group > p {
+    max-width: 68ch;
+    margin: 0 0 var(--s-4);
+    color: var(--text-body);
+    font-size: var(--fs-ui);
+}
+
+.il-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Columns follow the group size, so every row is complete. */
+.il-gallery-grid.il-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.il-gallery-grid.il-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.il-gallery-story .il-gallery-grid {
+    counter-reset: il-step;
+}
+
+.il-gallery-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    transition: border-color var(--dur) var(--ease);
+}
+
+.il-gallery-item:hover {
+    border-color: var(--line-strong);
+}
+
+.il-gallery-art {
+    display: block;
+    padding: var(--s-4) var(--s-4) 0;
+}
+
+.il-gallery-art > .il {
+    margin-inline: auto;
+}
+
+.il-gallery-item figcaption {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+}
+
+.il-gallery-item figcaption strong {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.il-gallery-item figcaption code {
+    padding: 0;
+    overflow-wrap: anywhere;
+    background: none;
+    box-shadow: none;
+    color: var(--text-muted);
+    font-family: var(--font);
+    font-size: var(--fs-micro);
+}
+
+.il-gallery-story .il-gallery-item figcaption strong::before {
+    counter-increment: il-step;
+    content: counter(il-step, decimal-leading-zero);
+    margin-right: var(--s-2);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.il-gallery-hero .il-gallery-art {
+    padding: var(--s-6) var(--s-5) var(--s-3);
+}
+
+.il-gallery-hero .il {
+    max-width: 640px;
+}
+
+.il-gallery-surfaces {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+}
+
+.il-gallery-surface {
+    margin: 0;
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+.il-gallery-surface.il-on-canvas {
+    border-color: var(--canvas);
+    background: var(--canvas);
+}
+
+.il-gallery-surface.is-ink {
+    border-color: var(--ink);
+    background: var(--ink);
+}
+
+.il-gallery-surface figcaption {
+    margin-top: var(--s-2);
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+.il-gallery-surface.is-ink figcaption {
+    color: var(--text-on-ink-muted);
+}
+
+@media (max-width: 760px) {
+    .il-gallery-spec,
+    .il-gallery-surfaces {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .il-gallery-grid,
+    .il-gallery-grid.il-cols-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s-3);
+    }
+
+    .il-gallery-art {
+        padding: var(--s-3) var(--s-3) 0;
+    }
+
+    .il-gallery-item figcaption {
+        padding: var(--s-2) var(--s-3) var(--s-3);
+    }
+}

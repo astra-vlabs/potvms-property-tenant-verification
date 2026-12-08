@@ -1,0 +1,23 @@
+{
+  "name": "potvms-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "POTVMS Phase 5 blockchain integrity layer: Solidity contracts, Hardhat tests and deployment (no personal data on chain).",
+  "license": "UNLICENSED",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:gas": "cross-env REPORT_GAS=1 hardhat test",
+    "coverage": "hardhat coverage",
+    "deploy:ganache": "hardhat run scripts/deploy.js --network ganache",
+    "deploy:local": "hardhat run scripts/deploy.js --network hardhat"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.0.0",
+    "chai": "^4.2.0",
+    "cross-env": "^7.0.3",
+    "ethers": "^6.4.0",
+    "hardhat": "^2.22.0"
+  }
+}

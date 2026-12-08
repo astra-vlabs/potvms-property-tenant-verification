@@ -1,0 +1,99 @@
+﻿/vendor/
+/config/env.php
+/storage/logs/*
+/storage/documents/*
+/storage/certificates/*
+/storage/backups/*
+/storage/cache/*
+/storage/sessions/
+!/storage/*/.gitkeep
+/.phpunit.cache/
+/.phpunit.result.cache
+/coverage/
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+/storage/mail.log
+/storage/mail.log.*
+/storage/snapshots/
+
+# Docker Compose overrides (may hold MAIL_PASSWORD)
+/.env
+
+# Phase 5 chain layer (Node only in contracts/, bridge/, indexer/)
+node_modules/
+/contracts/artifacts/
+/contracts/cache/
+/contracts/coverage/
+/contracts/coverage.json
+/contracts/typechain-types/
+/bridge/.env
+/indexer/.env
+/storage/chain/
+# A second development instance keeps its chain state next to its own CHAIN_DEPLOYMENT_PATH (CHAIN-ARCHITECTURE.md Â§19.2)
+/storage/chain-*/
+
+# Generated household / member proof PDFs (rebuilt from the database; personal data)
+/storage/household-por/
+
+# One-click launcher (start.bat): its state, settings overlay, PID records and logs
+/storage/launcher/
+
+# >>> AstraMinds safety block (do not remove) >>>
+# AI-agent instruction files and local tooling are never published
+CLAUDE.md
+.claude/
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+secrets.h
+# Runtime data, databases, logs, backups
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.bak
+*.dump
+instance/
+storage/
+logs/
+.run/
+.runtime/
+.launcher/
+.tuckpay/
+# Dependencies and build output
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.dart_tool/
+.gradle/
+.pio/
+build/
+dist/
+release/
+*.apk
+*.aab
+*.exe
+*.msi
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# <<< AstraMinds safety block <<<
+# Project-specific exclusions (datasets, dumps, archives)
+/database/potvms*.sql
+

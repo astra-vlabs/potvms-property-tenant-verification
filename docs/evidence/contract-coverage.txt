@@ -1,0 +1,42 @@
+POTVMS contract test coverage (docs/CHAIN-ARCHITECTURE.md §5; dissertation Chapter 5 evidence)
+
+Command:    cd contracts && npx hardhat coverage
+Generated:  2026-09-26T07:37:16.368Z
+Tooling:    hardhat 2.29.1, solidity-coverage 0.8.17, solc 0.8.24 (evmVersion shanghai),
+            @openzeppelin/contracts 5.6.1
+Tests:      233 passing, 0 failing (contracts/test/*.test.js)
+Target:     >= 90% statements, branches, functions and lines
+
+--------------------------|----------|----------|----------|----------|----------------|
+File                      |  % Stmts | % Branch |  % Funcs |  % Lines |Uncovered Lines |
+--------------------------|----------|----------|----------|----------|----------------|
+ contracts/               |      100 |      100 |      100 |      100 |                |
+  AuditAnchor.sol         |      100 |      100 |      100 |      100 |                |
+  CertificateRegistry.sol |      100 |      100 |      100 |      100 |                |
+  InvestigativeAccess.sol |      100 |      100 |      100 |      100 |                |
+  POTVMSRegistry.sol      |      100 |      100 |      100 |      100 |                |
+  PropertyAnchor.sol      |      100 |      100 |      100 |      100 |                |
+  TenancyAttestation.sol  |      100 |      100 |      100 |      100 |                |
+ contracts/base/          |      100 |      100 |      100 |      100 |                |
+  RegistryClient.sol      |      100 |      100 |      100 |      100 |                |
+--------------------------|----------|----------|----------|----------|----------------|
+All files                 |      100 |      100 |      100 |      100 |                |
+--------------------------|----------|----------|----------|----------|----------------|
+
+Totals (from contracts/coverage.json):
+  Statements  344/344
+  Branches    422/422
+  Functions   106/106
+  Lines       476/476
+
+Test cases exercised: TC14 (no overlapping tenancies per space, enforced by the contract; a space is always
+taken within its own property), TC29 (only the named tenant confirms, and only the proposal it was shown),
+TC31 (verification by a wallet-less eth_call from the QR token, plus provenanceOf), TC32 (the requesting
+officer can never decide, extend or revoke its own request; the supervisor decides only the request it
+reviewed), TC33 (Merkle proofs: valid, deliberately invalid, tampered entry, unanchored and voided roots,
+and every proof in tests/fixtures/merkle/*.json), TC34 (expired, revoked, revoked by tenancy end versus
+expired before the end, via evm_increaseTime; a revoked or expired certificate never becomes valid again).
+
+Security review regressions: contracts/test/security-review.test.js replays each stage 2 review probe
+(F1-F14) against the fixed contracts and asserts the fixed behaviour; its final block keeps the attacks
+the contracts already withstood.

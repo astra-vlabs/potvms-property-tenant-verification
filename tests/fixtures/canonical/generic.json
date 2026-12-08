@@ -1,0 +1,680 @@
+{
+    "description": "RCS-1 canonical serialisation cases (CHAIN-ARCHITECTURE.md §3). input is the JSON object; canonical is the exact UTF-8 text the canonicaliser must produce; keccak256 is keccak256 of those bytes. Objects decode as objects in both languages (PHP: json_decode without assoc, so {} stays an object).",
+    "cases": [
+        {
+            "name": "empty object",
+            "input": {},
+            "canonical": "{}",
+            "keccak256": "0xb48d38f93eaa084033fc5970bf96e559c33c4cdc07d889ab00b4d63f9590739d"
+        },
+        {
+            "name": "flat strings, keys out of order",
+            "input": {
+                "b": "2",
+                "a": "1",
+                "c": "3"
+            },
+            "canonical": "{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"}",
+            "keccak256": "0x03ac1b3d5a307d06712dc26445d0c440dc1f6a8118b6980d27080bd860653045"
+        },
+        {
+            "name": "key-order traps: case, digits, underscore, prefixes",
+            "input": {
+                "0": 9,
+                "9": 11,
+                "10": 10,
+                "a": 1,
+                "B": 2,
+                "aa": 3,
+                "a_b": 4,
+                "A": 5,
+                "_": 6,
+                "a0": 7,
+                "Z": 8
+            },
+            "canonical": "{\"0\":9,\"10\":10,\"9\":11,\"A\":5,\"B\":2,\"Z\":8,\"_\":6,\"a\":1,\"a0\":7,\"a_b\":4,\"aa\":3}",
+            "keccak256": "0xb6af7eb8d656012e04b32a9c3d842656cc8ebda9c6166ad8d1ad6db57fc84f68"
+        },
+        {
+            "name": "key-order trap: prefixes sort before extensions",
+            "input": {
+                "abcd": 4,
+                "abc": 3,
+                "ab": 2,
+                "a": 1
+            },
+            "canonical": "{\"a\":1,\"ab\":2,\"abc\":3,\"abcd\":4}",
+            "keccak256": "0xa68fb22497b88212222f799cbe3f1dff7bb7fc72b7471d10e815610e06723562"
+        },
+        {
+            "name": "key-order trap: UTF-16 code units, not UTF-8 bytes (non-BMP before U+E000)",
+            "input": {
+                "ｱ": 1,
+                "𝐀": 2,
+                "": 3,
+                "z": 4,
+                "é": 5
+            },
+            "canonical": "{\"z\":4,\"é\":5,\"𝐀\":2,\"\":3,\"ｱ\":1}",
+            "keccak256": "0x33bf77e38943a3632332cd6ef82335ed79f986006ccae2a22e4d841a58d7b88a"
+        },
+        {
+            "name": "key-order trap: accented and plain letters",
+            "input": {
+                "É": 1,
+                "e": 2,
+                "E": 3,
+                "é": 4
+            },
+            "canonical": "{\"E\":3,\"e\":2,\"É\":1,\"é\":4}",
+            "keccak256": "0xee255225411e28f88c177bb23ac1520f7f83cb293971d3d359b0dd9189d7c1f9"
+        },
+        {
+            "name": "keys containing quote, backslash and newline are escaped and sorted by raw code unit",
+            "input": {
+                "a\"b": 1,
+                "a\\b": 2,
+                "a\nb": 3
+            },
+            "canonical": "{\"a\\nb\":3,\"a\\\"b\":1,\"a\\\\b\":2}",
+            "keccak256": "0x3105151d3ee30508d0dd0898a8cfe0cd2f465d061d5a097d8c201d82f1de3fdc"
+        },
+        {
+            "name": "empty key and empty string value",
+            "input": {
+                "": "",
+                "a": ""
+            },
+            "canonical": "{\"\":\"\",\"a\":\"\"}",
+            "keccak256": "0x3e3f225cad211c572be9efbefa0f35029920fd2aecc4957f14acce449586e72b"
+        },
+        {
+            "name": "explicit nulls are kept",
+            "input": {
+                "a": null,
+                "b": [
+                    null,
+                    null
+                ],
+                "c": {
+                    "d": null
+                }
+            },
+            "canonical": "{\"a\":null,\"b\":[null,null],\"c\":{\"d\":null}}",
+            "keccak256": "0x37e439f4f3ba61f4d394873bd58ee3e306c1c847ad4cccff835138ac23f7f0a1"
+        },
+        {
+            "name": "booleans",
+            "input": {
+                "t": true,
+                "f": false
+            },
+            "canonical": "{\"f\":false,\"t\":true}",
+            "keccak256": "0xd656c23d6bfdb9e43e789b0f061f1cf491a83cef515d834d3008107171093205"
+        },
+        {
+            "name": "integer edges within ±(2^53−1)",
+            "input": {
+                "max": 9007199254740991,
+                "min": -9007199254740991,
+                "zero": 0,
+                "one": 1,
+                "neg": -1,
+                "big": 1234567890123
+            },
+            "canonical": "{\"big\":1234567890123,\"max\":9007199254740991,\"min\":-9007199254740991,\"neg\":-1,\"one\":1,\"zero\":0}",
+            "keccak256": "0x1de52772519f65fba734da67aa3f7dbdcf7f79e6d1ac85756c3e01f46c5fcdb8"
+        },
+        {
+            "name": "negative zero is written as 0",
+            "input": {
+                "nz": -0
+            },
+            "canonical": "{\"nz\":0}",
+            "keccak256": "0x8fb6610e18a03d349748bb2ff87dd6052656a3126be28bab37dedf7bf27c768b"
+        },
+        {
+            "name": "negative zero inside an array",
+            "input": {
+                "list": [
+                    -0,
+                    0,
+                    9007199254740991,
+                    -9007199254740991
+                ]
+            },
+            "canonical": "{\"list\":[0,0,9007199254740991,-9007199254740991]}",
+            "keccak256": "0xf85bb9f1c8b859eaa4a21d8f5c673db624b88ff72046c5c8c7779c948ae42baa"
+        },
+        {
+            "name": "quotes and backslashes",
+            "input": {
+                "q": "say \"hi\"",
+                "bs": "C:\\path\\to",
+                "mix": "\\\"\\"
+            },
+            "canonical": "{\"bs\":\"C:\\\\path\\\\to\",\"mix\":\"\\\\\\\"\\\\\",\"q\":\"say \\\"hi\\\"\"}",
+            "keccak256": "0x92ec89fcbffcdebc233f03fc2157ad475b945737d6431ffcc0c1096be18e2037"
+        },
+        {
+            "name": "every C0 control character plus DEL",
+            "input": {
+                "s": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f"
+            },
+            "canonical": "{\"s\":\"\\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007\\b\\t\\n\\u000b\\f\\r\\u000e\\u000f\\u0010\\u0011\\u0012\\u0013\\u0014\\u0015\\u0016\\u0017\\u0018\\u0019\\u001a\\u001b\\u001c\\u001d\\u001e\\u001f\"}",
+            "keccak256": "0xe9175c7f01c86517f1f29821d6d4553f8200b345ffd278c82452daf111863c53"
+        },
+        {
+            "name": "short escapes one by one",
+            "input": {
+                "b": "\b",
+                "f": "\f",
+                "n": "\n",
+                "r": "\r",
+                "t": "\t"
+            },
+            "canonical": "{\"b\":\"\\b\",\"f\":\"\\f\",\"n\":\"\\n\",\"r\":\"\\r\",\"t\":\"\\t\"}",
+            "keccak256": "0xcb47c8eef161da443dc2b989b01aabc2dbb121927c6acb3728be8c1392013a74"
+        },
+        {
+            "name": "forward slash is not escaped",
+            "input": {
+                "url": "https://potvms.test/verify/abc/def"
+            },
+            "canonical": "{\"url\":\"https://potvms.test/verify/abc/def\"}",
+            "keccak256": "0x574a5eb6f9a83c8cd69e2e03bc0ce7446060cf4732a78c8db67b1c7da0eacb55"
+        },
+        {
+            "name": "non-ASCII is not escaped: Shona and Ndebele names",
+            "input": {
+                "name": "Nyasha Mùtasa",
+                "city": "Chitungwiza",
+                "ndebele": "Sipho Ndlovu-Ncube"
+            },
+            "canonical": "{\"city\":\"Chitungwiza\",\"name\":\"Nyasha Mùtasa\",\"ndebele\":\"Sipho Ndlovu-Ncube\"}",
+            "keccak256": "0x5032c082ab07b139661b441759fe25c559235f2ded1459b633dc14e58ad4043e"
+        },
+        {
+            "name": "historic Shona orthography letters",
+            "input": {
+                "letters": "Ʋ ʋ ŋ Ŋ ɓ ɗ ȿ ʃ ʒ",
+                "surname": "Chiŋono"
+            },
+            "canonical": "{\"letters\":\"Ʋ ʋ ŋ Ŋ ɓ ɗ ȿ ʃ ʒ\",\"surname\":\"Chiŋono\"}",
+            "keccak256": "0xc33a4d67ac61483c27482f345473ccfdde7b7949383268e63330ada7ac5d5ef6"
+        },
+        {
+            "name": "typographic quotes and dashes are not escaped",
+            "input": {
+                "note": "Ngiyabonga — “quoted” ‘single’ … Bulawayo"
+            },
+            "canonical": "{\"note\":\"Ngiyabonga — “quoted” ‘single’ … Bulawayo\"}",
+            "keccak256": "0x01c662c825f0f8a43ce4a9a76a5fcb55520d0696e5df4ad80525f0ecbfb40d32"
+        },
+        {
+            "name": "U+2028 and U+2029 are not escaped (JCS, unlike json_encode)",
+            "input": {
+                "ls": "line separator",
+                "ps": "para separator"
+            },
+            "canonical": "{\"ls\":\"line separator\",\"ps\":\"para separator\"}",
+            "keccak256": "0x4fdca4f3c5af43ddb79e2e85d18d0a635f7b668fb1a17cd571e11bfbedaef6db"
+        },
+        {
+            "name": "zero-width characters and BOM are not escaped",
+            "input": {
+                "zw": "a​b‍c﻿d"
+            },
+            "canonical": "{\"zw\":\"a​b‍c﻿d\"}",
+            "keccak256": "0x687657478a0611adeeb01c04cc4a6f14f6399855ff1ba7ec0bd97c522a791f43"
+        },
+        {
+            "name": "4-byte code point in a value",
+            "input": {
+                "name": "𝐓endai"
+            },
+            "canonical": "{\"name\":\"𝐓endai\"}",
+            "keccak256": "0x7b48deeb9de0a0c20b558b407de454bba5b91dda7e5e9acd8877d0950364c2f0"
+        },
+        {
+            "name": "NFC composed ù (U+00F9) is not normalised",
+            "input": {
+                "name": "Mùtasa"
+            },
+            "canonical": "{\"name\":\"Mùtasa\"}",
+            "keccak256": "0xdd8c7c3a5dbdbe7d234f655641ee40efca4be86fc8500440be541a63411d2bc8"
+        },
+        {
+            "name": "NFD u + combining grave is not normalised (hashes differently from NFC)",
+            "input": {
+                "name": "Mùtasa"
+            },
+            "canonical": "{\"name\":\"Mùtasa\"}",
+            "keccak256": "0x553f4a59ae080857370d080673547fd40301afcfe84195c5dc9c261f6bdb4b8b"
+        },
+        {
+            "name": "whitespace inside strings is preserved",
+            "input": {
+                "s": "  leading and trailing  ",
+                "tab": "a\tb",
+                "nbsp": "a b"
+            },
+            "canonical": "{\"nbsp\":\"a b\",\"s\":\"  leading and trailing  \",\"tab\":\"a\\tb\"}",
+            "keccak256": "0xc9a9a5ce0597627228ab049c8239e0193bfee068ac2b3aedb4d988b277139dff"
+        },
+        {
+            "name": "strings that look like other JSON types",
+            "input": {
+                "n": "null",
+                "t": "true",
+                "num": "0123",
+                "neg": "-0",
+                "f": "1.5"
+            },
+            "canonical": "{\"f\":\"1.5\",\"n\":\"null\",\"neg\":\"-0\",\"num\":\"0123\",\"t\":\"true\"}",
+            "keccak256": "0xa5e60784e21650809129f47810b0c45be67c0a5d2660de17267a938bed2ef0fb"
+        },
+        {
+            "name": "nested objects and arrays",
+            "input": {
+                "outer": {
+                    "z": {
+                        "b": 1,
+                        "a": [
+                            {
+                                "d": 4,
+                                "c": 3
+                            }
+                        ]
+                    },
+                    "a": []
+                }
+            },
+            "canonical": "{\"outer\":{\"a\":[],\"z\":{\"a\":[{\"c\":3,\"d\":4}],\"b\":1}}}",
+            "keccak256": "0x0901a079ab6e404d46e6bcab6faba32f0c4f7a848bc1d8403a49892056fc1873"
+        },
+        {
+            "name": "arrays keep their order",
+            "input": {
+                "list": [
+                    3,
+                    1,
+                    2,
+                    "b",
+                    "a",
+                    null,
+                    true,
+                    false
+                ]
+            },
+            "canonical": "{\"list\":[3,1,2,\"b\",\"a\",null,true,false]}",
+            "keccak256": "0x3f136647adb448844ef43f448071d378c4d5a691819f6b7f24434f4683a5df9d"
+        },
+        {
+            "name": "empty array and empty object nested",
+            "input": {
+                "arr": [],
+                "obj": {}
+            },
+            "canonical": "{\"arr\":[],\"obj\":{}}",
+            "keccak256": "0x32c774e69f41788691f4de0f8765deb3109d70938869c620c22c26ccb88a47e8"
+        },
+        {
+            "name": "arrays of arrays",
+            "input": {
+                "m": [
+                    [
+                        1,
+                        2
+                    ],
+                    [
+                        3,
+                        [
+                            4,
+                            []
+                        ]
+                    ],
+                    [
+                        {}
+                    ]
+                ]
+            },
+            "canonical": "{\"m\":[[1,2],[3,[4,[]]],[{}]]}",
+            "keccak256": "0xeda884f373794dbefc3478b86bc8197bc8a3c395523d326dc1209a656f1e4f9e"
+        },
+        {
+            "name": "ten levels of nesting",
+            "input": {
+                "l1": {
+                    "l2": {
+                        "l3": {
+                            "l4": {
+                                "l5": {
+                                    "l6": {
+                                        "l7": {
+                                            "l8": {
+                                                "l9": {
+                                                    "l10": "deep"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "canonical": "{\"l1\":{\"l2\":{\"l3\":{\"l4\":{\"l5\":{\"l6\":{\"l7\":{\"l8\":{\"l9\":{\"l10\":\"deep\"}}}}}}}}}}",
+            "keccak256": "0x6a0aed7f3ce0980960383eb50c26f19931943b1956adb1b544d55a15691d5fe0"
+        },
+        {
+            "name": "maximum depth: 64 nested objects and arrays, the top level included",
+            "input": {
+                "d": [
+                    {
+                        "d": [
+                            {
+                                "d": [
+                                    {
+                                        "d": [
+                                            {
+                                                "d": [
+                                                    {
+                                                        "d": [
+                                                            {
+                                                                "d": [
+                                                                    {
+                                                                        "d": [
+                                                                            {
+                                                                                "d": [
+                                                                                    {
+                                                                                        "d": [
+                                                                                            {
+                                                                                                "d": [
+                                                                                                    {
+                                                                                                        "d": [
+                                                                                                            {
+                                                                                                                "d": [
+                                                                                                                    {
+                                                                                                                        "d": [
+                                                                                                                            {
+                                                                                                                                "d": [
+                                                                                                                                    {
+                                                                                                                                        "d": [
+                                                                                                                                            {
+                                                                                                                                                "d": [
+                                                                                                                                                    {
+                                                                                                                                                        "d": [
+                                                                                                                                                            {
+                                                                                                                                                                "d": [
+                                                                                                                                                                    {
+                                                                                                                                                                        "d": [
+                                                                                                                                                                            {
+                                                                                                                                                                                "d": [
+                                                                                                                                                                                    {
+                                                                                                                                                                                        "d": [
+                                                                                                                                                                                            {
+                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                    {
+                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                            {
+                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                                                            "bottom"
+                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                ]
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                        ]
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                ]
+                                                                                                                                                                                            }
+                                                                                                                                                                                        ]
+                                                                                                                                                                                    }
+                                                                                                                                                                                ]
+                                                                                                                                                                            }
+                                                                                                                                                                        ]
+                                                                                                                                                                    }
+                                                                                                                                                                ]
+                                                                                                                                                            }
+                                                                                                                                                        ]
+                                                                                                                                                    }
+                                                                                                                                                ]
+                                                                                                                                            }
+                                                                                                                                        ]
+                                                                                                                                    }
+                                                                                                                                ]
+                                                                                                                            }
+                                                                                                                        ]
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ]
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "canonical": "{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[{\"d\":[\"bottom\"]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}",
+            "keccak256": "0x532cde86e260a268d9f835bd15b62d60d7f6234affc15979b9821983b264f46c"
+        },
+        {
+            "name": "maximum depth: the top-level object and 63 nested arrays",
+            "input": {
+                "a": [
+                    [
+                        [
+                            [
+                                [
+                                    [
+                                        [
+                                            [
+                                                [
+                                                    [
+                                                        [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        [
+                                                                            [
+                                                                                [
+                                                                                    [
+                                                                                        [
+                                                                                            [
+                                                                                                [
+                                                                                                    [
+                                                                                                        [
+                                                                                                            [
+                                                                                                                [
+                                                                                                                    [
+                                                                                                                        [
+                                                                                                                            [
+                                                                                                                                [
+                                                                                                                                    [
+                                                                                                                                        [
+                                                                                                                                            [
+                                                                                                                                                [
+                                                                                                                                                    [
+                                                                                                                                                        [
+                                                                                                                                                            [
+                                                                                                                                                                [
+                                                                                                                                                                    [
+                                                                                                                                                                        [
+                                                                                                                                                                            [
+                                                                                                                                                                                [
+                                                                                                                                                                                    [
+                                                                                                                                                                                        [
+                                                                                                                                                                                            [
+                                                                                                                                                                                                [
+                                                                                                                                                                                                    [
+                                                                                                                                                                                                        [
+                                                                                                                                                                                                            [
+                                                                                                                                                                                                                [
+                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                                            "bottom"
+                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                ]
+                                                                                                                                                                                                            ]
+                                                                                                                                                                                                        ]
+                                                                                                                                                                                                    ]
+                                                                                                                                                                                                ]
+                                                                                                                                                                                            ]
+                                                                                                                                                                                        ]
+                                                                                                                                                                                    ]
+                                                                                                                                                                                ]
+                                                                                                                                                                            ]
+                                                                                                                                                                        ]
+                                                                                                                                                                    ]
+                                                                                                                                                                ]
+                                                                                                                                                            ]
+                                                                                                                                                        ]
+                                                                                                                                                    ]
+                                                                                                                                                ]
+                                                                                                                                            ]
+                                                                                                                                        ]
+                                                                                                                                    ]
+                                                                                                                                ]
+                                                                                                                            ]
+                                                                                                                        ]
+                                                                                                                    ]
+                                                                                                                ]
+                                                                                                            ]
+                                                                                                        ]
+                                                                                                    ]
+                                                                                                ]
+                                                                                            ]
+                                                                                        ]
+                                                                                    ]
+                                                                                ]
+                                                                            ]
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            "canonical": "{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"bottom\"]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+            "keccak256": "0xda57baf331caec6aeda1be7b54343289559a2778a2b495c1842e539493f1787d"
+        },
+        {
+            "name": "an object whose keys look like list indexes stays an object (PHP: decode as \\stdClass, never assoc)",
+            "input": {
+                "x": {
+                    "0": "a",
+                    "1": "b"
+                },
+                "y": []
+            },
+            "canonical": "{\"x\":{\"0\":\"a\",\"1\":\"b\"},\"y\":[]}",
+            "keccak256": "0x5dd8bf05c47a83ccfd544c9cde2d976ab98b2e0d7cfcac904c8d15663b231fb7"
+        },
+        {
+            "name": "a top-level object whose only key is \"0\"",
+            "input": {
+                "0": "a"
+            },
+            "canonical": "{\"0\":\"a\"}",
+            "keccak256": "0x3d554348b4def2f0f029151b4d193d115fd6bc2c5724441f57863de5a0ea1b30"
+        },
+        {
+            "name": "record-shaped object with every value type",
+            "input": {
+                "t": "example",
+                "v": 1,
+                "id": "3f0c2d9e-8a41-4b7e-9d15-6c2f0e7a1b34",
+                "count": 42,
+                "ok": true,
+                "note": null,
+                "tags": [
+                    "harare",
+                    "avondale"
+                ],
+                "nested": {
+                    "k": "v"
+                }
+            },
+            "canonical": "{\"count\":42,\"id\":\"3f0c2d9e-8a41-4b7e-9d15-6c2f0e7a1b34\",\"nested\":{\"k\":\"v\"},\"note\":null,\"ok\":true,\"t\":\"example\",\"tags\":[\"harare\",\"avondale\"],\"v\":1}",
+            "keccak256": "0xb00949402616fa7237114a05f83c97f27380bd97f542c65df11494ae2bff4a11"
+        }
+    ]
+}

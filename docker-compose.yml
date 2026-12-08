@@ -1,0 +1,204 @@
+# POTVMS in Docker: database, website, background worker and scheduler.
+#
+#   docker compose up --build          then open http://localhost:8000 (password Demo-Pass-2026)
+#   POTVMS_PORT=8080 docker compose up --build   if port 8000 is already taken
+#   docker compose down                stop (data is kept)
+#   docker compose down -v             stop and delete all data, keys and uploads
+#
+# With the blockchain integrity layer (opt-in; docs/setup-docker.md, docs/CHAIN-ARCHITECTURE.md §19):
+#   docker compose --profile chain up --build
+# adds the development chain (Ganache 1337 behind its guard, persisted), the signing bridge, the indexer and a
+# one-shot chain-setup (deploy + seed + index) that switches the layer on once the app has loaded its demo data.
+# MetaMask reaches the chain at http://127.0.0.1:8545 (POTVMS_CHAIN_PORT=8645 … if 8545 is taken).
+# Without --profile chain nothing of it starts and the application runs exactly as before, chain layer off.
+#
+# Real email: create a file named .env next to this one (it is git-ignored) with
+#   MAIL_DRIVER=smtp
+#   MAIL_USERNAME=...
+#   MAIL_PASSWORD=...
+# By default mail is only written to the log inside the container.
+
+name: potvms
+
+x-app-environment: &app-environment
+  APP_URL: ${APP_URL:-http://localhost:${POTVMS_PORT:-8000}}
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_USER: potvms
+  DB_PASSWORD: potvms-dev
+  MYSQLDUMP_PATH: mysqldump
+  MYSQL_PATH: mysql
+  MAIL_DRIVER: ${MAIL_DRIVER:-log}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  # Chain profile only. With the layer off (always, without --profile chain) the application ignores these.
+  CHAIN_RPC_URL: http://ganache:8545
+  CHAIN_BRIDGE_URL: http://bridge:3001
+  CHAIN_BRIDGE_PRIVATE_NETWORK: "1"
+  CHAIN_WALLET_RPC_URL: http://127.0.0.1:${POTVMS_CHAIN_PORT:-8545}
+  CHAIN_DEMO_MODE: ${POTVMS_CHAIN_DEMO:-1}
+
+x-app: &app
+  build: .
+  image: potvms:local
+  restart: unless-stopped
+  environment: *app-environment
+  volumes:
+    - potvms-state:/var/lib/potvms   # settings file with APP_KEY / HASH_PEPPER
+    - potvms-storage:/app/storage    # documents, certificate PDFs, backups, logs, sessions
+
+# The Node services' chain settings (chain profile).
+x-chain-environment: &chain-environment
+  CHAIN_RPC_URL: http://ganache:8545
+  CHAIN_ID: "1337"
+  DEPLOYMENT_PATH: storage/chain/deployment.json
+  ALLOW_PRODUCTION_CHAIN: "0"
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: potvms-root
+      MARIADB_DATABASE: potvms
+      MARIADB_USER: potvms
+      MARIADB_PASSWORD: potvms-dev
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/mariadb:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:3307:3306"   # for a database tool on your machine (user potvms / potvms-dev)
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    <<: *app
+    command: ["web"]
+    ports:
+      - "${POTVMS_PORT:-8000}:8000"   # POTVMS_PORT=8080 docker compose up  if 8000 is taken
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 180s   # the first start migrates and loads the demo data
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  scheduler:
+    <<: *app
+    command: ["scheduler"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------- profile "chain" (opt-in)
+
+  # The guarded development chain: Ganache 7.9.2 -d, chain 1337, accounts locked, persisted in chain-data (a later
+  # `up` resumes the SAME chain). Published on this machine's loopback only, for MetaMask (a wallet extension may
+  # not call evm_* / miner_* / personal_*; web pages are refused). The guard accepts the Host names below only.
+  ganache:
+    profiles: ["chain"]
+    build:
+      context: .
+      dockerfile: docker/chain.Dockerfile
+      target: ganache
+    image: potvms-ganache:local
+    restart: unless-stopped
+    command:
+      - node
+      - bridge/scripts/dev-chain.js
+      - --port=8545
+      - --db=/data
+      - --host=0.0.0.0
+      - --allow-host=ganache:8545,localhost:${POTVMS_CHAIN_PORT:-8545},127.0.0.1:${POTVMS_CHAIN_PORT:-8545}
+    ports:
+      - "127.0.0.1:${POTVMS_CHAIN_PORT:-8545}:8545"
+    volumes:
+      - chain-data:/data
+
+  # One-shot, after the app has migrated and loaded the demo data: deploy, seed the demo register on chain,
+  # index it, then switch the chain layer on in the shared settings file. Idempotent on later starts.
+  chain-setup:
+    profiles: ["chain"]
+    build:
+      context: .
+      target: chain-tools
+    image: potvms-chain-tools:local
+    command: ["chain-setup"]
+    restart: "no"
+    environment: *app-environment
+    volumes:
+      - potvms-state:/var/lib/potvms
+      - potvms-storage:/app/storage
+    depends_on:
+      app:
+        condition: service_healthy
+      ganache:
+        condition: service_healthy
+
+  # Path B signing bridge, in its container network mode: it listens inside its own container for the compose
+  # network only (never published), accepts only private-network peers, the Host name "bridge", no Origin, and
+  # the X-Bridge-Secret generated once into the state volume.
+  bridge:
+    profiles: ["chain"]
+    build:
+      context: .
+      dockerfile: docker/chain.Dockerfile
+      target: bridge
+    image: potvms-bridge:local
+    restart: unless-stopped
+    user: "33:33"   # www-data: the owner of the secret file in the state volume
+    environment:
+      <<: *chain-environment
+      BRIDGE_PORT: "3001"
+      BRIDGE_CONTAINER_NETWORK: "1"
+      BRIDGE_CONTAINER_HOSTNAMES: bridge
+    volumes:
+      - potvms-state:/var/lib/potvms:ro
+      - potvms-storage:/app/storage:ro
+    depends_on:
+      chain-setup:
+        condition: service_completed_successfully
+
+  # The event indexer, following the head: mirrors contract events into MySQL and confirms submitted anchors.
+  indexer:
+    profiles: ["chain"]
+    build:
+      context: .
+      dockerfile: docker/chain.Dockerfile
+      target: indexer
+    image: potvms-indexer:local
+    restart: unless-stopped
+    environment:
+      <<: *chain-environment
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: potvms
+      DB_USER: potvms
+      DB_PASSWORD: potvms-dev
+      INDEXER_POLL_MS: "1000"
+    volumes:
+      - potvms-storage:/app/storage:ro
+    depends_on:
+      chain-setup:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  potvms-state:
+  potvms-storage:
+  chain-data:

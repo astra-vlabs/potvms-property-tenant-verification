@@ -1,0 +1,765 @@
+{
+    "description": "Schema records (CHAIN-ARCHITECTURE.md §4; v1, and zrp_request v2 with subjects, §18). fields is what the caller passes to the builder (forProperty, forTenancy, forCertificate, forZrpRequest, forInstitution, forAuditEntry) together with salt (null for audit_entry); record is the exact record the builder must return (with t, v and salt), canonical its RCS-1 text and keccak256 the commitment. fields may hold tagged stored bytes (see reject.json), resolved before the call: {\"$bytes\": hex} is a PHP byte string or a JS Uint8Array, and {$lone_surrogate:xxxx} inline is that code unit in JS and its WTF-8 bytes in PHP. Every audit_entry field but created_at is \"text\": valid UTF-8 is committed as a string, other stored bytes as {\"bytes\": \"<lowercase hex>\"}.",
+    "cases": [
+        {
+            "name": "property: Avondale house, single occupancy",
+            "type": "property",
+            "fields": {
+                "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "stand": "STAND 4521 AVONDALE",
+                "address": "14 King George Road, Avondale",
+                "city": "Harare",
+                "locality": "Avondale",
+                "property_type": "residential",
+                "occupancy_type": "single",
+                "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+            },
+            "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75",
+            "record": {
+                "t": "property",
+                "v": 1,
+                "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "stand": "STAND 4521 AVONDALE",
+                "address": "14 King George Road, Avondale",
+                "city": "Harare",
+                "locality": "Avondale",
+                "property_type": "residential",
+                "occupancy_type": "single",
+                "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "canonical": "{\"address\":\"14 King George Road, Avondale\",\"city\":\"Harare\",\"id\":\"9de60864-9dd5-4b07-8e3e-e32c1e188c74\",\"locality\":\"Avondale\",\"managed_by\":\"848628b4-8199-44c4-9166-618ff6b1c0c3\",\"occupancy_type\":\"single\",\"property_type\":\"residential\",\"salt\":\"f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75\",\"stand\":\"STAND 4521 AVONDALE\",\"t\":\"property\",\"v\":1}",
+            "keccak256": "0xbfcebc337fdf6c416521e0cb20f81d01f1cbdd03403cada42d3b0db3b4abb580"
+        },
+        {
+            "name": "property: multi-occupancy block, stand typed messily is normalised",
+            "type": "property",
+            "fields": {
+                "id": "716e5dd7-3792-4092-ad9f-2c88f2f46131",
+                "stand": "  stand 889\t belvedere ",
+                "address": "3 Tongogara Avenue, Belvedere",
+                "city": "Harare",
+                "locality": "Belvedere",
+                "property_type": "residential",
+                "occupancy_type": "multi",
+                "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+            },
+            "salt": "462acd0cb74cc4c502e00d1f8927839dba4370c93a9f95094ac1beed3d181a05",
+            "record": {
+                "t": "property",
+                "v": 1,
+                "id": "716e5dd7-3792-4092-ad9f-2c88f2f46131",
+                "stand": "STAND 889 BELVEDERE",
+                "address": "3 Tongogara Avenue, Belvedere",
+                "city": "Harare",
+                "locality": "Belvedere",
+                "property_type": "residential",
+                "occupancy_type": "multi",
+                "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "salt": "462acd0cb74cc4c502e00d1f8927839dba4370c93a9f95094ac1beed3d181a05"
+            },
+            "canonical": "{\"address\":\"3 Tongogara Avenue, Belvedere\",\"city\":\"Harare\",\"id\":\"716e5dd7-3792-4092-ad9f-2c88f2f46131\",\"locality\":\"Belvedere\",\"managed_by\":\"848628b4-8199-44c4-9166-618ff6b1c0c3\",\"occupancy_type\":\"multi\",\"property_type\":\"residential\",\"salt\":\"462acd0cb74cc4c502e00d1f8927839dba4370c93a9f95094ac1beed3d181a05\",\"stand\":\"STAND 889 BELVEDERE\",\"t\":\"property\",\"v\":1}",
+            "keccak256": "0x0492d8c57f20d90bb7ea65cda60bb0d1ea870fc4f44d8a4432097c16cf6bd6d2"
+        },
+        {
+            "name": "property: Bulawayo commercial, null locality, quotes in the address",
+            "type": "property",
+            "fields": {
+                "id": "78f77418-afa4-4600-9fa9-e0a804109614",
+                "stand": "Stand 12 Hillside",
+                "address": "Shop 4, \"Fife Street Arcade\", 9th Avenue",
+                "city": "Bulawayo",
+                "locality": null,
+                "property_type": "commercial",
+                "occupancy_type": "single",
+                "managed_by": "51aac173-dc1d-47d0-94fe-a03f37d84661"
+            },
+            "salt": "5df8de3c7155fabdf9846e61b8d24927d420e90eb0a3f9cc2e2c67adabc32a56",
+            "record": {
+                "t": "property",
+                "v": 1,
+                "id": "78f77418-afa4-4600-9fa9-e0a804109614",
+                "stand": "STAND 12 HILLSIDE",
+                "address": "Shop 4, \"Fife Street Arcade\", 9th Avenue",
+                "city": "Bulawayo",
+                "locality": null,
+                "property_type": "commercial",
+                "occupancy_type": "single",
+                "managed_by": "51aac173-dc1d-47d0-94fe-a03f37d84661",
+                "salt": "5df8de3c7155fabdf9846e61b8d24927d420e90eb0a3f9cc2e2c67adabc32a56"
+            },
+            "canonical": "{\"address\":\"Shop 4, \\\"Fife Street Arcade\\\", 9th Avenue\",\"city\":\"Bulawayo\",\"id\":\"78f77418-afa4-4600-9fa9-e0a804109614\",\"locality\":null,\"managed_by\":\"51aac173-dc1d-47d0-94fe-a03f37d84661\",\"occupancy_type\":\"single\",\"property_type\":\"commercial\",\"salt\":\"5df8de3c7155fabdf9846e61b8d24927d420e90eb0a3f9cc2e2c67adabc32a56\",\"stand\":\"STAND 12 HILLSIDE\",\"t\":\"property\",\"v\":1}",
+            "keccak256": "0x3a9874aad6fec9d33270047db8306d847c378baedb053505191fb8ee2573d245"
+        },
+        {
+            "name": "tenancy: whole property, open-ended",
+            "type": "tenancy",
+            "fields": {
+                "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "reference": "TN-7K3Q-9XPA",
+                "property_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "unit_id": null,
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "start_date": "2025-03-01",
+                "end_date": null
+            },
+            "salt": "2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f",
+            "record": {
+                "t": "tenancy",
+                "v": 1,
+                "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "reference": "TN-7K3Q-9XPA",
+                "property_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "unit_id": null,
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "start_date": "2025-03-01",
+                "end_date": null,
+                "salt": "2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f"
+            },
+            "canonical": "{\"end_date\":null,\"id\":\"00c1b857-d63c-491e-95da-eba6c591f727\",\"landlord_institution_id\":\"848628b4-8199-44c4-9166-618ff6b1c0c3\",\"property_id\":\"9de60864-9dd5-4b07-8e3e-e32c1e188c74\",\"reference\":\"TN-7K3Q-9XPA\",\"salt\":\"2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f\",\"start_date\":\"2025-03-01\",\"t\":\"tenancy\",\"tenant_profile_id\":\"6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5\",\"unit_id\":null,\"v\":1}",
+            "keccak256": "0xec8b1128fd16fbd011e6e0c59c8c817a08e68c50a1a6e519b5e898f356f2287c"
+        },
+        {
+            "name": "tenancy: a unit, fixed term",
+            "type": "tenancy",
+            "fields": {
+                "id": "1d28cb7e-7205-40f9-98ee-e516c564a1b6",
+                "reference": "TN-4MNB-2WQZ",
+                "property_id": "716e5dd7-3792-4092-ad9f-2c88f2f46131",
+                "unit_id": "416ba31e-f9b6-4f84-be19-73db57623a0f",
+                "tenant_profile_id": "9808f5e6-1c21-4b91-b242-e2cd09ddb3cc",
+                "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "start_date": "2026-01-01",
+                "end_date": "2026-12-31"
+            },
+            "salt": "91013a60b223bca12d97adcadd640fb10b3fa153aa9d1da7cf776c0ec88983e5",
+            "record": {
+                "t": "tenancy",
+                "v": 1,
+                "id": "1d28cb7e-7205-40f9-98ee-e516c564a1b6",
+                "reference": "TN-4MNB-2WQZ",
+                "property_id": "716e5dd7-3792-4092-ad9f-2c88f2f46131",
+                "unit_id": "416ba31e-f9b6-4f84-be19-73db57623a0f",
+                "tenant_profile_id": "9808f5e6-1c21-4b91-b242-e2cd09ddb3cc",
+                "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "start_date": "2026-01-01",
+                "end_date": "2026-12-31",
+                "salt": "91013a60b223bca12d97adcadd640fb10b3fa153aa9d1da7cf776c0ec88983e5"
+            },
+            "canonical": "{\"end_date\":\"2026-12-31\",\"id\":\"1d28cb7e-7205-40f9-98ee-e516c564a1b6\",\"landlord_institution_id\":\"848628b4-8199-44c4-9166-618ff6b1c0c3\",\"property_id\":\"716e5dd7-3792-4092-ad9f-2c88f2f46131\",\"reference\":\"TN-4MNB-2WQZ\",\"salt\":\"91013a60b223bca12d97adcadd640fb10b3fa153aa9d1da7cf776c0ec88983e5\",\"start_date\":\"2026-01-01\",\"t\":\"tenancy\",\"tenant_profile_id\":\"9808f5e6-1c21-4b91-b242-e2cd09ddb3cc\",\"unit_id\":\"416ba31e-f9b6-4f84-be19-73db57623a0f\",\"v\":1}",
+            "keccak256": "0xaff362a2b5fc7166719af9501c6fb74e5257fed3687c155b0e8d6d470c680f9a"
+        },
+        {
+            "name": "tenancy: invited tenant not yet registered (null profile)",
+            "type": "tenancy",
+            "fields": {
+                "id": "9c9dda15-7c84-48c5-8b38-488d095b5c6b",
+                "reference": "TN-8HJK-3LMN",
+                "property_id": "78f77418-afa4-4600-9fa9-e0a804109614",
+                "unit_id": null,
+                "tenant_profile_id": null,
+                "landlord_institution_id": "51aac173-dc1d-47d0-94fe-a03f37d84661",
+                "start_date": "2026-10-01",
+                "end_date": "2027-09-30"
+            },
+            "salt": "f74ad7d521ea69565e594f185d3bfd367010e0058f4a9962563b5fc476cb800d",
+            "record": {
+                "t": "tenancy",
+                "v": 1,
+                "id": "9c9dda15-7c84-48c5-8b38-488d095b5c6b",
+                "reference": "TN-8HJK-3LMN",
+                "property_id": "78f77418-afa4-4600-9fa9-e0a804109614",
+                "unit_id": null,
+                "tenant_profile_id": null,
+                "landlord_institution_id": "51aac173-dc1d-47d0-94fe-a03f37d84661",
+                "start_date": "2026-10-01",
+                "end_date": "2027-09-30",
+                "salt": "f74ad7d521ea69565e594f185d3bfd367010e0058f4a9962563b5fc476cb800d"
+            },
+            "canonical": "{\"end_date\":\"2027-09-30\",\"id\":\"9c9dda15-7c84-48c5-8b38-488d095b5c6b\",\"landlord_institution_id\":\"51aac173-dc1d-47d0-94fe-a03f37d84661\",\"property_id\":\"78f77418-afa4-4600-9fa9-e0a804109614\",\"reference\":\"TN-8HJK-3LMN\",\"salt\":\"f74ad7d521ea69565e594f185d3bfd367010e0058f4a9962563b5fc476cb800d\",\"start_date\":\"2026-10-01\",\"t\":\"tenancy\",\"tenant_profile_id\":null,\"unit_id\":null,\"v\":1}",
+            "keccak256": "0x2002eea67941ec1d63dc0dd185caa77d36bf2300b868d7038f22dc61ed7364c8"
+        },
+        {
+            "name": "certificate: address disclosed, whole property",
+            "type": "certificate",
+            "fields": {
+                "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "reference": "POR-2026-7K3Q9X",
+                "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "holder_name": "Tendai Moyo",
+                "certified_address": "14 King George Road, Avondale",
+                "certified_city": "Harare",
+                "certified_unit_label": null,
+                "disclose_address": true,
+                "issued_at": "2026-09-01 09:15:00",
+                "expires_at": "2026-11-30 09:15:00"
+            },
+            "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045",
+            "record": {
+                "t": "certificate",
+                "v": 1,
+                "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "reference": "POR-2026-7K3Q9X",
+                "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "holder_name": "Tendai Moyo",
+                "certified_address": "14 King George Road, Avondale",
+                "certified_city": "Harare",
+                "certified_unit_label": null,
+                "disclose_address": true,
+                "issued_at": "2026-09-01 09:15:00",
+                "expires_at": "2026-11-30 09:15:00",
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045"
+            },
+            "canonical": "{\"certified_address\":\"14 King George Road, Avondale\",\"certified_city\":\"Harare\",\"certified_unit_label\":null,\"disclose_address\":true,\"expires_at\":\"2026-11-30 09:15:00\",\"holder_name\":\"Tendai Moyo\",\"id\":\"d6fc5613-c09d-451b-a85a-f1ea1859e57d\",\"issued_at\":\"2026-09-01 09:15:00\",\"reference\":\"POR-2026-7K3Q9X\",\"salt\":\"c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045\",\"t\":\"certificate\",\"tenancy_id\":\"00c1b857-d63c-491e-95da-eba6c591f727\",\"tenant_profile_id\":\"6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5\",\"v\":1}",
+            "keccak256": "0xbf334617cc97d704690b3cc111bd0e2880363f5de26ca251ae08eefae296e7b7"
+        },
+        {
+            "name": "certificate: address withheld (0 from the DB becomes false), unit label, diacritics in the name",
+            "type": "certificate",
+            "fields": {
+                "id": "63917ef1-626b-475b-8cce-49a17ccb1b55",
+                "reference": "POR-2026-4MNB2W",
+                "tenancy_id": "1d28cb7e-7205-40f9-98ee-e516c564a1b6",
+                "tenant_profile_id": "9808f5e6-1c21-4b91-b242-e2cd09ddb3cc",
+                "holder_name": "Farai Mazarura-Chiŋono",
+                "certified_address": "3 Tongogara Avenue, Belvedere",
+                "certified_city": "Harare",
+                "certified_unit_label": "Flat 2",
+                "disclose_address": 0,
+                "issued_at": "2026-02-14 16:40:05",
+                "expires_at": "2026-05-15 16:40:05"
+            },
+            "salt": "395de9deb0ad985c5a017974a405546ac3c27e2215f15155d7f5a8462645dfc5",
+            "record": {
+                "t": "certificate",
+                "v": 1,
+                "id": "63917ef1-626b-475b-8cce-49a17ccb1b55",
+                "reference": "POR-2026-4MNB2W",
+                "tenancy_id": "1d28cb7e-7205-40f9-98ee-e516c564a1b6",
+                "tenant_profile_id": "9808f5e6-1c21-4b91-b242-e2cd09ddb3cc",
+                "holder_name": "Farai Mazarura-Chiŋono",
+                "certified_address": "3 Tongogara Avenue, Belvedere",
+                "certified_city": "Harare",
+                "certified_unit_label": "Flat 2",
+                "disclose_address": false,
+                "issued_at": "2026-02-14 16:40:05",
+                "expires_at": "2026-05-15 16:40:05",
+                "salt": "395de9deb0ad985c5a017974a405546ac3c27e2215f15155d7f5a8462645dfc5"
+            },
+            "canonical": "{\"certified_address\":\"3 Tongogara Avenue, Belvedere\",\"certified_city\":\"Harare\",\"certified_unit_label\":\"Flat 2\",\"disclose_address\":false,\"expires_at\":\"2026-05-15 16:40:05\",\"holder_name\":\"Farai Mazarura-Chiŋono\",\"id\":\"63917ef1-626b-475b-8cce-49a17ccb1b55\",\"issued_at\":\"2026-02-14 16:40:05\",\"reference\":\"POR-2026-4MNB2W\",\"salt\":\"395de9deb0ad985c5a017974a405546ac3c27e2215f15155d7f5a8462645dfc5\",\"t\":\"certificate\",\"tenancy_id\":\"1d28cb7e-7205-40f9-98ee-e516c564a1b6\",\"tenant_profile_id\":\"9808f5e6-1c21-4b91-b242-e2cd09ddb3cc\",\"v\":1}",
+            "keccak256": "0x521d1b9359a82a73fbb7722612513bfc1cf1680be5c3fbad4317891eb7ccf1f9"
+        },
+        {
+            "name": "certificate: \"1\" string from PDO becomes true; NFD name kept as stored",
+            "type": "certificate",
+            "fields": {
+                "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "reference": "POR-2026-9QWE3R",
+                "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "holder_name": "Nyasha Mùtasa",
+                "certified_address": "Stand 4521, King George Road",
+                "certified_city": "Harare",
+                "certified_unit_label": "Cottage A",
+                "disclose_address": "1",
+                "issued_at": "2026-09-26 00:00:00",
+                "expires_at": "2026-12-25 23:59:59"
+            },
+            "salt": "c6a7f517a8fb5846ce3c74b9ebcff5946b9ee525b190e613c782fcd9d9f7c131",
+            "record": {
+                "t": "certificate",
+                "v": 1,
+                "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "reference": "POR-2026-9QWE3R",
+                "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "holder_name": "Nyasha Mùtasa",
+                "certified_address": "Stand 4521, King George Road",
+                "certified_city": "Harare",
+                "certified_unit_label": "Cottage A",
+                "disclose_address": true,
+                "issued_at": "2026-09-26 00:00:00",
+                "expires_at": "2026-12-25 23:59:59",
+                "salt": "c6a7f517a8fb5846ce3c74b9ebcff5946b9ee525b190e613c782fcd9d9f7c131"
+            },
+            "canonical": "{\"certified_address\":\"Stand 4521, King George Road\",\"certified_city\":\"Harare\",\"certified_unit_label\":\"Cottage A\",\"disclose_address\":true,\"expires_at\":\"2026-12-25 23:59:59\",\"holder_name\":\"Nyasha Mùtasa\",\"id\":\"d6fc5613-c09d-451b-a85a-f1ea1859e57d\",\"issued_at\":\"2026-09-26 00:00:00\",\"reference\":\"POR-2026-9QWE3R\",\"salt\":\"c6a7f517a8fb5846ce3c74b9ebcff5946b9ee525b190e613c782fcd9d9f7c131\",\"t\":\"certificate\",\"tenancy_id\":\"00c1b857-d63c-491e-95da-eba6c591f727\",\"tenant_profile_id\":\"6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5\",\"v\":1}",
+            "keccak256": "0xe05b6e02b3898b92d89222548360e2728ac8e20c1e9423e2c0bfc21cb8099a1f"
+        },
+        {
+            "name": "zrp_request: scope given as the stored comma list, unsorted",
+            "type": "zrp_request",
+            "fields": {
+                "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                "reference": "IA-2026-7K3Q9X",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 123/09/2026 Harare Central",
+                "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                "requested_scope": "tenancy_history,identity_summary,current_residence",
+                "requested_expires_at": "2026-10-10 17:00:00",
+                "subjects": [
+                    "passport:DN482913",
+                    "national_id:63123456A42"
+                ]
+            },
+            "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c",
+            "record": {
+                "t": "zrp_request",
+                "v": 2,
+                "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                "reference": "IA-2026-7K3Q9X",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 123/09/2026 Harare Central",
+                "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                "requested_scope": [
+                    "current_residence",
+                    "identity_summary",
+                    "tenancy_history"
+                ],
+                "requested_expires_at": "2026-10-10 17:00:00",
+                "subjects": [
+                    "national_id:63123456A42",
+                    "passport:DN482913"
+                ],
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "canonical": "{\"docket_reference\":\"CR 123/09/2026 Harare Central\",\"id\":\"6e9dd9be-bf93-4ec5-969a-f6e357c767e8\",\"institution_id\":\"a974619a-dd13-491e-a889-34bfb4c10142\",\"lawful_purpose\":\"Locate a witness to an armed robbery at \\\"Copacabana\\\" rank — statement required under s.26.\",\"officer_user_id\":\"79e67cb3-0cba-4732-92a0-2cb94ed1e33f\",\"reference\":\"IA-2026-7K3Q9X\",\"requested_expires_at\":\"2026-10-10 17:00:00\",\"requested_scope\":[\"current_residence\",\"identity_summary\",\"tenancy_history\"],\"salt\":\"ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c\",\"subjects\":[\"national_id:63123456A42\",\"passport:DN482913\"],\"t\":\"zrp_request\",\"v\":2}",
+            "keccak256": "0xcbb30d11fc447e78f430436d9a3544a3055c0bba4bbfea8812fdf2e8e931eed3"
+        },
+        {
+            "name": "zrp_request: scope as a list with a duplicate, purpose with a newline",
+            "type": "zrp_request",
+            "fields": {
+                "id": "8fa477d3-a875-4e51-8625-1ef2ca92d28b",
+                "reference": "IA-2026-2WQZ4M",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 88/08/2026 Mbare",
+                "lawful_purpose": "Serve summons on a suspect in a fraud case.\nCurrent address only; no history needed.",
+                "requested_scope": [
+                    "current_residence",
+                    "current_residence"
+                ],
+                "requested_expires_at": "2026-09-30 08:00:00",
+                "subjects": []
+            },
+            "salt": "a0acc741fba1780116d39fad5324f09801175277abe1cbb313b0eb5e41b93c2f",
+            "record": {
+                "t": "zrp_request",
+                "v": 2,
+                "id": "8fa477d3-a875-4e51-8625-1ef2ca92d28b",
+                "reference": "IA-2026-2WQZ4M",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 88/08/2026 Mbare",
+                "lawful_purpose": "Serve summons on a suspect in a fraud case.\nCurrent address only; no history needed.",
+                "requested_scope": [
+                    "current_residence"
+                ],
+                "requested_expires_at": "2026-09-30 08:00:00",
+                "subjects": [],
+                "salt": "a0acc741fba1780116d39fad5324f09801175277abe1cbb313b0eb5e41b93c2f"
+            },
+            "canonical": "{\"docket_reference\":\"CR 88/08/2026 Mbare\",\"id\":\"8fa477d3-a875-4e51-8625-1ef2ca92d28b\",\"institution_id\":\"a974619a-dd13-491e-a889-34bfb4c10142\",\"lawful_purpose\":\"Serve summons on a suspect in a fraud case.\\nCurrent address only; no history needed.\",\"officer_user_id\":\"79e67cb3-0cba-4732-92a0-2cb94ed1e33f\",\"reference\":\"IA-2026-2WQZ4M\",\"requested_expires_at\":\"2026-09-30 08:00:00\",\"requested_scope\":[\"current_residence\"],\"salt\":\"a0acc741fba1780116d39fad5324f09801175277abe1cbb313b0eb5e41b93c2f\",\"subjects\":[],\"t\":\"zrp_request\",\"v\":2}",
+            "keccak256": "0xb64616aa6dda050499198426e055076e307d90b99b36897cc667233707c6ae73"
+        },
+        {
+            "name": "institution: bank at confirmation level",
+            "type": "institution",
+            "fields": {
+                "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "code": "CBZ",
+                "type": "bank",
+                "access_level": "confirmation"
+            },
+            "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc",
+            "record": {
+                "t": "institution",
+                "v": 1,
+                "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "code": "CBZ",
+                "type": "bank",
+                "access_level": "confirmation",
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "canonical": "{\"access_level\":\"confirmation\",\"code\":\"CBZ\",\"id\":\"3d05e7dc-2c04-40f4-a5ca-927759f80ecc\",\"salt\":\"b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc\",\"t\":\"institution\",\"type\":\"bank\",\"v\":1}",
+            "keccak256": "0xd79b9cf31f77f9ddc5d3a15e94e36d9f048942931067c38aa3d6a6f256554543"
+        },
+        {
+            "name": "institution: ZRP at investigative level",
+            "type": "institution",
+            "fields": {
+                "id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "code": "ZRP-HQ",
+                "type": "zrp",
+                "access_level": "investigative"
+            },
+            "salt": "743d876cf47fc72847d452860abae0457693992e3e71771fb40f4ce58b307bc6",
+            "record": {
+                "t": "institution",
+                "v": 1,
+                "id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "code": "ZRP-HQ",
+                "type": "zrp",
+                "access_level": "investigative",
+                "salt": "743d876cf47fc72847d452860abae0457693992e3e71771fb40f4ce58b307bc6"
+            },
+            "canonical": "{\"access_level\":\"investigative\",\"code\":\"ZRP-HQ\",\"id\":\"a974619a-dd13-491e-a889-34bfb4c10142\",\"salt\":\"743d876cf47fc72847d452860abae0457693992e3e71771fb40f4ce58b307bc6\",\"t\":\"institution\",\"type\":\"zrp\",\"v\":1}",
+            "keccak256": "0x49df815df45aa25f0abdc0dc444c1b452fc5403b86f67f74cb3c9ffb3fe94817"
+        },
+        {
+            "name": "institution: oversight body",
+            "type": "institution",
+            "fields": {
+                "id": "419aff9e-0eef-436a-9265-b7a4aad315d7",
+                "code": "OVS",
+                "type": "audit_body",
+                "access_level": "oversight"
+            },
+            "salt": "ec1d1522268468366b57cd760361e6ddb74f3fc3e90db7c854d12e92079adf07",
+            "record": {
+                "t": "institution",
+                "v": 1,
+                "id": "419aff9e-0eef-436a-9265-b7a4aad315d7",
+                "code": "OVS",
+                "type": "audit_body",
+                "access_level": "oversight",
+                "salt": "ec1d1522268468366b57cd760361e6ddb74f3fc3e90db7c854d12e92079adf07"
+            },
+            "canonical": "{\"access_level\":\"oversight\",\"code\":\"OVS\",\"id\":\"419aff9e-0eef-436a-9265-b7a4aad315d7\",\"salt\":\"ec1d1522268468366b57cd760361e6ddb74f3fc3e90db7c854d12e92079adf07\",\"t\":\"institution\",\"type\":\"audit_body\",\"v\":1}",
+            "keccak256": "0x2fe3fd5ecb12fd187b9b03df9dc74da48eaf611f387322ada1ed3156da2b62c5"
+        },
+        {
+            "name": "institution: individual landlord (no access level)",
+            "type": "institution",
+            "fields": {
+                "id": "51aac173-dc1d-47d0-94fe-a03f37d84661",
+                "code": "IL-CHIPO",
+                "type": "individual_landlord",
+                "access_level": "none"
+            },
+            "salt": "3c0761caca3ad5bb34a8e2b9e3ba91342c191c9b090c53d0bac0aaea5ceca625",
+            "record": {
+                "t": "institution",
+                "v": 1,
+                "id": "51aac173-dc1d-47d0-94fe-a03f37d84661",
+                "code": "IL-CHIPO",
+                "type": "individual_landlord",
+                "access_level": "none",
+                "salt": "3c0761caca3ad5bb34a8e2b9e3ba91342c191c9b090c53d0bac0aaea5ceca625"
+            },
+            "canonical": "{\"access_level\":\"none\",\"code\":\"IL-CHIPO\",\"id\":\"51aac173-dc1d-47d0-94fe-a03f37d84661\",\"salt\":\"3c0761caca3ad5bb34a8e2b9e3ba91342c191c9b090c53d0bac0aaea5ceca625\",\"t\":\"institution\",\"type\":\"individual_landlord\",\"v\":1}",
+            "keccak256": "0x3caad91620fa7b0c4a51e46b703c4c4119ebfb6f1c567abb033ef0e8cb7ab605"
+        },
+        {
+            "name": "audit_entry: signed-in action with a JSON context string as stored",
+            "type": "audit_entry",
+            "fields": {
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0",
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "salt": null,
+            "record": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0",
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "canonical": "{\"action\":\"property.endorse\",\"actor_institution_id\":null,\"actor_role\":\"platform_admin\",\"actor_user_id\":\"9135dd68-b35b-4b88-aeca-b59d39620f17\",\"context\":\"{\\\"reason_length\\\":42,\\\"reason_digest\\\":\\\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\\\"}\",\"created_at\":\"2026-09-26 10:15:02.123456\",\"id\":\"b7e17f41-d59f-45e1-bf93-0cd2718642e9\",\"ip_address\":\"192.168.1.20\",\"outcome\":\"success\",\"purpose\":null,\"query_digest\":null,\"subject_id\":\"9de60864-9dd5-4b07-8e3e-e32c1e188c74\",\"subject_type\":\"property\",\"t\":\"audit_entry\",\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0\",\"v\":1}",
+            "keccak256": "0x7451079618aad4cfb139436006f706022566d44d4d2a481e6890be19f29875fb"
+        },
+        {
+            "name": "audit_entry: anonymous public verification (no actor, no IP, no user agent)",
+            "type": "audit_entry",
+            "fields": {
+                "id": "ae031248-acc8-4629-acdc-317d2844421d",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "certificate.public_verify",
+                "subject_type": "certificate",
+                "subject_id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c",
+                "ip_address": null,
+                "user_agent": null,
+                "context": null,
+                "created_at": "2026-09-26 10:15:02.000000"
+            },
+            "salt": null,
+            "record": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "ae031248-acc8-4629-acdc-317d2844421d",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "certificate.public_verify",
+                "subject_type": "certificate",
+                "subject_id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": "b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c",
+                "ip_address": null,
+                "user_agent": null,
+                "context": null,
+                "created_at": "2026-09-26 10:15:02.000000"
+            },
+            "canonical": "{\"action\":\"certificate.public_verify\",\"actor_institution_id\":null,\"actor_role\":\"anonymous\",\"actor_user_id\":null,\"context\":null,\"created_at\":\"2026-09-26 10:15:02.000000\",\"id\":\"ae031248-acc8-4629-acdc-317d2844421d\",\"ip_address\":null,\"outcome\":\"success\",\"purpose\":null,\"query_digest\":\"b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c\",\"subject_id\":\"d6fc5613-c09d-451b-a85a-f1ea1859e57d\",\"subject_type\":\"certificate\",\"t\":\"audit_entry\",\"user_agent\":null,\"v\":1}",
+            "keccak256": "0x7eb86f69b21997ec7e1c589a720d4b437ba84b09743b233dd70739494b38ebfb"
+        },
+        {
+            "name": "audit_entry: institution verifier, IPv6, escaped unicode inside the stored context",
+            "type": "audit_entry",
+            "fields": {
+                "id": "65ef0f82-a569-4313-be0f-f9e00e571115",
+                "actor_user_id": "5d0c8515-20d0-49d2-b11d-3134a94ee483",
+                "actor_institution_id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "actor_role": "institution.verifier",
+                "action": "verification.confirm",
+                "subject_type": "certificate",
+                "subject_id": "POR-2026-7K3Q9X",
+                "outcome": "no_match",
+                "purpose": "Account opening — KYC address check",
+                "query_digest": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+                "ip_address": "2001:db8::7334",
+                "user_agent": "",
+                "context": "{\"level\":2,\"note\":\"caf\\u00e9 \\\"quoted\\\"\",\"path\":\"\\/verify\"}",
+                "created_at": "2026-01-31 23:59:59.999999"
+            },
+            "salt": null,
+            "record": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "65ef0f82-a569-4313-be0f-f9e00e571115",
+                "actor_user_id": "5d0c8515-20d0-49d2-b11d-3134a94ee483",
+                "actor_institution_id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "actor_role": "institution.verifier",
+                "action": "verification.confirm",
+                "subject_type": "certificate",
+                "subject_id": "POR-2026-7K3Q9X",
+                "outcome": "no_match",
+                "purpose": "Account opening — KYC address check",
+                "query_digest": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+                "ip_address": "2001:db8::7334",
+                "user_agent": "",
+                "context": "{\"level\":2,\"note\":\"caf\\u00e9 \\\"quoted\\\"\",\"path\":\"\\/verify\"}",
+                "created_at": "2026-01-31 23:59:59.999999"
+            },
+            "canonical": "{\"action\":\"verification.confirm\",\"actor_institution_id\":\"3d05e7dc-2c04-40f4-a5ca-927759f80ecc\",\"actor_role\":\"institution.verifier\",\"actor_user_id\":\"5d0c8515-20d0-49d2-b11d-3134a94ee483\",\"context\":\"{\\\"level\\\":2,\\\"note\\\":\\\"caf\\\\u00e9 \\\\\\\"quoted\\\\\\\"\\\",\\\"path\\\":\\\"\\\\/verify\\\"}\",\"created_at\":\"2026-01-31 23:59:59.999999\",\"id\":\"65ef0f82-a569-4313-be0f-f9e00e571115\",\"ip_address\":\"2001:db8::7334\",\"outcome\":\"no_match\",\"purpose\":\"Account opening — KYC address check\",\"query_digest\":\"2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae\",\"subject_id\":\"POR-2026-7K3Q9X\",\"subject_type\":\"certificate\",\"t\":\"audit_entry\",\"user_agent\":\"\",\"v\":1}",
+            "keccak256": "0xb9fa5c8e94f63055ae87c819d99985ebd6b08026e4874a81606bb8773cd687e0"
+        },
+        {
+            "name": "audit_entry: CSRF rejection whose User-Agent holds a lone surrogate as MariaDB stores it (ED A0 80), committed losslessly as {\"bytes\": hex}",
+            "type": "audit_entry",
+            "fields": {
+                "id": "315ba108-0c93-4aa1-aef0-acad7017f88b",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "security.csrf_rejected",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "denied",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "203.0.113.50",
+                "user_agent": "Mozilla/5.0 {$lone_surrogate:d800} probe-8841",
+                "context": "{\"method\":\"POST\",\"path\":\"/login\"}",
+                "created_at": "2026-09-26 11:02:13.402117"
+            },
+            "salt": null,
+            "record": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "315ba108-0c93-4aa1-aef0-acad7017f88b",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "security.csrf_rejected",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "denied",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "203.0.113.50",
+                "user_agent": {
+                    "bytes": "4d6f7a696c6c612f352e3020eda0802070726f62652d38383431"
+                },
+                "context": "{\"method\":\"POST\",\"path\":\"/login\"}",
+                "created_at": "2026-09-26 11:02:13.402117"
+            },
+            "canonical": "{\"action\":\"security.csrf_rejected\",\"actor_institution_id\":null,\"actor_role\":\"anonymous\",\"actor_user_id\":null,\"context\":\"{\\\"method\\\":\\\"POST\\\",\\\"path\\\":\\\"/login\\\"}\",\"created_at\":\"2026-09-26 11:02:13.402117\",\"id\":\"315ba108-0c93-4aa1-aef0-acad7017f88b\",\"ip_address\":\"203.0.113.50\",\"outcome\":\"denied\",\"purpose\":null,\"query_digest\":null,\"subject_id\":null,\"subject_type\":null,\"t\":\"audit_entry\",\"user_agent\":{\"bytes\":\"4d6f7a696c6c612f352e3020eda0802070726f62652d38383431\"},\"v\":1}",
+            "keccak256": "0xa1ab0d0abac3f3e216936db7fb16901bc9be1ac8d3b34b67b1509a21667c8195"
+        },
+        {
+            "name": "audit_entry: other stored bytes that are not UTF-8 (a CESU-8 surrogate pair, a lone low surrogate) given as raw bytes",
+            "type": "audit_entry",
+            "fields": {
+                "id": "bf8f205a-f031-40ff-a6db-a79eb4653631",
+                "actor_user_id": "5d0c8515-20d0-49d2-b11d-3134a94ee483",
+                "actor_institution_id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "actor_role": "institution.verifier",
+                "action": "verification.confirm",
+                "subject_type": "certificate",
+                "subject_id": {
+                    "$bytes": "504f522d323032362dedb080"
+                },
+                "outcome": "no_match",
+                "purpose": {
+                    "$bytes": "4b594320636865636b20eda0bdedb880"
+                },
+                "query_digest": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+                "ip_address": "10.0.0.7",
+                "user_agent": "Mozilla/5.0",
+                "context": null,
+                "created_at": "2026-09-26 11:05:00.000001"
+            },
+            "salt": null,
+            "record": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "bf8f205a-f031-40ff-a6db-a79eb4653631",
+                "actor_user_id": "5d0c8515-20d0-49d2-b11d-3134a94ee483",
+                "actor_institution_id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "actor_role": "institution.verifier",
+                "action": "verification.confirm",
+                "subject_type": "certificate",
+                "subject_id": {
+                    "bytes": "504f522d323032362dedb080"
+                },
+                "outcome": "no_match",
+                "purpose": {
+                    "bytes": "4b594320636865636b20eda0bdedb880"
+                },
+                "query_digest": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+                "ip_address": "10.0.0.7",
+                "user_agent": "Mozilla/5.0",
+                "context": null,
+                "created_at": "2026-09-26 11:05:00.000001"
+            },
+            "canonical": "{\"action\":\"verification.confirm\",\"actor_institution_id\":\"3d05e7dc-2c04-40f4-a5ca-927759f80ecc\",\"actor_role\":\"institution.verifier\",\"actor_user_id\":\"5d0c8515-20d0-49d2-b11d-3134a94ee483\",\"context\":null,\"created_at\":\"2026-09-26 11:05:00.000001\",\"id\":\"bf8f205a-f031-40ff-a6db-a79eb4653631\",\"ip_address\":\"10.0.0.7\",\"outcome\":\"no_match\",\"purpose\":{\"bytes\":\"4b594320636865636b20eda0bdedb880\"},\"query_digest\":\"2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae\",\"subject_id\":{\"bytes\":\"504f522d323032362dedb080\"},\"subject_type\":\"certificate\",\"t\":\"audit_entry\",\"user_agent\":\"Mozilla/5.0\",\"v\":1}",
+            "keccak256": "0x33379f143300a775d861ef088583aec70c87ff065a5b3650747b0a12b7e80f93"
+        },
+        {
+            "name": "audit_entry: raw stored bytes that are valid UTF-8 (NUL, astral, BOM) are committed as a plain string",
+            "type": "audit_entry",
+            "fields": {
+                "id": "498bfc19-1b89-4375-b119-a067129e89cc",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "system.health.view",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "::1",
+                "user_agent": {
+                    "$bytes": "4dc3b9746173612d4167656e742f312e3020f09d909300efbbbf"
+                },
+                "context": {
+                    "$bytes": "7b22656e6372797074696f6e5f6f6b223a747275657d"
+                },
+                "created_at": "2026-09-26 11:06:00.500000"
+            },
+            "salt": null,
+            "record": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "498bfc19-1b89-4375-b119-a067129e89cc",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "system.health.view",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "::1",
+                "user_agent": "Mùtasa-Agent/1.0 𝐓\u0000﻿",
+                "context": "{\"encryption_ok\":true}",
+                "created_at": "2026-09-26 11:06:00.500000"
+            },
+            "canonical": "{\"action\":\"system.health.view\",\"actor_institution_id\":null,\"actor_role\":\"platform_admin\",\"actor_user_id\":\"9135dd68-b35b-4b88-aeca-b59d39620f17\",\"context\":\"{\\\"encryption_ok\\\":true}\",\"created_at\":\"2026-09-26 11:06:00.500000\",\"id\":\"498bfc19-1b89-4375-b119-a067129e89cc\",\"ip_address\":\"::1\",\"outcome\":\"success\",\"purpose\":null,\"query_digest\":null,\"subject_id\":null,\"subject_type\":null,\"t\":\"audit_entry\",\"user_agent\":\"Mùtasa-Agent/1.0 𝐓\\u0000﻿\",\"v\":1}",
+            "keccak256": "0x78f3ba24f964932ff13acd0ce627bc10ac521faff66b6cec97cda573300fb08c"
+        },
+        {
+            "name": "audit_entry: an already-encoded {\"bytes\"} value passes through the builder unchanged",
+            "type": "audit_entry",
+            "fields": {
+                "id": "fd4a0124-8e53-48b9-8bd1-14e040b6e4c1",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "security.throttled",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "denied",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "198.51.100.4",
+                "user_agent": {
+                    "bytes": "eda080"
+                },
+                "context": null,
+                "created_at": "2026-09-26 11:07:59.999999"
+            },
+            "salt": null,
+            "record": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "fd4a0124-8e53-48b9-8bd1-14e040b6e4c1",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "security.throttled",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "denied",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "198.51.100.4",
+                "user_agent": {
+                    "bytes": "eda080"
+                },
+                "context": null,
+                "created_at": "2026-09-26 11:07:59.999999"
+            },
+            "canonical": "{\"action\":\"security.throttled\",\"actor_institution_id\":null,\"actor_role\":\"anonymous\",\"actor_user_id\":null,\"context\":null,\"created_at\":\"2026-09-26 11:07:59.999999\",\"id\":\"fd4a0124-8e53-48b9-8bd1-14e040b6e4c1\",\"ip_address\":\"198.51.100.4\",\"outcome\":\"denied\",\"purpose\":null,\"query_digest\":null,\"subject_id\":null,\"subject_type\":null,\"t\":\"audit_entry\",\"user_agent\":{\"bytes\":\"eda080\"},\"v\":1}",
+            "keccak256": "0x4fa5c184317ed41e730d61c012323f24dc4b327c616021d80803aea9910254a9"
+        }
+    ]
+}

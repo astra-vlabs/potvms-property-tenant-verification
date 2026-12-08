@@ -1,0 +1,1111 @@
+{
+    "description": "Return data (ethers Interface.encodeFunctionResult) of every view/pure function; values positional, named by output and component names.",
+    "cases": [
+        {
+            "name": "POTVMSRegistry.accessLevelOf",
+            "contract": "POTVMSRegistry",
+            "function": "accessLevelOf",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000000000000000000c",
+            "values": [
+                "12"
+            ],
+            "named": {
+                "0": "12"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.admin",
+            "contract": "POTVMSRegistry",
+            "function": "admin",
+            "types": [
+                "address"
+            ],
+            "data": "0x000000000000000000000000c42d82613446a3f649fd034edb3907feb5dcec51",
+            "values": [
+                "0xc42d82613446a3f649fd034edb3907feb5dcec51"
+            ],
+            "named": {
+                "0": "0xc42d82613446a3f649fd034edb3907feb5dcec51"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.hasRole",
+            "contract": "POTVMSRegistry",
+            "function": "hasRole",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                false
+            ],
+            "named": {
+                "0": false
+            }
+        },
+        {
+            "name": "POTVMSRegistry.importsSealed",
+            "contract": "POTVMSRegistry",
+            "function": "importsSealed",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                false
+            ],
+            "named": {
+                "0": false
+            }
+        },
+        {
+            "name": "POTVMSRegistry.institutionCommitment",
+            "contract": "POTVMSRegistry",
+            "function": "institutionCommitment",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0x1dd80f7c0b1e8af28c6415c777420b181da7728b3d50c881f6209422f3977987",
+            "values": [
+                "0x1dd80f7c0b1e8af28c6415c777420b181da7728b3d50c881f6209422f3977987"
+            ],
+            "named": {
+                "0": "0x1dd80f7c0b1e8af28c6415c777420b181da7728b3d50c881f6209422f3977987"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.institutionOf",
+            "contract": "POTVMSRegistry",
+            "function": "institutionOf",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0xfab0d4fafb6c9b112a925c54bd5d08d0dde43b44c309b19fc6ced5e85fd8d0e3",
+            "values": [
+                "0xfab0d4fafb6c9b112a925c54bd5d08d0dde43b44c309b19fc6ced5e85fd8d0e3"
+            ],
+            "named": {
+                "0": "0xfab0d4fafb6c9b112a925c54bd5d08d0dde43b44c309b19fc6ced5e85fd8d0e3"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.isAdmin",
+            "contract": "POTVMSRegistry",
+            "function": "isAdmin",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                false
+            ],
+            "named": {
+                "0": false
+            }
+        },
+        {
+            "name": "POTVMSRegistry.isIssuer",
+            "contract": "POTVMSRegistry",
+            "function": "isIssuer",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "POTVMSRegistry.LEVEL_CONFIRMATION",
+            "contract": "POTVMSRegistry",
+            "function": "LEVEL_CONFIRMATION",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                "1"
+            ],
+            "named": {
+                "0": "1"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.LEVEL_INVESTIGATIVE",
+            "contract": "POTVMSRegistry",
+            "function": "LEVEL_INVESTIGATIVE",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                "0"
+            ],
+            "named": {
+                "0": "0"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.LEVEL_NONE",
+            "contract": "POTVMSRegistry",
+            "function": "LEVEL_NONE",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+            "values": [
+                "255"
+            ],
+            "named": {
+                "0": "255"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.LEVEL_OVERSIGHT",
+            "contract": "POTVMSRegistry",
+            "function": "LEVEL_OVERSIGHT",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+            "values": [
+                "255"
+            ],
+            "named": {
+                "0": "255"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.LEVEL_VALIDITY",
+            "contract": "POTVMSRegistry",
+            "function": "LEVEL_VALIDITY",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000000000000000000b",
+            "values": [
+                "11"
+            ],
+            "named": {
+                "0": "11"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.memberOf",
+            "contract": "POTVMSRegistry",
+            "function": "memberOf",
+            "types": [
+                "(uint8,uint8,bytes32)"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002cdee1e2ae9913f3fd59148281876cf662378d60af9db6afca4a1b9f91440ebf07",
+            "values": [
+                [
+                    "0",
+                    "44",
+                    "0xdee1e2ae9913f3fd59148281876cf662378d60af9db6afca4a1b9f91440ebf07"
+                ]
+            ],
+            "named": {
+                "0": {
+                    "role": "0",
+                    "accessLevel": "44",
+                    "institutionKey": "0xdee1e2ae9913f3fd59148281876cf662378d60af9db6afca4a1b9f91440ebf07"
+                }
+            }
+        },
+        {
+            "name": "POTVMSRegistry.paused",
+            "contract": "POTVMSRegistry",
+            "function": "paused",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "POTVMSRegistry.pendingAdmin",
+            "contract": "POTVMSRegistry",
+            "function": "pendingAdmin",
+            "types": [
+                "address"
+            ],
+            "data": "0x000000000000000000000000999d868578f96dbf4de35c41f43e3f5f4354c2ad",
+            "values": [
+                "0x999d868578f96dbf4de35c41f43e3f5f4354c2ad"
+            ],
+            "named": {
+                "0": "0x999d868578f96dbf4de35c41f43e3f5f4354c2ad"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.roleOf",
+            "contract": "POTVMSRegistry",
+            "function": "roleOf",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                "1"
+            ],
+            "named": {
+                "0": "1"
+            }
+        },
+        {
+            "name": "PropertyAnchor.exists",
+            "contract": "PropertyAnchor",
+            "function": "exists",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                false
+            ],
+            "named": {
+                "0": false
+            }
+        },
+        {
+            "name": "PropertyAnchor.isEndorsed",
+            "contract": "PropertyAnchor",
+            "function": "isEndorsed",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "PropertyAnchor.isManager",
+            "contract": "PropertyAnchor",
+            "function": "isManager",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "PropertyAnchor.managerOf",
+            "contract": "PropertyAnchor",
+            "function": "managerOf",
+            "types": [
+                "address"
+            ],
+            "data": "0x00000000000000000000000003471e82b905e616358265ba3dae689ed493bfb6",
+            "values": [
+                "0x03471e82b905e616358265ba3dae689ed493bfb6"
+            ],
+            "named": {
+                "0": "0x03471e82b905e616358265ba3dae689ed493bfb6"
+            }
+        },
+        {
+            "name": "PropertyAnchor.propertyOf",
+            "contract": "PropertyAnchor",
+            "function": "propertyOf",
+            "types": [
+                "(bytes32,bytes32,address,uint64,bool,address,uint64)"
+            ],
+            "data": "0x3fa7380d378979670f1251b7845c5a3400f508ce9107f97978c854e49877362781f13970377b3960ab8ec246d2167b61ee52e575ecd11e934efb490a5a80b28c00000000000000000000000039a3c57d695f45b184b4df27f2335d5147421211000000000000000000000000000000000000000000000000ffffffffffffffff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000ef473e0b3f1f3ecdc181f24f33c31ba0d6368949000000000000000000000000000000000000000000000000ffffffffffffffff",
+            "values": [
+                [
+                    "0x3fa7380d378979670f1251b7845c5a3400f508ce9107f97978c854e498773627",
+                    "0x81f13970377b3960ab8ec246d2167b61ee52e575ecd11e934efb490a5a80b28c",
+                    "0x39a3c57d695f45b184b4df27f2335d5147421211",
+                    "18446744073709551615",
+                    true,
+                    "0xef473e0b3f1f3ecdc181f24f33c31ba0d6368949",
+                    "18446744073709551615"
+                ]
+            ],
+            "named": {
+                "0": {
+                    "standHash": "0x3fa7380d378979670f1251b7845c5a3400f508ce9107f97978c854e498773627",
+                    "contentHash": "0x81f13970377b3960ab8ec246d2167b61ee52e575ecd11e934efb490a5a80b28c",
+                    "manager": "0x39a3c57d695f45b184b4df27f2335d5147421211",
+                    "anchoredAt": "18446744073709551615",
+                    "imported": true,
+                    "endorsedBy": "0xef473e0b3f1f3ecdc181f24f33c31ba0d6368949",
+                    "endorsedAt": "18446744073709551615"
+                }
+            }
+        },
+        {
+            "name": "PropertyAnchor.propertyOfStand",
+            "contract": "PropertyAnchor",
+            "function": "propertyOfStand",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0x76057a1d2453ab4661ad96d153df91c2de6872834226c7fe55545636b269c0bf",
+            "values": [
+                "0x76057a1d2453ab4661ad96d153df91c2de6872834226c7fe55545636b269c0bf"
+            ],
+            "named": {
+                "0": "0x76057a1d2453ab4661ad96d153df91c2de6872834226c7fe55545636b269c0bf"
+            }
+        },
+        {
+            "name": "PropertyAnchor.registry",
+            "contract": "PropertyAnchor",
+            "function": "registry",
+            "types": [
+                "address"
+            ],
+            "data": "0x000000000000000000000000c8486de7768fd8057b1d40ce2fc1ff3076406b28",
+            "values": [
+                "0xc8486de7768fd8057b1d40ce2fc1ff3076406b28"
+            ],
+            "named": {
+                "0": "0xc8486de7768fd8057b1d40ce2fc1ff3076406b28"
+            }
+        },
+        {
+            "name": "TenancyAttestation.coverageEnd",
+            "contract": "TenancyAttestation",
+            "function": "coverageEnd",
+            "types": [
+                "uint8",
+                "uint64"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000740000000000000000000000000000000000000000000000003df6bf9fab07d059",
+            "values": [
+                "116",
+                "4464966773074546777"
+            ],
+            "named": {
+                "status": "116",
+                "until": "4464966773074546777"
+            }
+        },
+        {
+            "name": "TenancyAttestation.DAY",
+            "contract": "TenancyAttestation",
+            "function": "DAY",
+            "types": [
+                "uint256"
+            ],
+            "data": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "values": [
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+            ],
+            "named": {
+                "0": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+            }
+        },
+        {
+            "name": "TenancyAttestation.isActive",
+            "contract": "TenancyAttestation",
+            "function": "isActive",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                false
+            ],
+            "named": {
+                "0": false
+            }
+        },
+        {
+            "name": "TenancyAttestation.isTwoPartyAttested",
+            "contract": "TenancyAttestation",
+            "function": "isTwoPartyAttested",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "TenancyAttestation.MAX_DATE",
+            "contract": "TenancyAttestation",
+            "function": "MAX_DATE",
+            "types": [
+                "uint64"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                "0"
+            ],
+            "named": {
+                "0": "0"
+            }
+        },
+        {
+            "name": "TenancyAttestation.MAX_OCCUPANCY_PER_SPACE",
+            "contract": "TenancyAttestation",
+            "function": "MAX_OCCUPANCY_PER_SPACE",
+            "types": [
+                "uint256"
+            ],
+            "data": "0x379d902218154a444c35870c1ac9d5bbcfe209ec44c14431338c696c8630bffd",
+            "values": [
+                "25155596431898235465682693622005219800048619157973739320581171482094990311421"
+            ],
+            "named": {
+                "0": "25155596431898235465682693622005219800048619157973739320581171482094990311421"
+            }
+        },
+        {
+            "name": "TenancyAttestation.occupancyOf",
+            "contract": "TenancyAttestation",
+            "function": "occupancyOf",
+            "types": [
+                "bytes32[]"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                []
+            ],
+            "named": {
+                "keys": []
+            }
+        },
+        {
+            "name": "TenancyAttestation.properties",
+            "contract": "TenancyAttestation",
+            "function": "properties",
+            "types": [
+                "address"
+            ],
+            "data": "0x0000000000000000000000009ac4a07048224e46c473a585130c81f150573d81",
+            "values": [
+                "0x9ac4a07048224e46c473a585130c81f150573d81"
+            ],
+            "named": {
+                "0": "0x9ac4a07048224e46c473a585130c81f150573d81"
+            }
+        },
+        {
+            "name": "TenancyAttestation.proposalDigest",
+            "contract": "TenancyAttestation",
+            "function": "proposalDigest",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0x32e6aaace4509508966d264f745031e13d5a2611e05495c30b369a793536464b",
+            "values": [
+                "0x32e6aaace4509508966d264f745031e13d5a2611e05495c30b369a793536464b"
+            ],
+            "named": {
+                "0": "0x32e6aaace4509508966d264f745031e13d5a2611e05495c30b369a793536464b"
+            }
+        },
+        {
+            "name": "TenancyAttestation.proposalDigestOf",
+            "contract": "TenancyAttestation",
+            "function": "proposalDigestOf",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0x551158d318eef6cd7990107900bfafb50df687548a98a6c1e31cb904e9df2b7c",
+            "values": [
+                "0x551158d318eef6cd7990107900bfafb50df687548a98a6c1e31cb904e9df2b7c"
+            ],
+            "named": {
+                "0": "0x551158d318eef6cd7990107900bfafb50df687548a98a6c1e31cb904e9df2b7c"
+            }
+        },
+        {
+            "name": "TenancyAttestation.registry",
+            "contract": "TenancyAttestation",
+            "function": "registry",
+            "types": [
+                "address"
+            ],
+            "data": "0x0000000000000000000000003d437b976ccbb8c9c33535a4e1a044c424460150",
+            "values": [
+                "0x3d437b976ccbb8c9c33535a4e1a044c424460150"
+            ],
+            "named": {
+                "0": "0x3d437b976ccbb8c9c33535a4e1a044c424460150"
+            }
+        },
+        {
+            "name": "TenancyAttestation.startDateOf",
+            "contract": "TenancyAttestation",
+            "function": "startDateOf",
+            "types": [
+                "uint64"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000b5e5d86ca45ce639",
+            "values": [
+                "13107120251657315897"
+            ],
+            "named": {
+                "0": "13107120251657315897"
+            }
+        },
+        {
+            "name": "TenancyAttestation.statusOf",
+            "contract": "TenancyAttestation",
+            "function": "statusOf",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+            "values": [
+                "255"
+            ],
+            "named": {
+                "0": "255"
+            }
+        },
+        {
+            "name": "TenancyAttestation.tenancyOf",
+            "contract": "TenancyAttestation",
+            "function": "tenancyOf",
+            "types": [
+                "(bytes32,bytes32,bytes32,address,uint64,address,uint64,uint64,uint64,uint64,uint8,uint8,bool)"
+            ],
+            "data": "0x42ec468813598ad8416ef2b704bf0dfef19bdabe525dc893695181a8f88e8f22af8b0ed2981e1620cccf27167e28bc914779d8d0edc9e5a89a8b21efa23c843bede5654fa294cd57c7f255c1ff7ec5c968ba64227c101fc53196d478be6b4ab2000000000000000000000000bd10c24bbf894d2278d3b7a4e71c8264832fd735000000000000000000000000000000000000000000000000ffffffffffffffff00000000000000000000000031cafb87a413a9bffd797ad15ad2262edaf8fa81000000000000000000000000000000000000000000000000de2caaa5584c52410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a17150a48538c456000000000000000000000000000000000000000000000000ffffffffffffffff000000000000000000000000000000000000000000000000000000000000009400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                [
+                    "0x42ec468813598ad8416ef2b704bf0dfef19bdabe525dc893695181a8f88e8f22",
+                    "0xaf8b0ed2981e1620cccf27167e28bc914779d8d0edc9e5a89a8b21efa23c843b",
+                    "0xede5654fa294cd57c7f255c1ff7ec5c968ba64227c101fc53196d478be6b4ab2",
+                    "0xbd10c24bbf894d2278d3b7a4e71c8264832fd735",
+                    "18446744073709551615",
+                    "0x31cafb87a413a9bffd797ad15ad2262edaf8fa81",
+                    "16009358402522993217",
+                    "0",
+                    "11633167980014650454",
+                    "18446744073709551615",
+                    "148",
+                    "0",
+                    false
+                ]
+            ],
+            "named": {
+                "0": {
+                    "propertyKey": "0x42ec468813598ad8416ef2b704bf0dfef19bdabe525dc893695181a8f88e8f22",
+                    "spaceKey": "0xaf8b0ed2981e1620cccf27167e28bc914779d8d0edc9e5a89a8b21efa23c843b",
+                    "contentHash": "0xede5654fa294cd57c7f255c1ff7ec5c968ba64227c101fc53196d478be6b4ab2",
+                    "landlord": "0xbd10c24bbf894d2278d3b7a4e71c8264832fd735",
+                    "startDate": "18446744073709551615",
+                    "tenant": "0x31cafb87a413a9bffd797ad15ad2262edaf8fa81",
+                    "endDate": "16009358402522993217",
+                    "proposedAt": "0",
+                    "confirmedAt": "11633167980014650454",
+                    "endedAt": "18446744073709551615",
+                    "status": "148",
+                    "endReason": "0",
+                    "imported": false
+                }
+            }
+        },
+        {
+            "name": "TenancyAttestation.termEnd",
+            "contract": "TenancyAttestation",
+            "function": "termEnd",
+            "types": [
+                "uint64"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000007721ad8cbc774817",
+            "values": [
+                "8584333184713836567"
+            ],
+            "named": {
+                "0": "8584333184713836567"
+            }
+        },
+        {
+            "name": "CertificateRegistry.certificateOf",
+            "contract": "CertificateRegistry",
+            "function": "certificateOf",
+            "types": [
+                "(bytes32,bytes32,uint64,uint64,uint64,uint8,bool,uint256)"
+            ],
+            "data": "0x8b8856eaa6fd000d9afaaa32d02f0d0dd949dd0e7737664211fbe3787062734040d6541264fdedd308a894f437dc4512c4e54a8d0599f034f7963b388836e5930000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000d3cb9501728b3f27000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ff00000000000000000000000000000000000000000000000000000000000000019a5cda8de2aea7a443091a8d999f111592a1e96a89a54ff7915ce9b5fc4e6bda",
+            "values": [
+                [
+                    "0x8b8856eaa6fd000d9afaaa32d02f0d0dd949dd0e7737664211fbe37870627340",
+                    "0x40d6541264fdedd308a894f437dc4512c4e54a8d0599f034f7963b388836e593",
+                    "1",
+                    "15261455595724291879",
+                    "0",
+                    "255",
+                    true,
+                    "69820237017711142334038635558792769676907483781505040873947820225656406305754"
+                ]
+            ],
+            "named": {
+                "0": {
+                    "tenancyKey": "0x8b8856eaa6fd000d9afaaa32d02f0d0dd949dd0e7737664211fbe37870627340",
+                    "contentHash": "0x40d6541264fdedd308a894f437dc4512c4e54a8d0599f034f7963b388836e593",
+                    "issuedAt": "1",
+                    "expiresAt": "15261455595724291879",
+                    "revokedAt": "0",
+                    "revokeReason": "255",
+                    "imported": true,
+                    "blockNumber": "69820237017711142334038635558792769676907483781505040873947820225656406305754"
+                }
+            }
+        },
+        {
+            "name": "CertificateRegistry.provenanceOf",
+            "contract": "CertificateRegistry",
+            "function": "provenanceOf",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+            "values": [
+                "255"
+            ],
+            "named": {
+                "0": "255"
+            }
+        },
+        {
+            "name": "CertificateRegistry.recordOf",
+            "contract": "CertificateRegistry",
+            "function": "recordOf",
+            "types": [
+                "bytes32",
+                "bytes32"
+            ],
+            "data": "0x8972d8b02f2b5960cfcdb306ad26b9c4f7961166d8e86c087e09a950c625c2d0f80178313c5972c2268f88086baaedecff10d782a2d6422fc6146a525456408d",
+            "values": [
+                "0x8972d8b02f2b5960cfcdb306ad26b9c4f7961166d8e86c087e09a950c625c2d0",
+                "0xf80178313c5972c2268f88086baaedecff10d782a2d6422fc6146a525456408d"
+            ],
+            "named": {
+                "contentHash": "0x8972d8b02f2b5960cfcdb306ad26b9c4f7961166d8e86c087e09a950c625c2d0",
+                "tenancyKey": "0xf80178313c5972c2268f88086baaedecff10d782a2d6422fc6146a525456408d"
+            }
+        },
+        {
+            "name": "CertificateRegistry.registry",
+            "contract": "CertificateRegistry",
+            "function": "registry",
+            "types": [
+                "address"
+            ],
+            "data": "0x000000000000000000000000c4ccb58e69cdcd5a445eee94e5240076ffff73ac",
+            "values": [
+                "0xc4ccb58e69cdcd5a445eee94e5240076ffff73ac"
+            ],
+            "named": {
+                "0": "0xc4ccb58e69cdcd5a445eee94e5240076ffff73ac"
+            }
+        },
+        {
+            "name": "CertificateRegistry.statusOf",
+            "contract": "CertificateRegistry",
+            "function": "statusOf",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                "1"
+            ],
+            "named": {
+                "0": "1"
+            }
+        },
+        {
+            "name": "CertificateRegistry.tenancies",
+            "contract": "CertificateRegistry",
+            "function": "tenancies",
+            "types": [
+                "address"
+            ],
+            "data": "0x000000000000000000000000e802447c3761b854afd015cf9fb69b43f4d73459",
+            "values": [
+                "0xe802447c3761b854afd015cf9fb69b43f4d73459"
+            ],
+            "named": {
+                "0": "0xe802447c3761b854afd015cf9fb69b43f4d73459"
+            }
+        },
+        {
+            "name": "CertificateRegistry.verify",
+            "contract": "CertificateRegistry",
+            "function": "verify",
+            "types": [
+                "uint8",
+                "uint64",
+                "uint64",
+                "uint256"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000a8000000000000000000000000000000000000000000000000f928805d64abec9b00000000000000000000000000000000000000000000000012617471cf8e26d9b91e00f0901c54b4288218540d8356301b5f3a1cc071393e8d7c896d91ac9f5a",
+            "values": [
+                "168",
+                "17953741053121784987",
+                "1324467797585962713",
+                "83730888885411458140946790506604540434615243099643802789601745716138906263386"
+            ],
+            "named": {
+                "status": "168",
+                "issuedAt": "17953741053121784987",
+                "expiresAt": "1324467797585962713",
+                "blockNumber": "83730888885411458140946790506604540434615243099643802789601745716138906263386"
+            }
+        },
+        {
+            "name": "AuditAnchor.batchCount",
+            "contract": "AuditAnchor",
+            "function": "batchCount",
+            "types": [
+                "uint256"
+            ],
+            "data": "0xd69b6026ab5e05b80e00d3bb85a2b20f338e19cb118ef171902db3ad361fa05f",
+            "values": [
+                "97069474502034002351265313420349946363133533514852742874557082180611523715167"
+            ],
+            "named": {
+                "0": "97069474502034002351265313420349946363133533514852742874557082180611523715167"
+            }
+        },
+        {
+            "name": "AuditAnchor.batchOf",
+            "contract": "AuditAnchor",
+            "function": "batchOf",
+            "types": [
+                "(uint64,uint64,uint32,uint32,uint64,uint64,address,bool)"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000003ffb2295d780c8e1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000003512ffa80dfc3feb0000000000000000000000000bfadcafb2fc7da2cdff1b66801816ddd4822eea0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                [
+                    "4610316670504847585",
+                    "0",
+                    "4294967295",
+                    "1",
+                    "1",
+                    "3824400130845196267",
+                    "0x0bfadcafb2fc7da2cdff1b66801816ddd4822eea",
+                    true
+                ]
+            ],
+            "named": {
+                "0": {
+                    "fromSeq": "4610316670504847585",
+                    "toSeq": "0",
+                    "count": "4294967295",
+                    "index": "1",
+                    "anchoredAt": "1",
+                    "blockNumber": "3824400130845196267",
+                    "anchoredBy": "0x0bfadcafb2fc7da2cdff1b66801816ddd4822eea",
+                    "voided": true
+                }
+            }
+        },
+        {
+            "name": "AuditAnchor.isAnchored",
+            "contract": "AuditAnchor",
+            "function": "isAnchored",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "AuditAnchor.MAX_BATCH_SIZE",
+            "contract": "AuditAnchor",
+            "function": "MAX_BATCH_SIZE",
+            "types": [
+                "uint32"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000002defd08",
+            "values": [
+                "48168200"
+            ],
+            "named": {
+                "0": "48168200"
+            }
+        },
+        {
+            "name": "AuditAnchor.nextSeq",
+            "contract": "AuditAnchor",
+            "function": "nextSeq",
+            "types": [
+                "uint64"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                "1"
+            ],
+            "named": {
+                "0": "1"
+            }
+        },
+        {
+            "name": "AuditAnchor.registry",
+            "contract": "AuditAnchor",
+            "function": "registry",
+            "types": [
+                "address"
+            ],
+            "data": "0x000000000000000000000000e291eafefae899475a84c63a16a5fe13f38bec80",
+            "values": [
+                "0xe291eafefae899475a84c63a16a5fe13f38bec80"
+            ],
+            "named": {
+                "0": "0xe291eafefae899475a84c63a16a5fe13f38bec80"
+            }
+        },
+        {
+            "name": "AuditAnchor.rootAt",
+            "contract": "AuditAnchor",
+            "function": "rootAt",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0xbbb5b1420ab1a2b272f8c31dd75721177118fc4282f54a93059eaacb0fa8be31",
+            "values": [
+                "0xbbb5b1420ab1a2b272f8c31dd75721177118fc4282f54a93059eaacb0fa8be31"
+            ],
+            "named": {
+                "0": "0xbbb5b1420ab1a2b272f8c31dd75721177118fc4282f54a93059eaacb0fa8be31"
+            }
+        },
+        {
+            "name": "AuditAnchor.verifyEntry",
+            "contract": "AuditAnchor",
+            "function": "verifyEntry",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "InvestigativeAccess.grantOf",
+            "contract": "InvestigativeAccess",
+            "function": "grantOf",
+            "types": [
+                "(bytes32,bytes32,address,uint64,address,uint64,uint64,uint64,uint64,uint8,uint8,uint8,bool)"
+            ],
+            "data": "0x00ab4203c9a71f866b74fb0aafb454db0f0de0666a92e96440b080b0223a8767babd43f7bd30de4cb46f78ca6dde854d585312d4a4a744d7df43a71d7cace7990000000000000000000000002a23f6dc5280fbd3c1b1ebb5f0dde8611f6594d800000000000000000000000000000000000000000000000022dba92f26741c7a000000000000000000000000e05ae8172002229d417b8cf7f5bc3df9c538c5560000000000000000000000000000000000000000000000004a55e07ccac98f010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ad4e1a7746e67e4d0000000000000000000000000000000000000000000000009d18cec35a189b1b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                [
+                    "0x00ab4203c9a71f866b74fb0aafb454db0f0de0666a92e96440b080b0223a8767",
+                    "0xbabd43f7bd30de4cb46f78ca6dde854d585312d4a4a744d7df43a71d7cace799",
+                    "0x2a23f6dc5280fbd3c1b1ebb5f0dde8611f6594d8",
+                    "2511787237162884218",
+                    "0xe05ae8172002229d417b8cf7f5bc3df9c538c556",
+                    "5356434158409846529",
+                    "0",
+                    "12487947916337905229",
+                    "11320025001821248283",
+                    "1",
+                    "71",
+                    "0",
+                    true
+                ]
+            ],
+            "named": {
+                "0": {
+                    "docketHash": "0x00ab4203c9a71f866b74fb0aafb454db0f0de0666a92e96440b080b0223a8767",
+                    "institutionKey": "0xbabd43f7bd30de4cb46f78ca6dde854d585312d4a4a744d7df43a71d7cace799",
+                    "officer": "0x2a23f6dc5280fbd3c1b1ebb5f0dde8611f6594d8",
+                    "requestedExpiresAt": "2511787237162884218",
+                    "decidedBy": "0xe05ae8172002229d417b8cf7f5bc3df9c538c556",
+                    "expiresAt": "5356434158409846529",
+                    "requestedAt": "0",
+                    "decidedAt": "12487947916337905229",
+                    "revokedAt": "11320025001821248283",
+                    "requestedScope": "1",
+                    "scope": "71",
+                    "status": "0",
+                    "expiryAnnounced": true
+                }
+            }
+        },
+        {
+            "name": "InvestigativeAccess.isAccessActive",
+            "contract": "InvestigativeAccess",
+            "function": "isAccessActive",
+            "types": [
+                "bool"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                true
+            ],
+            "named": {
+                "0": true
+            }
+        },
+        {
+            "name": "InvestigativeAccess.MAX_GRANT_DURATION",
+            "contract": "InvestigativeAccess",
+            "function": "MAX_GRANT_DURATION",
+            "types": [
+                "uint256"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "values": [
+                "1"
+            ],
+            "named": {
+                "0": "1"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.registry",
+            "contract": "InvestigativeAccess",
+            "function": "registry",
+            "types": [
+                "address"
+            ],
+            "data": "0x000000000000000000000000fa7354d77aa1aa37fe98ae12d6edec30c56ee2e5",
+            "values": [
+                "0xfa7354d77aa1aa37fe98ae12d6edec30c56ee2e5"
+            ],
+            "named": {
+                "0": "0xfa7354d77aa1aa37fe98ae12d6edec30c56ee2e5"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.requestDigest",
+            "contract": "InvestigativeAccess",
+            "function": "requestDigest",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0xd11ac3a9910f3a7969c2e719dd75cbcec4890bb6f873ed73414cf6076517e580",
+            "values": [
+                "0xd11ac3a9910f3a7969c2e719dd75cbcec4890bb6f873ed73414cf6076517e580"
+            ],
+            "named": {
+                "0": "0xd11ac3a9910f3a7969c2e719dd75cbcec4890bb6f873ed73414cf6076517e580"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.requestDigestOf",
+            "contract": "InvestigativeAccess",
+            "function": "requestDigestOf",
+            "types": [
+                "bytes32"
+            ],
+            "data": "0xaf8a5b73dea960fdcb617bc2ae4b0105eacaf8cee9c1b5a12a8260c38d156907",
+            "values": [
+                "0xaf8a5b73dea960fdcb617bc2ae4b0105eacaf8cee9c1b5a12a8260c38d156907"
+            ],
+            "named": {
+                "0": "0xaf8a5b73dea960fdcb617bc2ae4b0105eacaf8cee9c1b5a12a8260c38d156907"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.SCOPE_ALL",
+            "contract": "InvestigativeAccess",
+            "function": "SCOPE_ALL",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                "0"
+            ],
+            "named": {
+                "0": "0"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.SCOPE_CURRENT_RESIDENCE",
+            "contract": "InvestigativeAccess",
+            "function": "SCOPE_CURRENT_RESIDENCE",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000055",
+            "values": [
+                "85"
+            ],
+            "named": {
+                "0": "85"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.SCOPE_IDENTITY_SUMMARY",
+            "contract": "InvestigativeAccess",
+            "function": "SCOPE_IDENTITY_SUMMARY",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000000000000000009e",
+            "values": [
+                "158"
+            ],
+            "named": {
+                "0": "158"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.SCOPE_TENANCY_HISTORY",
+            "contract": "InvestigativeAccess",
+            "function": "SCOPE_TENANCY_HISTORY",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "values": [
+                "0"
+            ],
+            "named": {
+                "0": "0"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.statusOf",
+            "contract": "InvestigativeAccess",
+            "function": "statusOf",
+            "types": [
+                "uint8"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000019",
+            "values": [
+                "25"
+            ],
+            "named": {
+                "0": "25"
+            }
+        }
+    ]
+}

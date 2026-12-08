@@ -1,0 +1,82 @@
+{
+    "name": "8 leaves",
+    "description": "Leaves are in batch order (audit_merkle_leaves.seq). Parents are keccak256(min(a,b) ‖ max(a,b)) over the raw 32-byte values; an odd node is promoted unchanged; a one-leaf root is the leaf. proofs[i] lists the sibling hashes from leaf i to the root (promotions contribute nothing), exactly what OpenZeppelin MerkleProof.verify expects. levels[0] is the leaves, the last level is [root].",
+    "leaves": [
+        "0x9b76503cdb87b8233c2ccd70e28096207c234aabcec50320e4867a9410f70576",
+        "0xde87b2e4e69913e9732e42f522a5c1951fa6d5398a89774fe6f8fc9e077689be",
+        "0x684f28a846134791116d658a2cb403aec6ea8bdf883eaf45a3f92e1b99d23966",
+        "0x1722d0bfd0e15bf5554fbcbfa7adc9860e31cac64fa959bf8b69942627c0e633",
+        "0x553c9df2b9a1847829ebcd57bde0e9b25d7e0e295d937c43879e758e04be49c1",
+        "0x3d635d6b828ddebf4fd81f5cea54c29e4646820418d4660ca9f272fb35f4e1d7",
+        "0x3137c1c11823c1b1421c5bbebe0fccc2220b92c92a5430d84c0a38ecae6e7f1d",
+        "0x0f01065ce7a9bce9cbe57b18bfdb0481238ececf52dd3697f3cc7e26932b56dd"
+    ],
+    "root": "0xb20fa2597cb08a3afda696ca638c530bacbbc4f7d6cd20b377d341ce779fc04a",
+    "proofs": [
+        [
+            "0xde87b2e4e69913e9732e42f522a5c1951fa6d5398a89774fe6f8fc9e077689be",
+            "0xbc7fd4a1d57cafdde2c6e3ca6370a5a1272ae41083edde7c5408bb8baec1bf97",
+            "0xd8ce2a431b9b8386b4a818de90536a43a973405f3728f8ed30d74bf1cef9b80e"
+        ],
+        [
+            "0x9b76503cdb87b8233c2ccd70e28096207c234aabcec50320e4867a9410f70576",
+            "0xbc7fd4a1d57cafdde2c6e3ca6370a5a1272ae41083edde7c5408bb8baec1bf97",
+            "0xd8ce2a431b9b8386b4a818de90536a43a973405f3728f8ed30d74bf1cef9b80e"
+        ],
+        [
+            "0x1722d0bfd0e15bf5554fbcbfa7adc9860e31cac64fa959bf8b69942627c0e633",
+            "0x435e38f45c09eb520b7708521ced4b9760a00756c59dffa4dc2bc60f72a20b6b",
+            "0xd8ce2a431b9b8386b4a818de90536a43a973405f3728f8ed30d74bf1cef9b80e"
+        ],
+        [
+            "0x684f28a846134791116d658a2cb403aec6ea8bdf883eaf45a3f92e1b99d23966",
+            "0x435e38f45c09eb520b7708521ced4b9760a00756c59dffa4dc2bc60f72a20b6b",
+            "0xd8ce2a431b9b8386b4a818de90536a43a973405f3728f8ed30d74bf1cef9b80e"
+        ],
+        [
+            "0x3d635d6b828ddebf4fd81f5cea54c29e4646820418d4660ca9f272fb35f4e1d7",
+            "0x14278206eeadc01b2d0fbee9047d5ac82d253bf3feb0aead63cda80efff2b8b1",
+            "0x3c804afb55c8041911d2760ed979d1d5b3efad5c551d569a8809d85acb644f88"
+        ],
+        [
+            "0x553c9df2b9a1847829ebcd57bde0e9b25d7e0e295d937c43879e758e04be49c1",
+            "0x14278206eeadc01b2d0fbee9047d5ac82d253bf3feb0aead63cda80efff2b8b1",
+            "0x3c804afb55c8041911d2760ed979d1d5b3efad5c551d569a8809d85acb644f88"
+        ],
+        [
+            "0x0f01065ce7a9bce9cbe57b18bfdb0481238ececf52dd3697f3cc7e26932b56dd",
+            "0x20bacca9b4cbd888bb3197fc61f81d8466d5d2ff6f6cd88beaa39018371db356",
+            "0x3c804afb55c8041911d2760ed979d1d5b3efad5c551d569a8809d85acb644f88"
+        ],
+        [
+            "0x3137c1c11823c1b1421c5bbebe0fccc2220b92c92a5430d84c0a38ecae6e7f1d",
+            "0x20bacca9b4cbd888bb3197fc61f81d8466d5d2ff6f6cd88beaa39018371db356",
+            "0x3c804afb55c8041911d2760ed979d1d5b3efad5c551d569a8809d85acb644f88"
+        ]
+    ],
+    "levels": [
+        [
+            "0x9b76503cdb87b8233c2ccd70e28096207c234aabcec50320e4867a9410f70576",
+            "0xde87b2e4e69913e9732e42f522a5c1951fa6d5398a89774fe6f8fc9e077689be",
+            "0x684f28a846134791116d658a2cb403aec6ea8bdf883eaf45a3f92e1b99d23966",
+            "0x1722d0bfd0e15bf5554fbcbfa7adc9860e31cac64fa959bf8b69942627c0e633",
+            "0x553c9df2b9a1847829ebcd57bde0e9b25d7e0e295d937c43879e758e04be49c1",
+            "0x3d635d6b828ddebf4fd81f5cea54c29e4646820418d4660ca9f272fb35f4e1d7",
+            "0x3137c1c11823c1b1421c5bbebe0fccc2220b92c92a5430d84c0a38ecae6e7f1d",
+            "0x0f01065ce7a9bce9cbe57b18bfdb0481238ececf52dd3697f3cc7e26932b56dd"
+        ],
+        [
+            "0x435e38f45c09eb520b7708521ced4b9760a00756c59dffa4dc2bc60f72a20b6b",
+            "0xbc7fd4a1d57cafdde2c6e3ca6370a5a1272ae41083edde7c5408bb8baec1bf97",
+            "0x20bacca9b4cbd888bb3197fc61f81d8466d5d2ff6f6cd88beaa39018371db356",
+            "0x14278206eeadc01b2d0fbee9047d5ac82d253bf3feb0aead63cda80efff2b8b1"
+        ],
+        [
+            "0x3c804afb55c8041911d2760ed979d1d5b3efad5c551d569a8809d85acb644f88",
+            "0xd8ce2a431b9b8386b4a818de90536a43a973405f3728f8ed30d74bf1cef9b80e"
+        ],
+        [
+            "0xb20fa2597cb08a3afda696ca638c530bacbbc4f7d6cd20b377d341ce779fc04a"
+        ]
+    ]
+}

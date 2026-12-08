@@ -1,0 +1,1020 @@
+{
+    "description": "Revert data of every custom error (deduplicated by selector), Error(string), Panic(uint256), an unknown selector and empty data, with the decoding expected from Abi::decodeRevert against all contract errors.",
+    "cases": [
+        {
+            "name": "AlreadySealed()",
+            "data": "0x423311c0",
+            "decoded": {
+                "name": "AlreadySealed",
+                "signature": "AlreadySealed()",
+                "selector": "0x423311c0",
+                "args": {}
+            }
+        },
+        {
+            "name": "CannotRevokeAdmin(address)",
+            "data": "0x89dc1050000000000000000000000000fa047b3ced4960b91639035f28637b308795d90c",
+            "decoded": {
+                "name": "CannotRevokeAdmin",
+                "signature": "CannotRevokeAdmin(address)",
+                "selector": "0x89dc1050",
+                "args": {
+                    "account": "0xfa047b3ced4960b91639035f28637b308795d90c"
+                }
+            }
+        },
+        {
+            "name": "InvalidAccessLevel(uint8,uint8)",
+            "data": "0xaf74fd5900000000000000000000000000000000000000000000000000000000000000ca000000000000000000000000000000000000000000000000000000000000009b",
+            "decoded": {
+                "name": "InvalidAccessLevel",
+                "signature": "InvalidAccessLevel(uint8,uint8)",
+                "selector": "0xaf74fd59",
+                "args": {
+                    "role": "202",
+                    "accessLevel": "155"
+                }
+            }
+        },
+        {
+            "name": "InvalidInstitution(uint8,bytes32)",
+            "data": "0x7854992700000000000000000000000000000000000000000000000000000000000000def0ea448a71139af2978f2a8b8c69163fad35afa15f6947bf1db3096b3d186897",
+            "decoded": {
+                "name": "InvalidInstitution",
+                "signature": "InvalidInstitution(uint8,bytes32)",
+                "selector": "0x78549927",
+                "args": {
+                    "role": "222",
+                    "institutionKey": "0xf0ea448a71139af2978f2a8b8c69163fad35afa15f6947bf1db3096b3d186897"
+                }
+            }
+        },
+        {
+            "name": "InvalidNominee(address)",
+            "data": "0xf88b18570000000000000000000000006ce238016a7edcf3a6541e65840b260167aeb67b",
+            "decoded": {
+                "name": "InvalidNominee",
+                "signature": "InvalidNominee(address)",
+                "selector": "0xf88b1857",
+                "args": {
+                    "nominee": "0x6ce238016a7edcf3a6541e65840b260167aeb67b"
+                }
+            }
+        },
+        {
+            "name": "InvalidRole(uint8)",
+            "data": "0xf17864de0000000000000000000000000000000000000000000000000000000000000000",
+            "decoded": {
+                "name": "InvalidRole",
+                "signature": "InvalidRole(uint8)",
+                "selector": "0xf17864de",
+                "args": {
+                    "role": "0"
+                }
+            }
+        },
+        {
+            "name": "NoRoleAssigned(address)",
+            "data": "0x5590dfca0000000000000000000000000943b8927549fae466c55cc4dbe6721fb271f9b0",
+            "decoded": {
+                "name": "NoRoleAssigned",
+                "signature": "NoRoleAssigned(address)",
+                "selector": "0x5590dfca",
+                "args": {
+                    "account": "0x0943b8927549fae466c55cc4dbe6721fb271f9b0"
+                }
+            }
+        },
+        {
+            "name": "NotAdmin(address)",
+            "data": "0x17a84242000000000000000000000000dbcc8f16e33beb34e6845d0fef05d6333499a88f",
+            "decoded": {
+                "name": "NotAdmin",
+                "signature": "NotAdmin(address)",
+                "selector": "0x17a84242",
+                "args": {
+                    "caller": "0xdbcc8f16e33beb34e6845d0fef05d6333499a88f"
+                }
+            }
+        },
+        {
+            "name": "NotPaused()",
+            "data": "0x6cd60201",
+            "decoded": {
+                "name": "NotPaused",
+                "signature": "NotPaused()",
+                "selector": "0x6cd60201",
+                "args": {}
+            }
+        },
+        {
+            "name": "NotPendingAdmin(address)",
+            "data": "0x1d0022d1000000000000000000000000fe8923139e6f4af4689c2df394839c3eeb32dfbb",
+            "decoded": {
+                "name": "NotPendingAdmin",
+                "signature": "NotPendingAdmin(address)",
+                "selector": "0x1d0022d1",
+                "args": {
+                    "caller": "0xfe8923139e6f4af4689c2df394839c3eeb32dfbb"
+                }
+            }
+        },
+        {
+            "name": "Paused()",
+            "data": "0x9e87fac8",
+            "decoded": {
+                "name": "Paused",
+                "signature": "Paused()",
+                "selector": "0x9e87fac8",
+                "args": {}
+            }
+        },
+        {
+            "name": "RoleAlreadyAssigned(address,uint8)",
+            "data": "0x64bf4d080000000000000000000000007c1cc1975cd4875d4f8654db9725ed7b8584c28c0000000000000000000000000000000000000000000000000000000000000033",
+            "decoded": {
+                "name": "RoleAlreadyAssigned",
+                "signature": "RoleAlreadyAssigned(address,uint8)",
+                "selector": "0x64bf4d08",
+                "args": {
+                    "account": "0x7c1cc1975cd4875d4f8654db9725ed7b8584c28c",
+                    "current": "51"
+                }
+            }
+        },
+        {
+            "name": "ZeroAddress()",
+            "data": "0xd92e233d",
+            "decoded": {
+                "name": "ZeroAddress",
+                "signature": "ZeroAddress()",
+                "selector": "0xd92e233d",
+                "args": {}
+            }
+        },
+        {
+            "name": "ZeroValue()",
+            "data": "0x7c946ed7",
+            "decoded": {
+                "name": "ZeroValue",
+                "signature": "ZeroValue()",
+                "selector": "0x7c946ed7",
+                "args": {}
+            }
+        },
+        {
+            "name": "AlreadyEndorsed(bytes32)",
+            "data": "0x4076c60978ce65d502562164c66775bd961103459f6675fd08ec3ea5edf78c4cc3568e42",
+            "decoded": {
+                "name": "AlreadyEndorsed",
+                "signature": "AlreadyEndorsed(bytes32)",
+                "selector": "0x4076c609",
+                "args": {
+                    "key": "0x78ce65d502562164c66775bd961103459f6675fd08ec3ea5edf78c4cc3568e42"
+                }
+            }
+        },
+        {
+            "name": "EndorsedPropertyLocked(bytes32)",
+            "data": "0x92d9169e0278868b7192dba284e7aea05fac8dbc3051c62f170755cc92679ea3ca68f85a",
+            "decoded": {
+                "name": "EndorsedPropertyLocked",
+                "signature": "EndorsedPropertyLocked(bytes32)",
+                "selector": "0x92d9169e",
+                "args": {
+                    "key": "0x0278868b7192dba284e7aea05fac8dbc3051c62f170755cc92679ea3ca68f85a"
+                }
+            }
+        },
+        {
+            "name": "EndorsementMismatch(bytes32,bytes32,bytes32)",
+            "data": "0x57fbbe54be6d5e49d453f28741d0138f69983a6cfb275b13246ee7ab236f07c461485ed3dc0360c079c609d4094bd710897b9cb0c603c785b8c5d60a7c7e518d5d6f32298d95fd89ec172687fbe12e463278357e0127b43b0307e5649b2233ba528199d3",
+            "decoded": {
+                "name": "EndorsementMismatch",
+                "signature": "EndorsementMismatch(bytes32,bytes32,bytes32)",
+                "selector": "0x57fbbe54",
+                "args": {
+                    "key": "0xbe6d5e49d453f28741d0138f69983a6cfb275b13246ee7ab236f07c461485ed3",
+                    "standHash": "0xdc0360c079c609d4094bd710897b9cb0c603c785b8c5d60a7c7e518d5d6f3229",
+                    "contentHash": "0x8d95fd89ec172687fbe12e463278357e0127b43b0307e5649b2233ba528199d3"
+                }
+            }
+        },
+        {
+            "name": "ImportsSealed()",
+            "data": "0x2dacaaef",
+            "decoded": {
+                "name": "ImportsSealed",
+                "signature": "ImportsSealed()",
+                "selector": "0x2dacaaef",
+                "args": {}
+            }
+        },
+        {
+            "name": "InvalidManager(address)",
+            "data": "0x294f8a170000000000000000000000002a6c39444acf621c92c4fbff14254e3ef3266647",
+            "decoded": {
+                "name": "InvalidManager",
+                "signature": "InvalidManager(address)",
+                "selector": "0x294f8a17",
+                "args": {
+                    "manager": "0x2a6c39444acf621c92c4fbff14254e3ef3266647"
+                }
+            }
+        },
+        {
+            "name": "MissingRole(address,uint8)",
+            "data": "0xbb6c163900000000000000000000000052a3141c89537bdb8432aca1a51f41fba69601bc0000000000000000000000000000000000000000000000000000000000000001",
+            "decoded": {
+                "name": "MissingRole",
+                "signature": "MissingRole(address,uint8)",
+                "selector": "0xbb6c1639",
+                "args": {
+                    "caller": "0x52a3141c89537bdb8432aca1a51f41fba69601bc",
+                    "required": "1"
+                }
+            }
+        },
+        {
+            "name": "NotIssuer(address)",
+            "data": "0x3fd26f9e00000000000000000000000079bee98ffce9338a962a58b2e1ac214c7d807a98",
+            "decoded": {
+                "name": "NotIssuer",
+                "signature": "NotIssuer(address)",
+                "selector": "0x3fd26f9e",
+                "args": {
+                    "caller": "0x79bee98ffce9338a962a58b2e1ac214c7d807a98"
+                }
+            }
+        },
+        {
+            "name": "NotManager(bytes32,address)",
+            "data": "0x5ae98979e361d359e42b89c8f050c9c440afcf7af3143c84f6044836dee3188f27aef9dc000000000000000000000000a2d11cb7567c981a9ecefb0c46ce2b08c94ad8f1",
+            "decoded": {
+                "name": "NotManager",
+                "signature": "NotManager(bytes32,address)",
+                "selector": "0x5ae98979",
+                "args": {
+                    "key": "0xe361d359e42b89c8f050c9c440afcf7af3143c84f6044836dee3188f27aef9dc",
+                    "caller": "0xa2d11cb7567c981a9ecefb0c46ce2b08c94ad8f1"
+                }
+            }
+        },
+        {
+            "name": "PropertyExists(bytes32)",
+            "data": "0x84f41c29e4969ba5ee9047e49147bbf7838f3c3322be4f49f28d57cd965af41b3fbed82e",
+            "decoded": {
+                "name": "PropertyExists",
+                "signature": "PropertyExists(bytes32)",
+                "selector": "0x84f41c29",
+                "args": {
+                    "key": "0xe4969ba5ee9047e49147bbf7838f3c3322be4f49f28d57cd965af41b3fbed82e"
+                }
+            }
+        },
+        {
+            "name": "PropertyNotFound(bytes32)",
+            "data": "0xf8db0d84c571f0bc44e510f29a4e708d19bb302bbd894a123e159919dd355bf60f336cab",
+            "decoded": {
+                "name": "PropertyNotFound",
+                "signature": "PropertyNotFound(bytes32)",
+                "selector": "0xf8db0d84",
+                "args": {
+                    "key": "0xc571f0bc44e510f29a4e708d19bb302bbd894a123e159919dd355bf60f336cab"
+                }
+            }
+        },
+        {
+            "name": "RegistryMismatch(address)",
+            "data": "0xc6f278280000000000000000000000000989534d005cc0588db9e014207a266bb935214c",
+            "decoded": {
+                "name": "RegistryMismatch",
+                "signature": "RegistryMismatch(address)",
+                "selector": "0xc6f27828",
+                "args": {
+                    "dependency": "0x0989534d005cc0588db9e014207a266bb935214c"
+                }
+            }
+        },
+        {
+            "name": "StandAlreadyRegistered(bytes32,bytes32)",
+            "data": "0x94aa0b09e7406c502ef6b5d62c7992b916abc5c1c02869c2ea4031d88f01693a68919911eaf5455731b353672856df7de848477db03282c1df6dc09d2b94f9051e4e24a8",
+            "decoded": {
+                "name": "StandAlreadyRegistered",
+                "signature": "StandAlreadyRegistered(bytes32,bytes32)",
+                "selector": "0x94aa0b09",
+                "args": {
+                    "standHash": "0xe7406c502ef6b5d62c7992b916abc5c1c02869c2ea4031d88f01693a68919911",
+                    "propertyKey": "0xeaf5455731b353672856df7de848477db03282c1df6dc09d2b94f9051e4e24a8"
+                }
+            }
+        },
+        {
+            "name": "StandLocked(bytes32)",
+            "data": "0xb7854c85761dc7b6eb0fb34cec3a0c17d36fdf6f094c84dbeaf8c963306e40ad061094ae",
+            "decoded": {
+                "name": "StandLocked",
+                "signature": "StandLocked(bytes32)",
+                "selector": "0xb7854c85",
+                "args": {
+                    "key": "0x761dc7b6eb0fb34cec3a0c17d36fdf6f094c84dbeaf8c963306e40ad061094ae"
+                }
+            }
+        },
+        {
+            "name": "InvalidDateRange(uint64,uint64)",
+            "data": "0x9f8f2ef9000000000000000000000000000000000000000000000000179363f12cf70cc6000000000000000000000000000000000000000000000000ffffffffffffffff",
+            "decoded": {
+                "name": "InvalidDateRange",
+                "signature": "InvalidDateRange(uint64,uint64)",
+                "selector": "0x9f8f2ef9",
+                "args": {
+                    "startDate": "1698811371941465286",
+                    "endDate": "18446744073709551615"
+                }
+            }
+        },
+        {
+            "name": "InvalidEndTime(uint64)",
+            "data": "0xe3c0d5420000000000000000000000000000000000000000000000007c4e73e311dfa12f",
+            "decoded": {
+                "name": "InvalidEndTime",
+                "signature": "InvalidEndTime(uint64)",
+                "selector": "0xe3c0d542",
+                "args": {
+                    "endedAt": "8957224127981134127"
+                }
+            }
+        },
+        {
+            "name": "InvalidReasonCode(uint8)",
+            "data": "0xc0a52d4d00000000000000000000000000000000000000000000000000000000000000d7",
+            "decoded": {
+                "name": "InvalidReasonCode",
+                "signature": "InvalidReasonCode(uint8)",
+                "selector": "0xc0a52d4d",
+                "args": {
+                    "reasonCode": "215"
+                }
+            }
+        },
+        {
+            "name": "InvalidRenewal(bytes32,uint64,uint64)",
+            "data": "0xa96035214dab0d9274d7d1fa0b11197c568d4528fff531823827516fbf82c319878ce645000000000000000000000000000000000000000000000000c77b0375cc639a700000000000000000000000000000000000000000000000000000000000000000",
+            "decoded": {
+                "name": "InvalidRenewal",
+                "signature": "InvalidRenewal(bytes32,uint64,uint64)",
+                "selector": "0xa9603521",
+                "args": {
+                    "key": "0x4dab0d9274d7d1fa0b11197c568d4528fff531823827516fbf82c319878ce645",
+                    "currentEndDate": "14374086440158206576",
+                    "endDate": "0"
+                }
+            }
+        },
+        {
+            "name": "InvalidTenant(address)",
+            "data": "0x704dedbf000000000000000000000000918d5f6d6a289f972d1fc252b668b4bbe8d2f9b7",
+            "decoded": {
+                "name": "InvalidTenant",
+                "signature": "InvalidTenant(address)",
+                "selector": "0x704dedbf",
+                "args": {
+                    "tenant": "0x918d5f6d6a289f972d1fc252b668b4bbe8d2f9b7"
+                }
+            }
+        },
+        {
+            "name": "NotPropertyManager(bytes32,address)",
+            "data": "0x14d7d0b811142ffd77ffb2afbbe6b42a84ce1e16213bc4ef78320bc1b39d3e5d5e79b74b00000000000000000000000024ef0fd46d94e6070cde230e889bdd4a0f50ba1b",
+            "decoded": {
+                "name": "NotPropertyManager",
+                "signature": "NotPropertyManager(bytes32,address)",
+                "selector": "0x14d7d0b8",
+                "args": {
+                    "propertyKey": "0x11142ffd77ffb2afbbe6b42a84ce1e16213bc4ef78320bc1b39d3e5d5e79b74b",
+                    "caller": "0x24ef0fd46d94e6070cde230e889bdd4a0f50ba1b"
+                }
+            }
+        },
+        {
+            "name": "NotTenancyParty(bytes32,address)",
+            "data": "0x7eab7401889962816ccea620c6a0d45751c83c32c9ac22c6b7e4f71cc60c2161b2274cfe000000000000000000000000fae5b5ba51a1403a23db7fa4b96c19b90cf24fe9",
+            "decoded": {
+                "name": "NotTenancyParty",
+                "signature": "NotTenancyParty(bytes32,address)",
+                "selector": "0x7eab7401",
+                "args": {
+                    "key": "0x889962816ccea620c6a0d45751c83c32c9ac22c6b7e4f71cc60c2161b2274cfe",
+                    "caller": "0xfae5b5ba51a1403a23db7fa4b96c19b90cf24fe9"
+                }
+            }
+        },
+        {
+            "name": "NotTenancyTenant(bytes32,address)",
+            "data": "0xc99bc04b9b7a76cbea29961e1f6de676d8faf894ea55c47766c38b651bc53b0a4707a0e1000000000000000000000000d30be72e2122c66b2f64c49814e10a32b81828f8",
+            "decoded": {
+                "name": "NotTenancyTenant",
+                "signature": "NotTenancyTenant(bytes32,address)",
+                "selector": "0xc99bc04b",
+                "args": {
+                    "key": "0x9b7a76cbea29961e1f6de676d8faf894ea55c47766c38b651bc53b0a4707a0e1",
+                    "caller": "0xd30be72e2122c66b2f64c49814e10a32b81828f8"
+                }
+            }
+        },
+        {
+            "name": "PropertyNotEndorsed(bytes32)",
+            "data": "0x46d3acb45ef1e94116cd163b5682f574e7955ccc3f3278ece5c1a4b32b985cb2dbc921c8",
+            "decoded": {
+                "name": "PropertyNotEndorsed",
+                "signature": "PropertyNotEndorsed(bytes32)",
+                "selector": "0x46d3acb4",
+                "args": {
+                    "propertyKey": "0x5ef1e94116cd163b5682f574e7955ccc3f3278ece5c1a4b32b985cb2dbc921c8"
+                }
+            }
+        },
+        {
+            "name": "ProposalMismatch(bytes32,bytes32)",
+            "data": "0x06a129fca3127d6c54b175af12d21621eef3c897e511c5228b4030f0f0143845c85377bb9709d660e23bf6926a15f5673273ff0faebe0e024bef02eb684a6a50a012ed8a",
+            "decoded": {
+                "name": "ProposalMismatch",
+                "signature": "ProposalMismatch(bytes32,bytes32)",
+                "selector": "0x06a129fc",
+                "args": {
+                    "key": "0xa3127d6c54b175af12d21621eef3c897e511c5228b4030f0f0143845c85377bb",
+                    "digest": "0x9709d660e23bf6926a15f5673273ff0faebe0e024bef02eb684a6a50a012ed8a"
+                }
+            }
+        },
+        {
+            "name": "ProposerNotManager(bytes32,address)",
+            "data": "0x3803224de0c14f6105220067e68f46744ceffaa8e6a3549489d0c30d427fc105155a003d000000000000000000000000a3f6cabb1c187939bc03267b81c5d7a56a5f941f",
+            "decoded": {
+                "name": "ProposerNotManager",
+                "signature": "ProposerNotManager(bytes32,address)",
+                "selector": "0x3803224d",
+                "args": {
+                    "key": "0xe0c14f6105220067e68f46744ceffaa8e6a3549489d0c30d427fc105155a003d",
+                    "landlord": "0xa3f6cabb1c187939bc03267b81c5d7a56a5f941f"
+                }
+            }
+        },
+        {
+            "name": "SpaceFull(bytes32,bytes32)",
+            "data": "0xd4a60a4492af4968296bf0a9c7fd417c65a64c6f41e68f70794420cae8ccadc1190b186d56ae6d809fb3467dfd8f13b6211c52cf648ccfde1596f3c12e51a9fed795ad83",
+            "decoded": {
+                "name": "SpaceFull",
+                "signature": "SpaceFull(bytes32,bytes32)",
+                "selector": "0xd4a60a44",
+                "args": {
+                    "propertyKey": "0x92af4968296bf0a9c7fd417c65a64c6f41e68f70794420cae8ccadc1190b186d",
+                    "spaceKey": "0x56ae6d809fb3467dfd8f13b6211c52cf648ccfde1596f3c12e51a9fed795ad83"
+                }
+            }
+        },
+        {
+            "name": "TenancyExists(bytes32)",
+            "data": "0x3054b528dae228f3c3cc804280c453a9cebf955e6cd2127cd16d9f269d671281fd8158fd",
+            "decoded": {
+                "name": "TenancyExists",
+                "signature": "TenancyExists(bytes32)",
+                "selector": "0x3054b528",
+                "args": {
+                    "key": "0xdae228f3c3cc804280c453a9cebf955e6cd2127cd16d9f269d671281fd8158fd"
+                }
+            }
+        },
+        {
+            "name": "TenancyLapsed(bytes32)",
+            "data": "0xf23a0384a9d2bc1b10fd78fd37a5d0395f851b6c859e8239d4c44f640e00a9b2f79b4685",
+            "decoded": {
+                "name": "TenancyLapsed",
+                "signature": "TenancyLapsed(bytes32)",
+                "selector": "0xf23a0384",
+                "args": {
+                    "key": "0xa9d2bc1b10fd78fd37a5d0395f851b6c859e8239d4c44f640e00a9b2f79b4685"
+                }
+            }
+        },
+        {
+            "name": "TenancyNotActive(bytes32)",
+            "data": "0xd73013b5ed60f17b19d0d30336f238fa3a6c1a294d6c5259c9fc27b0a651121e14fadfe9",
+            "decoded": {
+                "name": "TenancyNotActive",
+                "signature": "TenancyNotActive(bytes32)",
+                "selector": "0xd73013b5",
+                "args": {
+                    "key": "0xed60f17b19d0d30336f238fa3a6c1a294d6c5259c9fc27b0a651121e14fadfe9"
+                }
+            }
+        },
+        {
+            "name": "TenancyNotProposed(bytes32)",
+            "data": "0x5fdcfc3034feb518ea46c626bb1da8e27e53a3edae4b5ce1a9a958bbcd8bcc0385e9fdfa",
+            "decoded": {
+                "name": "TenancyNotProposed",
+                "signature": "TenancyNotProposed(bytes32)",
+                "selector": "0x5fdcfc30",
+                "args": {
+                    "key": "0x34feb518ea46c626bb1da8e27e53a3edae4b5ce1a9a958bbcd8bcc0385e9fdfa"
+                }
+            }
+        },
+        {
+            "name": "TenancyOverlap(bytes32,bytes32)",
+            "data": "0xec438c16a5f08d740a6094cc118c75c7a7ef85c47e38034907f31065969fd848e6a0ef599ae9514ad430199d1da619619245f1a31f84312d07beb913e9e8b1e7182c9011",
+            "decoded": {
+                "name": "TenancyOverlap",
+                "signature": "TenancyOverlap(bytes32,bytes32)",
+                "selector": "0xec438c16",
+                "args": {
+                    "key": "0xa5f08d740a6094cc118c75c7a7ef85c47e38034907f31065969fd848e6a0ef59",
+                    "conflictingKey": "0x9ae9514ad430199d1da619619245f1a31f84312d07beb913e9e8b1e7182c9011"
+                }
+            }
+        },
+        {
+            "name": "UnknownProperty(bytes32)",
+            "data": "0xb8cb777ecf70a7346039059cb3b70f164e7fd44b58e616037563811d81898c5691e106d0",
+            "decoded": {
+                "name": "UnknownProperty",
+                "signature": "UnknownProperty(bytes32)",
+                "selector": "0xb8cb777e",
+                "args": {
+                    "propertyKey": "0xcf70a7346039059cb3b70f164e7fd44b58e616037563811d81898c5691e106d0"
+                }
+            }
+        },
+        {
+            "name": "CertificateExists(bytes32)",
+            "data": "0x8c0d57d594583a2169c3b42c07b41ccc5d2c1360057378c654db66f711e6a3723492ea3b",
+            "decoded": {
+                "name": "CertificateExists",
+                "signature": "CertificateExists(bytes32)",
+                "selector": "0x8c0d57d5",
+                "args": {
+                    "key": "0x94583a2169c3b42c07b41ccc5d2c1360057378c654db66f711e6a3723492ea3b"
+                }
+            }
+        },
+        {
+            "name": "CertificateNotValid(bytes32,uint8)",
+            "data": "0x2146881c89fd56f0ebc2c62e3dd43f3cd003e708837e945ca7e936dc792221d6beba0959000000000000000000000000000000000000000000000000000000000000001c",
+            "decoded": {
+                "name": "CertificateNotValid",
+                "signature": "CertificateNotValid(bytes32,uint8)",
+                "selector": "0x2146881c",
+                "args": {
+                    "key": "0x89fd56f0ebc2c62e3dd43f3cd003e708837e945ca7e936dc792221d6beba0959",
+                    "status": "28"
+                }
+            }
+        },
+        {
+            "name": "CertificateOutlivesTenancy(uint64,uint64)",
+            "data": "0x0c13080700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "decoded": {
+                "name": "CertificateOutlivesTenancy",
+                "signature": "CertificateOutlivesTenancy(uint64,uint64)",
+                "selector": "0x0c130807",
+                "args": {
+                    "expiresAt": "0",
+                    "tenancyEnd": "0"
+                }
+            }
+        },
+        {
+            "name": "InvalidRevocation(uint64)",
+            "data": "0x526a04d000000000000000000000000000000000000000000000000024ade7004e1bdfb6",
+            "decoded": {
+                "name": "InvalidRevocation",
+                "signature": "InvalidRevocation(uint64)",
+                "selector": "0x526a04d0",
+                "args": {
+                    "revokedAt": "2643022544832815030"
+                }
+            }
+        },
+        {
+            "name": "InvalidValidity(uint64,uint64)",
+            "data": "0x470cda9d00000000000000000000000000000000000000000000000067d60662bddd9e95000000000000000000000000000000000000000000000000291f6e281fb068b6",
+            "decoded": {
+                "name": "InvalidValidity",
+                "signature": "InvalidValidity(uint64,uint64)",
+                "selector": "0x470cda9d",
+                "args": {
+                    "issuedAt": "7482174852084637333",
+                    "expiresAt": "2963208198442477750"
+                }
+            }
+        },
+        {
+            "name": "IssuedBeforeTenancy(uint64,uint64)",
+            "data": "0x5fd82bbe000000000000000000000000000000000000000000000000f6e481965bd8127f0000000000000000000000000000000000000000000000000000000000000000",
+            "decoded": {
+                "name": "IssuedBeforeTenancy",
+                "signature": "IssuedBeforeTenancy(uint64,uint64)",
+                "selector": "0x5fd82bbe",
+                "args": {
+                    "issuedAt": "17790486910806266495",
+                    "startDate": "0"
+                }
+            }
+        },
+        {
+            "name": "TenancyNotAttested(bytes32)",
+            "data": "0x6f842452dd3a49c1b0890afe0acc23f86366e9551fbf144c7006ea0d1f78d565a30ad176",
+            "decoded": {
+                "name": "TenancyNotAttested",
+                "signature": "TenancyNotAttested(bytes32)",
+                "selector": "0x6f842452",
+                "args": {
+                    "tenancyKey": "0xdd3a49c1b0890afe0acc23f86366e9551fbf144c7006ea0d1f78d565a30ad176"
+                }
+            }
+        },
+        {
+            "name": "AnchorerStillIssuer(bytes32,address)",
+            "data": "0x79f5ae359b77769fa39c2c8ff4b421f036d59775636bea8dc42d0a821b7f8ea7b0f1985f000000000000000000000000578c9a39ee04c1d213a99879b5486798ca9b5fa3",
+            "decoded": {
+                "name": "AnchorerStillIssuer",
+                "signature": "AnchorerStillIssuer(bytes32,address)",
+                "selector": "0x79f5ae35",
+                "args": {
+                    "root": "0x9b77769fa39c2c8ff4b421f036d59775636bea8dc42d0a821b7f8ea7b0f1985f",
+                    "anchoredBy": "0x578c9a39ee04c1d213a99879b5486798ca9b5fa3"
+                }
+            }
+        },
+        {
+            "name": "BatchAlreadyVoided(bytes32)",
+            "data": "0xb4378ccc268928b6bdeaa3eb825fe32168f8178ba83d815b1e80a6096566c9f44d1ee030",
+            "decoded": {
+                "name": "BatchAlreadyVoided",
+                "signature": "BatchAlreadyVoided(bytes32)",
+                "selector": "0xb4378ccc",
+                "args": {
+                    "root": "0x268928b6bdeaa3eb825fe32168f8178ba83d815b1e80a6096566c9f44d1ee030"
+                }
+            }
+        },
+        {
+            "name": "InvalidBatchRange(uint64,uint64,uint32)",
+            "data": "0x3b2ac730000000000000000000000000000000000000000000000000ffffffffffffffff00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+            "decoded": {
+                "name": "InvalidBatchRange",
+                "signature": "InvalidBatchRange(uint64,uint64,uint32)",
+                "selector": "0x3b2ac730",
+                "args": {
+                    "fromSeq": "18446744073709551615",
+                    "toSeq": "1",
+                    "count": "1"
+                }
+            }
+        },
+        {
+            "name": "NonContiguousBatch(uint64,uint64)",
+            "data": "0x2539cd8c00000000000000000000000000000000000000000000000053b58e5ec9aeb9460000000000000000000000000000000000000000000000000000000000000001",
+            "decoded": {
+                "name": "NonContiguousBatch",
+                "signature": "NonContiguousBatch(uint64,uint64)",
+                "selector": "0x2539cd8c",
+                "args": {
+                    "expectedFromSeq": "6031883813694388550",
+                    "fromSeq": "1"
+                }
+            }
+        },
+        {
+            "name": "RootAlreadyAnchored(bytes32)",
+            "data": "0xdb34c203b81ce63f21f2e94cafbcef85c15a64bc0709d71d126ca5c63994ec610c4a7733",
+            "decoded": {
+                "name": "RootAlreadyAnchored",
+                "signature": "RootAlreadyAnchored(bytes32)",
+                "selector": "0xdb34c203",
+                "args": {
+                    "root": "0xb81ce63f21f2e94cafbcef85c15a64bc0709d71d126ca5c63994ec610c4a7733"
+                }
+            }
+        },
+        {
+            "name": "UnknownBatch(bytes32)",
+            "data": "0x877402b0ea3ec30890b6e8a7b427d4f92d59f61ed0464cda0e5c600d5da0ab7f2a439903",
+            "decoded": {
+                "name": "UnknownBatch",
+                "signature": "UnknownBatch(bytes32)",
+                "selector": "0x877402b0",
+                "args": {
+                    "root": "0xea3ec30890b6e8a7b427d4f92d59f61ed0464cda0e5c600d5da0ab7f2a439903"
+                }
+            }
+        },
+        {
+            "name": "AccessNotActive(bytes32)",
+            "data": "0xfc3a38bbf245e3756b3c51661f9cf74cf1ad56c42400076e955684a8fc2c47ba9837c3ca",
+            "decoded": {
+                "name": "AccessNotActive",
+                "signature": "AccessNotActive(bytes32)",
+                "selector": "0xfc3a38bb",
+                "args": {
+                    "key": "0xf245e3756b3c51661f9cf74cf1ad56c42400076e955684a8fc2c47ba9837c3ca"
+                }
+            }
+        },
+        {
+            "name": "InvalidDenial()",
+            "data": "0xd5c507f1",
+            "decoded": {
+                "name": "InvalidDenial",
+                "signature": "InvalidDenial()",
+                "selector": "0xd5c507f1",
+                "args": {}
+            }
+        },
+        {
+            "name": "InvalidExpiry(uint64)",
+            "data": "0x5e23ca68000000000000000000000000000000000000000000000000adbcb44170f54bd2",
+            "decoded": {
+                "name": "InvalidExpiry",
+                "signature": "InvalidExpiry(uint64)",
+                "selector": "0x5e23ca68",
+                "args": {
+                    "expiresAt": "12519079257344134098"
+                }
+            }
+        },
+        {
+            "name": "InvalidScope(uint8)",
+            "data": "0x07f7de280000000000000000000000000000000000000000000000000000000000000001",
+            "decoded": {
+                "name": "InvalidScope",
+                "signature": "InvalidScope(uint8)",
+                "selector": "0x07f7de28",
+                "args": {
+                    "scopeMask": "1"
+                }
+            }
+        },
+        {
+            "name": "NotExpirable(bytes32)",
+            "data": "0x63c986ea9aacf367e9ed97695b9466abefb0b743b45108fb882434a555c7120b9c1ffbcc",
+            "decoded": {
+                "name": "NotExpirable",
+                "signature": "NotExpirable(bytes32)",
+                "selector": "0x63c986ea",
+                "args": {
+                    "key": "0x9aacf367e9ed97695b9466abefb0b743b45108fb882434a555c7120b9c1ffbcc"
+                }
+            }
+        },
+        {
+            "name": "NotPending(bytes32,uint8)",
+            "data": "0x4d81461ba1d418d3cebf355742be1641570ed0ddb8a14c85eda1607e1c7abdc8cb58e74300000000000000000000000000000000000000000000000000000000000000ac",
+            "decoded": {
+                "name": "NotPending",
+                "signature": "NotPending(bytes32,uint8)",
+                "selector": "0x4d81461b",
+                "args": {
+                    "key": "0xa1d418d3cebf355742be1641570ed0ddb8a14c85eda1607e1c7abdc8cb58e743",
+                    "status": "172"
+                }
+            }
+        },
+        {
+            "name": "OfficerNotActive(bytes32,address)",
+            "data": "0x7a04b6db613af8577d1cb6affd44e3833a481b7baa2b1d7fd5e7e408583ddb237573fc66000000000000000000000000773883e483347718842b7ce6599dc9367f669c44",
+            "decoded": {
+                "name": "OfficerNotActive",
+                "signature": "OfficerNotActive(bytes32,address)",
+                "selector": "0x7a04b6db",
+                "args": {
+                    "key": "0x613af8577d1cb6affd44e3833a481b7baa2b1d7fd5e7e408583ddb237573fc66",
+                    "officer": "0x773883e483347718842b7ce6599dc9367f669c44"
+                }
+            }
+        },
+        {
+            "name": "RequestExists(bytes32)",
+            "data": "0xa4a99c61d54cb9f0a76e0623da6d1f9cdf1db34430793a22b62bd1df29f9568012b81108",
+            "decoded": {
+                "name": "RequestExists",
+                "signature": "RequestExists(bytes32)",
+                "selector": "0xa4a99c61",
+                "args": {
+                    "key": "0xd54cb9f0a76e0623da6d1f9cdf1db34430793a22b62bd1df29f9568012b81108"
+                }
+            }
+        },
+        {
+            "name": "RequestMismatch(bytes32,bytes32)",
+            "data": "0xc52d083cc838229b299460b7687d7c780e08732005e93468c99f4c9d7193de18431d024396d2220d70967876ba09a6bb020fbcc319d5cb7b3e17d190c1918bd0462fcd15",
+            "decoded": {
+                "name": "RequestMismatch",
+                "signature": "RequestMismatch(bytes32,bytes32)",
+                "selector": "0xc52d083c",
+                "args": {
+                    "key": "0xc838229b299460b7687d7c780e08732005e93468c99f4c9d7193de18431d0243",
+                    "digest": "0x96d2220d70967876ba09a6bb020fbcc319d5cb7b3e17d190c1918bd0462fcd15"
+                }
+            }
+        },
+        {
+            "name": "SelfDecision(bytes32)",
+            "data": "0xd3eaa1716208dad8dd6c801c5f15fc302bcbf56a893d7def311ddba0154945065809d079",
+            "decoded": {
+                "name": "SelfDecision",
+                "signature": "SelfDecision(bytes32)",
+                "selector": "0xd3eaa171",
+                "args": {
+                    "key": "0x6208dad8dd6c801c5f15fc302bcbf56a893d7def311ddba0154945065809d079"
+                }
+            }
+        },
+        {
+            "name": "WrongInstitution(bytes32,address)",
+            "data": "0xba0fe2c1aa698e2f5b3355a6d06b3b95eeefaf9c9f6823dcd2bce602465eb7242393bb7f000000000000000000000000533da4f0a39dee19b381557534d4da54f61ebf5a",
+            "decoded": {
+                "name": "WrongInstitution",
+                "signature": "WrongInstitution(bytes32,address)",
+                "selector": "0xba0fe2c1",
+                "args": {
+                    "key": "0xaa698e2f5b3355a6d06b3b95eeefaf9c9f6823dcd2bce602465eb7242393bb7f",
+                    "supervisor": "0x533da4f0a39dee19b381557534d4da54f61ebf5a"
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"\"",
+            "data": "0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": ""
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"a\"",
+            "data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000016100000000000000000000000000000000000000000000000000000000000000",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": "a"
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"Tenancy ended\"",
+            "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000d54656e616e637920656e64656400000000000000000000000000000000000000",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": "Tenancy ended"
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"Hararé ✓ Mbare 𝄞\"",
+            "data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000164861726172c3a920e29c93204d6261726520f09d849e00000000000000000000",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": "Hararé ✓ Mbare 𝄞"
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"xxxxxxxxxxxxxxxxxxxxxxx",
+            "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001f7878787878787878787878787878787878787878787878787878787878787800",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"yyyyyyyyyyyyyyyyyyyyyyy",
+            "data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000207979797979797979797979797979797979797979797979797979797979797979",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"zzzzzzzzzzzzzzzzzzzzzzz",
+            "data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000217a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a00000000000000000000000000000000000000000000000000000000000000",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+                }
+            }
+        },
+        {
+            "name": "Error(string) \"line\\nbreak \\\"quoted\\\" ",
+            "data": "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000176c696e650a627265616b202271756f74656422205c202f000000000000000000",
+            "decoded": {
+                "name": "Error",
+                "signature": "Error(string)",
+                "selector": "0x08c379a0",
+                "args": {
+                    "message": "line\nbreak \"quoted\" \\ /"
+                }
+            }
+        },
+        {
+            "name": "Panic(uint256) 1",
+            "data": "0x4e487b710000000000000000000000000000000000000000000000000000000000000001",
+            "decoded": {
+                "name": "Panic",
+                "signature": "Panic(uint256)",
+                "selector": "0x4e487b71",
+                "args": {
+                    "code": "1"
+                }
+            }
+        },
+        {
+            "name": "Panic(uint256) 17",
+            "data": "0x4e487b710000000000000000000000000000000000000000000000000000000000000011",
+            "decoded": {
+                "name": "Panic",
+                "signature": "Panic(uint256)",
+                "selector": "0x4e487b71",
+                "args": {
+                    "code": "17"
+                }
+            }
+        },
+        {
+            "name": "Panic(uint256) 18",
+            "data": "0x4e487b710000000000000000000000000000000000000000000000000000000000000012",
+            "decoded": {
+                "name": "Panic",
+                "signature": "Panic(uint256)",
+                "selector": "0x4e487b71",
+                "args": {
+                    "code": "18"
+                }
+            }
+        },
+        {
+            "name": "Panic(uint256) 50",
+            "data": "0x4e487b710000000000000000000000000000000000000000000000000000000000000032",
+            "decoded": {
+                "name": "Panic",
+                "signature": "Panic(uint256)",
+                "selector": "0x4e487b71",
+                "args": {
+                    "code": "50"
+                }
+            }
+        },
+        {
+            "name": "Panic(uint256) 81",
+            "data": "0x4e487b710000000000000000000000000000000000000000000000000000000000000051",
+            "decoded": {
+                "name": "Panic",
+                "signature": "Panic(uint256)",
+                "selector": "0x4e487b71",
+                "args": {
+                    "code": "81"
+                }
+            }
+        },
+        {
+            "name": "unknown selector",
+            "data": "0xdeadbeef",
+            "decoded": {
+                "name": null,
+                "signature": null,
+                "selector": "0xdeadbeef",
+                "args": {}
+            }
+        },
+        {
+            "name": "empty revert data",
+            "data": "0x",
+            "decoded": null
+        }
+    ]
+}

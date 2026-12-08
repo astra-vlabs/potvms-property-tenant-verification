@@ -1,0 +1,496 @@
+{
+    "description": "Every event of every contract encoded as a log (ethers Interface.encodeEventLog): topics, data and the arguments by name.",
+    "cases": [
+        {
+            "name": "POTVMSRegistry.AdminTransferred",
+            "contract": "POTVMSRegistry",
+            "event": "AdminTransferred",
+            "topics": [
+                "0xf8ccb027dfcd135e000e9d45e6cc2d662578a8825d4c45b5e32e0adf67e79ec6",
+                "0x0000000000000000000000003b87da39c2ef57f2cf8b6720baa1d13fd4e92087",
+                "0x00000000000000000000000014ec4a1644d9ac041258c9ee18bb50bd8a79c6b3"
+            ],
+            "data": "0x",
+            "named": {
+                "previousAdmin": "0x3b87da39c2ef57f2cf8b6720baa1d13fd4e92087",
+                "newAdmin": "0x14ec4a1644d9ac041258c9ee18bb50bd8a79c6b3"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.AdminTransferStarted",
+            "contract": "POTVMSRegistry",
+            "event": "AdminTransferStarted",
+            "topics": [
+                "0xe5cd1c804f1c9cc6d7009e4c0fb532f0e2d8863524c3323a6b3790c3f80bf25c",
+                "0x00000000000000000000000015dc494cf9bd6a6edd219b0d39d25890c9dfd7c1",
+                "0x00000000000000000000000040d2873c3001db6f0fb21a6789d140f8b6131c9c"
+            ],
+            "data": "0x",
+            "named": {
+                "currentAdmin": "0x15dc494cf9bd6a6edd219b0d39d25890c9dfd7c1",
+                "nominee": "0x40d2873c3001db6f0fb21a6789d140f8b6131c9c"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.ImportsSealed",
+            "contract": "POTVMSRegistry",
+            "event": "ImportsSealed",
+            "topics": [
+                "0x69e914bc5399723274d7490a1b8a521e04510e0e3d169f30a0bd2ffac9fa85fb",
+                "0x000000000000000000000000828aa81e605810ecc20c25c4f1fe2a693d08f6c9"
+            ],
+            "data": "0x",
+            "named": {
+                "by": "0x828aa81e605810ecc20c25c4f1fe2a693d08f6c9"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.InstitutionCommitted",
+            "contract": "POTVMSRegistry",
+            "event": "InstitutionCommitted",
+            "topics": [
+                "0x9dd74da457ac90dd056153d9d8042f2b74e1e0675a53a3094e2bd5343625c04a",
+                "0x7ee2375b93e3f17925a77532b1b6d9383e12d4acdabac08283bc8f4ae1ddb389"
+            ],
+            "data": "0x4aa56321eb23b55eb4721eaa1f2ec015f9debbfa393491e08b43ea453be217dfc8226caa5ed2d50c994bd4f93684ee5c0d2ac93544e2b657ed06c30c7b39dc8c",
+            "named": {
+                "institutionKey": "0x7ee2375b93e3f17925a77532b1b6d9383e12d4acdabac08283bc8f4ae1ddb389",
+                "previousCommitment": "0x4aa56321eb23b55eb4721eaa1f2ec015f9debbfa393491e08b43ea453be217df",
+                "commitment": "0xc8226caa5ed2d50c994bd4f93684ee5c0d2ac93544e2b657ed06c30c7b39dc8c"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.RegistryPaused",
+            "contract": "POTVMSRegistry",
+            "event": "RegistryPaused",
+            "topics": [
+                "0x0791e63d77b61bb6580956f9ccd39556c860ae1c97847fe2ee766e1d361b6baf",
+                "0x000000000000000000000000b1a026f02c56e1e1a1fe980e83d5bd872b3e0bc8"
+            ],
+            "data": "0x",
+            "named": {
+                "by": "0xb1a026f02c56e1e1a1fe980e83d5bd872b3e0bc8"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.RegistryUnpaused",
+            "contract": "POTVMSRegistry",
+            "event": "RegistryUnpaused",
+            "topics": [
+                "0x9ba7d7851c953f6a5f0aad8bccc53ba3ecfe15944a69b407b3be74189f469818",
+                "0x00000000000000000000000077c3d37f73b213f900e22d7a666edf4a319dfa25"
+            ],
+            "data": "0x",
+            "named": {
+                "by": "0x77c3d37f73b213f900e22d7a666edf4a319dfa25"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.RoleGranted",
+            "contract": "POTVMSRegistry",
+            "event": "RoleGranted",
+            "topics": [
+                "0x566a7f990b1bef9a0f16ea52b5e16ff79973f06c09cd6a616b67706ebcde8d9a",
+                "0x0000000000000000000000004e96fbc74d81dab1636f28320a5226db1e2ef69a",
+                "0x00000000000000000000000000000000000000000000000000000000000000c9",
+                "0xcc441ae95a2237df00ed4891ec9f0bf48eee519ea668c14d3162ef1ecd30a57c"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+            "named": {
+                "account": "0x4e96fbc74d81dab1636f28320a5226db1e2ef69a",
+                "role": "201",
+                "institutionKey": "0xcc441ae95a2237df00ed4891ec9f0bf48eee519ea668c14d3162ef1ecd30a57c",
+                "accessLevel": "255"
+            }
+        },
+        {
+            "name": "POTVMSRegistry.RoleRevoked",
+            "contract": "POTVMSRegistry",
+            "event": "RoleRevoked",
+            "topics": [
+                "0x1b53cdbeafcc4087abfb0e01ce5afac2950b0874dfeb763b35c51e29e00143c4",
+                "0x000000000000000000000000ab875bbdb26b30ac73ea67a788fd4a3dc6fa1850",
+                "0x00000000000000000000000000000000000000000000000000000000000000d6",
+                "0x29cb0e17b3de29e71bf79d72276f58d28f812ff220d2ccf4005fc63e52ab3deb"
+            ],
+            "data": "0x",
+            "named": {
+                "account": "0xab875bbdb26b30ac73ea67a788fd4a3dc6fa1850",
+                "role": "214",
+                "institutionKey": "0x29cb0e17b3de29e71bf79d72276f58d28f812ff220d2ccf4005fc63e52ab3deb"
+            }
+        },
+        {
+            "name": "PropertyAnchor.ManagementTransferred",
+            "contract": "PropertyAnchor",
+            "event": "ManagementTransferred",
+            "topics": [
+                "0x5e1b2ca6b3f454089460c4067bff807b705a41e9b6c42b9239278addde6033a6",
+                "0x85e4aa145692e6ac5d571f0bcfc3ad5956748e19a7dd7e64f3c65d9d13ad02b3",
+                "0x000000000000000000000000c63e8a14904c84b4b74e40242cb64011c80cb9ca",
+                "0x000000000000000000000000280af01f7846797e61fd89701d43656adde58e44"
+            ],
+            "data": "0x",
+            "named": {
+                "key": "0x85e4aa145692e6ac5d571f0bcfc3ad5956748e19a7dd7e64f3c65d9d13ad02b3",
+                "previousManager": "0xc63e8a14904c84b4b74e40242cb64011c80cb9ca",
+                "newManager": "0x280af01f7846797e61fd89701d43656adde58e44"
+            }
+        },
+        {
+            "name": "PropertyAnchor.PropertyAnchored",
+            "contract": "PropertyAnchor",
+            "event": "PropertyAnchored",
+            "topics": [
+                "0xa80f2e9934c5c541bde1aa79ff74e50026916d21e26425a7998c460ef8f7fdc0",
+                "0x214b83d8ea4f6b6fc9e170238764511db38c1ac6ca22ba8faff051e3386f1e6a",
+                "0x78066b0bd0f155f24ba247aecae3e165f20c49393a2bc2cfbc4a1aebb1f09e8a",
+                "0x00000000000000000000000006e14b8e23e819448687661af562fece9de96ce3"
+            ],
+            "data": "0xd36a0aed01c0e7d953be47b8239d124c9c8b7507bd35a1c9e9295c13f00e14e8",
+            "named": {
+                "key": "0x214b83d8ea4f6b6fc9e170238764511db38c1ac6ca22ba8faff051e3386f1e6a",
+                "standHash": "0x78066b0bd0f155f24ba247aecae3e165f20c49393a2bc2cfbc4a1aebb1f09e8a",
+                "contentHash": "0xd36a0aed01c0e7d953be47b8239d124c9c8b7507bd35a1c9e9295c13f00e14e8",
+                "manager": "0x06e14b8e23e819448687661af562fece9de96ce3"
+            }
+        },
+        {
+            "name": "PropertyAnchor.PropertyEndorsed",
+            "contract": "PropertyAnchor",
+            "event": "PropertyEndorsed",
+            "topics": [
+                "0x6a0b04246e44237f6eb32aaf9de4534b33844c94159d53753226872dfc49b85c",
+                "0xce35b740b786f48ba7f23ba562d4d340f281254cb578d66e05a672f27ef03788",
+                "0x000000000000000000000000c75f81eb4426c3f259f2d0bc8dd22355525d8a47"
+            ],
+            "data": "0xb97b0540d602ffb856f1a503935db3199705a9957cf932aaa0bb0e13a57b4ebb",
+            "named": {
+                "key": "0xce35b740b786f48ba7f23ba562d4d340f281254cb578d66e05a672f27ef03788",
+                "council": "0xc75f81eb4426c3f259f2d0bc8dd22355525d8a47",
+                "contentHash": "0xb97b0540d602ffb856f1a503935db3199705a9957cf932aaa0bb0e13a57b4ebb"
+            }
+        },
+        {
+            "name": "PropertyAnchor.PropertyImported",
+            "contract": "PropertyAnchor",
+            "event": "PropertyImported",
+            "topics": [
+                "0x55c67bd4daac9516901e09801562b870676a112682a358306fb85d8797062c87",
+                "0x159d6b5d36b02298f6c2c6b69d7f4bdf6dcad1e061c76e029728a94f92d233b1",
+                "0x1d110563875ecb6f801e6f1306ca0f6fc7a6889a216830dd7d677271a4a94cf7",
+                "0x0000000000000000000000008ad948073cd3646f85a947930d207fdb490e0eae"
+            ],
+            "data": "0x211c770357c12fa53977ec460061f2211af70d53e3c7652ecce5c91f768a9e690000000000000000000000000000000000000000000000000000000000000000",
+            "named": {
+                "key": "0x159d6b5d36b02298f6c2c6b69d7f4bdf6dcad1e061c76e029728a94f92d233b1",
+                "standHash": "0x1d110563875ecb6f801e6f1306ca0f6fc7a6889a216830dd7d677271a4a94cf7",
+                "contentHash": "0x211c770357c12fa53977ec460061f2211af70d53e3c7652ecce5c91f768a9e69",
+                "manager": "0x8ad948073cd3646f85a947930d207fdb490e0eae",
+                "endorsed": false
+            }
+        },
+        {
+            "name": "PropertyAnchor.PropertyRecommitted",
+            "contract": "PropertyAnchor",
+            "event": "PropertyRecommitted",
+            "topics": [
+                "0x6138958644afe54f188e310660785006e02db5fdbb5e943d7c8aba801de47ac8",
+                "0x6e3d671ad0722b6d8d29f08a814626456a261f659df93cad6147b22ffff075a8"
+            ],
+            "data": "0x0faa694198c84a71865a6d61fcf8c92420f853b524c956b33fc374f84eda53af0ae8a70fb3009252f19f29fce8b25012baafe2718ec5bd222020dc7b2b664a14dcf009da1d5b0e9cd04492013114470d494055e883521a1b54c2575c18d9f920b96cee3b14cdbaddbf7a30f1dbb7746b3023b5caa0c705f61765e672409427410000000000000000000000000000000000000000000000000000000000000000",
+            "named": {
+                "key": "0x6e3d671ad0722b6d8d29f08a814626456a261f659df93cad6147b22ffff075a8",
+                "previousContentHash": "0x0faa694198c84a71865a6d61fcf8c92420f853b524c956b33fc374f84eda53af",
+                "contentHash": "0x0ae8a70fb3009252f19f29fce8b25012baafe2718ec5bd222020dc7b2b664a14",
+                "previousStandHash": "0xdcf009da1d5b0e9cd04492013114470d494055e883521a1b54c2575c18d9f920",
+                "standHash": "0xb96cee3b14cdbaddbf7a30f1dbb7746b3023b5caa0c705f61765e67240942741",
+                "endorsementReset": false
+            }
+        },
+        {
+            "name": "TenancyAttestation.TenancyConfirmed",
+            "contract": "TenancyAttestation",
+            "event": "TenancyConfirmed",
+            "topics": [
+                "0x64c1e7853083cce5571935892dd9b057396f40d19c4e13ffe33216dc5dc9e3e2",
+                "0x4333dd90ab4fffea2e10ee57389ffc487effed43d0d15a37ad137fc2cac48e6f",
+                "0x0000000000000000000000000632f6f9512ddf11d81a62d42a2c4bbc7ee9176c"
+            ],
+            "data": "0x3715e661f4d6d9fe75a30698c9d850e7e351d6d485d27e55a6d2fd6b7645d19e",
+            "named": {
+                "key": "0x4333dd90ab4fffea2e10ee57389ffc487effed43d0d15a37ad137fc2cac48e6f",
+                "tenant": "0x0632f6f9512ddf11d81a62d42a2c4bbc7ee9176c",
+                "contentHash": "0x3715e661f4d6d9fe75a30698c9d850e7e351d6d485d27e55a6d2fd6b7645d19e"
+            }
+        },
+        {
+            "name": "TenancyAttestation.TenancyEnded",
+            "contract": "TenancyAttestation",
+            "event": "TenancyEnded",
+            "topics": [
+                "0x9274d5f71eb109896f41098071d45559342e25f5a7345583bfd8584dc530ee3a",
+                "0x6607bf0102fd039427d02b96279bc3b94ac2434d9cacc653eb5cc1167b32e53e",
+                "0x0000000000000000000000008596071d8cb85e35e566bb62e2c91639f8d7161a"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000000000000000008200000000000000000000000000000000000000000000000015f51d4ce15c4b4a",
+            "named": {
+                "key": "0x6607bf0102fd039427d02b96279bc3b94ac2434d9cacc653eb5cc1167b32e53e",
+                "by": "0x8596071d8cb85e35e566bb62e2c91639f8d7161a",
+                "reasonCode": "130",
+                "endedAt": "1582203060126239562"
+            }
+        },
+        {
+            "name": "TenancyAttestation.TenancyImported",
+            "contract": "TenancyAttestation",
+            "event": "TenancyImported",
+            "topics": [
+                "0x72b325a13cf9ecfff709e50eb4a2d2f8149222660a5e5e335b0e036d243f653a",
+                "0x3c2683f5621a802b3d0f6f37cce1d0cf09f4a6bb9107aa4cf3d69099cea2f18c",
+                "0x4b15392f2ede954cc0a3c154cc4051eb429557ccf32052dd5f1c5026d696eb91",
+                "0xf6f59eef671da1c21f4d5804321497e2f7f061af9da2a5dd3b9636cf56a3d3f6"
+            ],
+            "data": "0x0000000000000000000000006ddbdfa932e6faaeb2c85c6591dcf73d88b70a5eb415fefc784461441a51938797027c553694980e1ca5b116f2a7f857a793d3f8000000000000000000000000000000000000000000000000914a95702c8b43de000000000000000000000000000000000000000000000000688042deaf7cae430000000000000000000000000000000000000000000000007c11b1a4274718ba0000000000000000000000000000000000000000000000000000000000000000",
+            "named": {
+                "key": "0x3c2683f5621a802b3d0f6f37cce1d0cf09f4a6bb9107aa4cf3d69099cea2f18c",
+                "propertyKey": "0x4b15392f2ede954cc0a3c154cc4051eb429557ccf32052dd5f1c5026d696eb91",
+                "spaceKey": "0xf6f59eef671da1c21f4d5804321497e2f7f061af9da2a5dd3b9636cf56a3d3f6",
+                "tenant": "0x6ddbdfa932e6faaeb2c85c6591dcf73d88b70a5e",
+                "contentHash": "0xb415fefc784461441a51938797027c553694980e1ca5b116f2a7f857a793d3f8",
+                "startDate": "10469344592792339422",
+                "endDate": "7530092101157826115",
+                "endedAt": "8940122053898868922",
+                "endReason": "0"
+            }
+        },
+        {
+            "name": "TenancyAttestation.TenancyProposed",
+            "contract": "TenancyAttestation",
+            "event": "TenancyProposed",
+            "topics": [
+                "0xab2cd8b8135bf154a1deb3715ebd7ce0731a54e29cf6071659d04aad3264e8f0",
+                "0x79d43f4367ae32002f8bb105f3e5ce31b1c7863dc056fb5d40177eaee0f95e5a",
+                "0x52ae7d84dc19ed1201d3434ced32b0437723b937d29da51399f7678e13e409dd",
+                "0x08152e60343fbbaf24257ede94388c64ee1e948cf6ec91486a7a592a861b5ab0"
+            ],
+            "data": "0x0000000000000000000000001898c8efe9caf30838e7f72a9e2ee07ac53d6d4c00000000000000000000000098cab5bdbeb9ca052dbdecf86cc7839df57482cfdede21d11774aea87ddb69175ad865db8c1eebed0f361fc8e31b1da8e9fe9c81000000000000000000000000000000000000000000000000ffffffffffffffff0000000000000000000000000000000000000000000000002929b230059a1d70",
+            "named": {
+                "key": "0x79d43f4367ae32002f8bb105f3e5ce31b1c7863dc056fb5d40177eaee0f95e5a",
+                "propertyKey": "0x52ae7d84dc19ed1201d3434ced32b0437723b937d29da51399f7678e13e409dd",
+                "spaceKey": "0x08152e60343fbbaf24257ede94388c64ee1e948cf6ec91486a7a592a861b5ab0",
+                "landlord": "0x1898c8efe9caf30838e7f72a9e2ee07ac53d6d4c",
+                "tenant": "0x98cab5bdbeb9ca052dbdecf86cc7839df57482cf",
+                "contentHash": "0xdede21d11774aea87ddb69175ad865db8c1eebed0f361fc8e31b1da8e9fe9c81",
+                "startDate": "18446744073709551615",
+                "endDate": "2966097748922342768"
+            }
+        },
+        {
+            "name": "TenancyAttestation.TenancyRecommitted",
+            "contract": "TenancyAttestation",
+            "event": "TenancyRecommitted",
+            "topics": [
+                "0x70231fd4302b43ca606731c298cf35873099652adb02000d6c8307b3542e1243",
+                "0x2510d5a0c62061151aeeba2ebb570944d8cddd1f944abcf682d56ffecc6870d3"
+            ],
+            "data": "0xf9266266d155d6ef80ee6df7852228fc3166cedf362a7f14d1dcf09ea9afa6cb39e8a7056cb49b42f1bf43b989f6f5c500393f69f883de7a88671db2746e373a000000000000000000000000000000000000000000000000ca7f70f9c0049996000000000000000000000000000000000000000000000000ffffffffffffffff",
+            "named": {
+                "key": "0x2510d5a0c62061151aeeba2ebb570944d8cddd1f944abcf682d56ffecc6870d3",
+                "previousContentHash": "0xf9266266d155d6ef80ee6df7852228fc3166cedf362a7f14d1dcf09ea9afa6cb",
+                "contentHash": "0x39e8a7056cb49b42f1bf43b989f6f5c500393f69f883de7a88671db2746e373a",
+                "previousEndDate": "14591505535674390934",
+                "endDate": "18446744073709551615"
+            }
+        },
+        {
+            "name": "TenancyAttestation.TenancyRejected",
+            "contract": "TenancyAttestation",
+            "event": "TenancyRejected",
+            "topics": [
+                "0xf455f3b15c641ff2984d558d091cc08bc7656c71d6cabca89db49c5671eb96ec",
+                "0x80b844ba441d7333bc658c1e3e8ad01d056d20e0d020f5691ccd54715b2f9006",
+                "0x0000000000000000000000006109c20b2e29216639007e6cff7b375147884ed9"
+            ],
+            "data": "0x2395ed6fd39f7ec9d02cd6c5cddd75cef793ab5c0253e42ed83a89da08ce3500",
+            "named": {
+                "key": "0x80b844ba441d7333bc658c1e3e8ad01d056d20e0d020f5691ccd54715b2f9006",
+                "by": "0x6109c20b2e29216639007e6cff7b375147884ed9",
+                "reasonHash": "0x2395ed6fd39f7ec9d02cd6c5cddd75cef793ab5c0253e42ed83a89da08ce3500"
+            }
+        },
+        {
+            "name": "CertificateRegistry.CertificateImported",
+            "contract": "CertificateRegistry",
+            "event": "CertificateImported",
+            "topics": [
+                "0x24ea097713578dcc6d4b08cdd69f646e6cfd2785fe79984b188deb1befc777ec",
+                "0xe533de00b61cf47df50e1ecd8a01961eb923808fa1b7f78ac3e2e8dcd0c992a5",
+                "0xc0e6fbf5320779f018e0d8d3762ea3619560a49ffb1c43239c757d3e7021b014"
+            ],
+            "data": "0x3fc8556787ac8789500c2897d941708c481f98c28249983a6773da193391d01300000000000000000000000000000000000000000000000035f728e91f004048000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "named": {
+                "key": "0xe533de00b61cf47df50e1ecd8a01961eb923808fa1b7f78ac3e2e8dcd0c992a5",
+                "tenancyKey": "0xc0e6fbf5320779f018e0d8d3762ea3619560a49ffb1c43239c757d3e7021b014",
+                "contentHash": "0x3fc8556787ac8789500c2897d941708c481f98c28249983a6773da193391d013",
+                "issuedAt": "3888621784970313800",
+                "expiresAt": "0",
+                "revokedAt": "0",
+                "revokeReason": "0"
+            }
+        },
+        {
+            "name": "CertificateRegistry.CertificateIssued",
+            "contract": "CertificateRegistry",
+            "event": "CertificateIssued",
+            "topics": [
+                "0xa01d1e7cd7c146a3e75e658fde85305418a00cbd7e7f94ab60ec480c6fd2487b",
+                "0x48ca25c27fd5cf9a85553b0326d36b1c712abda389355bd0aadc283a46c6c7fa",
+                "0x2ceebea34e5e22cb3998260aa95ad1ebfe9ab6631201e4f2f5f19b93d334cbd6"
+            ],
+            "data": "0xd0be240a9213d4531676ae4c803cf0aa329bb1d28d3bbfe2b90a70d6cb0089d00000000000000000000000000000000000000000000000007283b22d09781e6d0000000000000000000000000000000000000000000000001ef6f6c9bbd75671",
+            "named": {
+                "key": "0x48ca25c27fd5cf9a85553b0326d36b1c712abda389355bd0aadc283a46c6c7fa",
+                "tenancyKey": "0x2ceebea34e5e22cb3998260aa95ad1ebfe9ab6631201e4f2f5f19b93d334cbd6",
+                "contentHash": "0xd0be240a9213d4531676ae4c803cf0aa329bb1d28d3bbfe2b90a70d6cb0089d0",
+                "issuedAt": "8251634848775020141",
+                "expiresAt": "2231242011708970609"
+            }
+        },
+        {
+            "name": "CertificateRegistry.CertificateRevoked",
+            "contract": "CertificateRegistry",
+            "event": "CertificateRevoked",
+            "topics": [
+                "0x25442799ef161af5604d7a7e32045f3afda8b74878fe95cb53fda666e77cd5d5",
+                "0xcff3ebc76ba52722980d82ca13b9e190e2370a18495e6bbcde240f25257790c4",
+                "0x000000000000000000000000d876a8128ed61e4bc3d7419c20e337844c351883"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000037",
+            "named": {
+                "key": "0xcff3ebc76ba52722980d82ca13b9e190e2370a18495e6bbcde240f25257790c4",
+                "reasonCode": "55",
+                "by": "0xd876a8128ed61e4bc3d7419c20e337844c351883"
+            }
+        },
+        {
+            "name": "AuditAnchor.BatchAnchored",
+            "contract": "AuditAnchor",
+            "event": "BatchAnchored",
+            "topics": [
+                "0x61a25d30120710cfd667eb15ecbf3a5375a0133a5fc1f1b0188bf9a3b806c993",
+                "0xd59144e7387a68a8f91628852f773b8eae7649f47a94e80a1689eb55ebef254b",
+                "0x99e077a8f0d1ff80c86b98d176f463b71cc5f96e30e913315d64d88999c81114"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000097dce7ef",
+            "named": {
+                "root": "0xd59144e7387a68a8f91628852f773b8eae7649f47a94e80a1689eb55ebef254b",
+                "index": "69600465438197761860501802855274566495939085237292384067616442634983778554132",
+                "fromSeq": "0",
+                "toSeq": "0",
+                "count": "2547836911"
+            }
+        },
+        {
+            "name": "AuditAnchor.BatchVoided",
+            "contract": "AuditAnchor",
+            "event": "BatchVoided",
+            "topics": [
+                "0x3e2c63efa2289ec7a14f79e2789e099d28afa8231d6d3af74cd05e10bcb7d58d",
+                "0xe084ee061266c6795dd1b71bb6ed915da40603096a128ec6512b0384f33c520a",
+                "0x000000000000000000000000a1f4880f781cb412e96f971e163408cd2dc2ad28",
+                "0x000000000000000000000000f85d11900c1730ccce97895a08dc31c746a7d2fd"
+            ],
+            "data": "0x",
+            "named": {
+                "root": "0xe084ee061266c6795dd1b71bb6ed915da40603096a128ec6512b0384f33c520a",
+                "anchoredBy": "0xa1f4880f781cb412e96f971e163408cd2dc2ad28",
+                "by": "0xf85d11900c1730ccce97895a08dc31c746a7d2fd"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.AccessDecided",
+            "contract": "InvestigativeAccess",
+            "event": "AccessDecided",
+            "topics": [
+                "0x65401a3fe07d7e2fb5d029461dc51d43843df0ac09945d5f57239f59106c5d51",
+                "0xdcd36d3e3672d531e0427725de2c4a0180cd6b1c271829daf31e95dfc2afdf87",
+                "0x000000000000000000000000b9e094fc6b4cf7e954acd4e2dffb8b5eedd429e1"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000ff0000000000000000000000000000000000000000000000000000000000000001",
+            "named": {
+                "key": "0xdcd36d3e3672d531e0427725de2c4a0180cd6b1c271829daf31e95dfc2afdf87",
+                "supervisor": "0xb9e094fc6b4cf7e954acd4e2dffb8b5eedd429e1",
+                "approved": true,
+                "scopeMask": "255",
+                "expiresAt": "1"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.AccessExpired",
+            "contract": "InvestigativeAccess",
+            "event": "AccessExpired",
+            "topics": [
+                "0x383dab19c63183f0884671ffd20e091834b72f231e8717d5cd01e333d0faa8fd",
+                "0x031f3b002d571682007c65f585b79553acb3b79709cac73a095088abd78e6144"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000092e7e8755661ff9e",
+            "named": {
+                "key": "0x031f3b002d571682007c65f585b79553acb3b79709cac73a095088abd78e6144",
+                "expiresAt": "10585685039815720862"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.AccessExtended",
+            "contract": "InvestigativeAccess",
+            "event": "AccessExtended",
+            "topics": [
+                "0xa4870ef6e2bbf94181506dff2ee7b747eba24e1e728eea13c4dd064b9fb3114d",
+                "0x38d66a9bcff760be1878b8f915d273ec234c54a78af841015231fce91fb79c1e",
+                "0x000000000000000000000000226c0273faf787ecb1709564de98f870e00963e3"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000065b2c50cf6b76187000000000000000000000000000000000000000000000000b2e68999691fb1cb",
+            "named": {
+                "key": "0x38d66a9bcff760be1878b8f915d273ec234c54a78af841015231fce91fb79c1e",
+                "supervisor": "0x226c0273faf787ecb1709564de98f870e00963e3",
+                "previousExpiresAt": "7328136203154710919",
+                "expiresAt": "12891142275381309899"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.AccessRequested",
+            "contract": "InvestigativeAccess",
+            "event": "AccessRequested",
+            "topics": [
+                "0x0d67893cc7ecee48095c6118988bd37f8bf34adfb7a2d3ec7a8b1e16eb1a49ae",
+                "0x69ac62d892dc04d73dafbde64534ffa5641c44e556f42a5de037a151cda9c81d",
+                "0x0000000000000000000000003d1193d9d45d3b81af816dd123423cdc7c1ff2d6",
+                "0xdddbafd4cc26efec26564dd77e5296b4f451920f571b624a623402116e07d8a4"
+            ],
+            "data": "0xbd50dfe4147aad2f7b0c54c8a26f9cfaa404f1dca3cd7a231cfc06460bdf7e6600000000000000000000000000000000000000000000000000000000000000ff0000000000000000000000000000000000000000000000000000000000000000",
+            "named": {
+                "key": "0x69ac62d892dc04d73dafbde64534ffa5641c44e556f42a5de037a151cda9c81d",
+                "officer": "0x3d1193d9d45d3b81af816dd123423cdc7c1ff2d6",
+                "institutionKey": "0xdddbafd4cc26efec26564dd77e5296b4f451920f571b624a623402116e07d8a4",
+                "docketHash": "0xbd50dfe4147aad2f7b0c54c8a26f9cfaa404f1dca3cd7a231cfc06460bdf7e66",
+                "scopeMask": "255",
+                "expiresAt": "0"
+            }
+        },
+        {
+            "name": "InvestigativeAccess.AccessRevoked",
+            "contract": "InvestigativeAccess",
+            "event": "AccessRevoked",
+            "topics": [
+                "0xe7906b77ea165c70ad8268ce5b59b778a198edf9c1ae4118378eefdc76fce5f4",
+                "0x3351920bd32f653572c3401f04dcd193cff84e560e4ae5eeec74c6c76d07b378",
+                "0x000000000000000000000000c7e97ff0f3f19915a3066f90a7e13e52f3b05296"
+            ],
+            "data": "0x",
+            "named": {
+                "key": "0x3351920bd32f653572c3401f04dcd193cff84e560e4ae5eeec74c6c76d07b378",
+                "by": "0xc7e97ff0f3f19915a3066f90a7e13e52f3b05296"
+            }
+        }
+    ]
+}

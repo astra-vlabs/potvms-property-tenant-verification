@@ -1,0 +1,22 @@
+# Keep secrets, local state and bulky dev files out of the image.
+.git
+.gitignore
+.dockerignore
+.env
+**/.env
+.phpunit.cache
+.idea
+.vscode
+vendor
+config/env.php
+storage/*
+!storage/*/.gitkeep
+# Every package's node_modules (contracts/, bridge/, indexer/ each have one): the chain profile's images install
+# their own from package-lock.json (docker/chain.Dockerfile, the chain-tools stage of Dockerfile).
+**/node_modules
+# Compiled contracts and coverage: the chain-tools stage compiles the contracts itself.
+contracts/artifacts
+contracts/cache
+contracts/coverage
+contracts/coverage.json
+*.log

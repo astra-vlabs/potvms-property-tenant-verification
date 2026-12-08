@@ -1,0 +1,1893 @@
+{
+    "description": "Inputs the canonicaliser must refuse, with the error reason both languages report. input: canonicalise(input). input_json: decode this JSON text natively, then canonicalise. build: call the builder for type with fields and salt. validate: validate(record) / canonicaliseRecord(record). only: the case applies to that language alone (why says why). Tagged values, resolved in input, build.fields and validate before the call: {\"$lone_surrogate\": \"d800\"} is that UTF-16 code unit in JS and its WTF-8 bytes (ED A0 80) in PHP, and {$lone_surrogate:d800} is the same inline in any string or object key; {\"$bytes\": \"hex\"} is a PHP byte string (a Uint8Array in JS). With several faults in one input the reason is the first met: on entering an object or array its depth, then all keys of that object, then values in canonical key order.",
+    "cases": [
+        {
+            "name": "fraction 1.5",
+            "input": {
+                "x": 1.5
+            },
+            "error": "float"
+        },
+        {
+            "name": "fraction 0.1 nested in an array",
+            "input": {
+                "list": [
+                    1,
+                    0.1
+                ]
+            },
+            "error": "float"
+        },
+        {
+            "name": "tiny exponent 1e-7",
+            "input": {
+                "x": 1e-7
+            },
+            "error": "float"
+        },
+        {
+            "name": "overflow to infinity (1e400)",
+            "input_json": "{\"x\":1e400}",
+            "error": "float"
+        },
+        {
+            "name": "integer 2^53 is one past the safe range",
+            "input": {
+                "x": 9007199254740992
+            },
+            "error": "int_range"
+        },
+        {
+            "name": "integer -2^53",
+            "input": {
+                "x": -9007199254740992
+            },
+            "error": "int_range"
+        },
+        {
+            "name": "PHP_INT_MAX",
+            "input_json": "{\"x\":9223372036854775807}",
+            "error": "int_range"
+        },
+        {
+            "name": "integral 1e20 beyond the safe range",
+            "input_json": "{\"x\":100000000000000000000}",
+            "error": "int_range"
+        },
+        {
+            "name": "whole float 1.0",
+            "input_json": "{\"x\":1.0}",
+            "error": "float",
+            "only": "php",
+            "why": "A PHP float is rejected even when whole. JS numbers carry no int/float distinction (JSON.parse(\"1.0\") === 1), so JS sees the integer 1."
+        },
+        {
+            "name": "float negative zero -0.0",
+            "input_json": "{\"x\":-0.0}",
+            "error": "float",
+            "only": "php",
+            "why": "PHP float -0.0 is a float; in JS it is the number -0, which is a safe integer written as 0."
+        },
+        {
+            "name": "top level is an array",
+            "input": [
+                1,
+                2
+            ],
+            "error": "not_object"
+        },
+        {
+            "name": "top level is a string",
+            "input": "record",
+            "error": "not_object"
+        },
+        {
+            "name": "top level is null",
+            "input": null,
+            "error": "not_object"
+        },
+        {
+            "name": "lone high surrogate U+D800 in a value",
+            "input": {
+                "name": {
+                    "$lone_surrogate": "d800"
+                }
+            },
+            "error": "utf8"
+        },
+        {
+            "name": "lone low surrogate U+DC00 inside a nested array",
+            "input": {
+                "list": [
+                    "ok",
+                    {
+                        "$lone_surrogate": "dc00"
+                    }
+                ]
+            },
+            "error": "utf8"
+        },
+        {
+            "name": "invalid UTF-8: overlong encoding of \"/\"",
+            "input": {
+                "s": {
+                    "$bytes": "c0af"
+                }
+            },
+            "error": "utf8",
+            "only": "php",
+            "why": "JS strings cannot hold invalid UTF-8."
+        },
+        {
+            "name": "invalid UTF-8: stray continuation byte",
+            "input": {
+                "s": {
+                    "$bytes": "4180"
+                }
+            },
+            "error": "utf8",
+            "only": "php",
+            "why": "JS strings cannot hold invalid UTF-8."
+        },
+        {
+            "name": "invalid UTF-8: truncated sequence",
+            "input": {
+                "s": {
+                    "$bytes": "e282"
+                }
+            },
+            "error": "utf8",
+            "only": "php",
+            "why": "JS strings cannot hold invalid UTF-8."
+        },
+        {
+            "name": "invalid UTF-8: beyond U+10FFFF",
+            "input": {
+                "s": {
+                    "$bytes": "f4908080"
+                }
+            },
+            "error": "utf8",
+            "only": "php",
+            "why": "JS strings cannot hold invalid UTF-8."
+        },
+        {
+            "name": "invalid UTF-8: byte 0xFF",
+            "input": {
+                "s": {
+                    "$bytes": "48ff"
+                }
+            },
+            "error": "utf8",
+            "only": "php",
+            "why": "JS strings cannot hold invalid UTF-8."
+        },
+        {
+            "name": "Latin-1 bytes passed as a string (Mù as ISO-8859-1)",
+            "input": {
+                "s": {
+                    "$bytes": "4df9"
+                }
+            },
+            "error": "utf8",
+            "only": "php",
+            "why": "JS strings cannot hold invalid UTF-8."
+        },
+        {
+            "name": "builder: missing field (property without city)",
+            "build": {
+                "type": "property",
+                "fields": {
+                    "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "stand": "STAND 4521 AVONDALE",
+                    "address": "14 King George Road, Avondale",
+                    "locality": "Avondale",
+                    "property_type": "residential",
+                    "occupancy_type": "single",
+                    "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+                },
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "missing_field"
+        },
+        {
+            "name": "builder: unknown field (status is not committed)",
+            "build": {
+                "type": "tenancy",
+                "fields": {
+                    "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "reference": "TN-7K3Q-9XPA",
+                    "property_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "unit_id": null,
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                    "start_date": "2025-03-01",
+                    "end_date": null,
+                    "status": "active"
+                },
+                "salt": "2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f"
+            },
+            "error": "unknown_field"
+        },
+        {
+            "name": "builder: t passed as a field",
+            "build": {
+                "type": "institution",
+                "fields": {
+                    "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                    "code": "CBZ",
+                    "type": "bank",
+                    "access_level": "confirmation",
+                    "t": "institution"
+                },
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "unknown_field"
+        },
+        {
+            "name": "builder: salt passed as a field",
+            "build": {
+                "type": "institution",
+                "fields": {
+                    "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                    "code": "CBZ",
+                    "type": "bank",
+                    "access_level": "confirmation",
+                    "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+                },
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "unknown_field"
+        },
+        {
+            "name": "builder: HMAC lookup hash is never committed",
+            "build": {
+                "type": "zrp_request",
+                "fields": {
+                    "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                    "reference": "IA-2026-7K3Q9X",
+                    "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                    "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                    "docket_reference": "CR 123/09/2026 Harare Central",
+                    "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                    "requested_scope": "tenancy_history,identity_summary,current_residence",
+                    "requested_expires_at": "2026-10-10 17:00:00",
+                    "subjects": [
+                        "passport:DN482913",
+                        "national_id:63123456A42"
+                    ],
+                    "docket_reference_hash": "abababababababababababababababababababababababababababababababab"
+                },
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "unknown_field"
+        },
+        {
+            "name": "builder: salt in upper-case hex",
+            "build": {
+                "type": "institution",
+                "fields": {
+                    "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                    "code": "CBZ",
+                    "type": "bank",
+                    "access_level": "confirmation"
+                },
+                "salt": "B77B69554E122AE725A863242155A121E67B601AF3523EA33F0986239084FBDC"
+            },
+            "error": "salt"
+        },
+        {
+            "name": "builder: salt one hex digit short",
+            "build": {
+                "type": "institution",
+                "fields": {
+                    "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                    "code": "CBZ",
+                    "type": "bank",
+                    "access_level": "confirmation"
+                },
+                "salt": "77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "salt"
+        },
+        {
+            "name": "builder: salted type without a salt",
+            "build": {
+                "type": "institution",
+                "fields": {
+                    "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                    "code": "CBZ",
+                    "type": "bank",
+                    "access_level": "confirmation"
+                },
+                "salt": null
+            },
+            "error": "salt"
+        },
+        {
+            "name": "builder: unsalted type given a salt",
+            "build": {
+                "type": "audit_entry",
+                "fields": {
+                    "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                    "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                    "actor_institution_id": null,
+                    "actor_role": "platform_admin",
+                    "action": "property.endorse",
+                    "subject_type": "property",
+                    "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "outcome": "success",
+                    "purpose": null,
+                    "query_digest": null,
+                    "ip_address": "192.168.1.20",
+                    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0",
+                    "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                    "created_at": "2026-09-26 10:15:02.123456"
+                },
+                "salt": "7294627b0e9579324baa11b56dff80c1f75a11f892819cfe3ae96da878901c9a"
+            },
+            "error": "salt"
+        },
+        {
+            "name": "builder: id is not a UUID",
+            "build": {
+                "type": "property",
+                "fields": {
+                    "id": "prop-1",
+                    "stand": "STAND 4521 AVONDALE",
+                    "address": "14 King George Road, Avondale",
+                    "city": "Harare",
+                    "locality": "Avondale",
+                    "property_type": "residential",
+                    "occupancy_type": "single",
+                    "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+                },
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: required string is null",
+            "build": {
+                "type": "property",
+                "fields": {
+                    "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "stand": "STAND 4521 AVONDALE",
+                    "address": null,
+                    "city": "Harare",
+                    "locality": "Avondale",
+                    "property_type": "residential",
+                    "occupancy_type": "single",
+                    "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+                },
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: reference is a number",
+            "build": {
+                "type": "tenancy",
+                "fields": {
+                    "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "reference": 42,
+                    "property_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "unit_id": null,
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                    "start_date": "2025-03-01",
+                    "end_date": null
+                },
+                "salt": "2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: date with slashes",
+            "build": {
+                "type": "tenancy",
+                "fields": {
+                    "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "reference": "TN-7K3Q-9XPA",
+                    "property_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "unit_id": null,
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                    "start_date": "2026/09/01",
+                    "end_date": null
+                },
+                "salt": "2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: impossible date 2026-02-29",
+            "build": {
+                "type": "tenancy",
+                "fields": {
+                    "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "reference": "TN-7K3Q-9XPA",
+                    "property_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "unit_id": null,
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                    "start_date": "2025-03-01",
+                    "end_date": "2026-02-29"
+                },
+                "salt": "2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: datetime in ISO T form",
+            "build": {
+                "type": "certificate",
+                "fields": {
+                    "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                    "reference": "POR-2026-7K3Q9X",
+                    "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "holder_name": "Tendai Moyo",
+                    "certified_address": "14 King George Road, Avondale",
+                    "certified_city": "Harare",
+                    "certified_unit_label": null,
+                    "disclose_address": true,
+                    "issued_at": "2026-09-01T09:15:00",
+                    "expires_at": "2026-11-30 09:15:00"
+                },
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: datetime hour 24",
+            "build": {
+                "type": "certificate",
+                "fields": {
+                    "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                    "reference": "POR-2026-7K3Q9X",
+                    "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "holder_name": "Tendai Moyo",
+                    "certified_address": "14 King George Road, Avondale",
+                    "certified_city": "Harare",
+                    "certified_unit_label": null,
+                    "disclose_address": true,
+                    "issued_at": "2026-09-01 09:15:00",
+                    "expires_at": "2026-11-30 24:00:00"
+                },
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: disclose_address \"yes\"",
+            "build": {
+                "type": "certificate",
+                "fields": {
+                    "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                    "reference": "POR-2026-7K3Q9X",
+                    "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "holder_name": "Tendai Moyo",
+                    "certified_address": "14 King George Road, Avondale",
+                    "certified_city": "Harare",
+                    "certified_unit_label": null,
+                    "disclose_address": "yes",
+                    "issued_at": "2026-09-01 09:15:00",
+                    "expires_at": "2026-11-30 09:15:00"
+                },
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: disclose_address 2",
+            "build": {
+                "type": "certificate",
+                "fields": {
+                    "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                    "reference": "POR-2026-7K3Q9X",
+                    "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                    "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                    "holder_name": "Tendai Moyo",
+                    "certified_address": "14 King George Road, Avondale",
+                    "certified_city": "Harare",
+                    "certified_unit_label": null,
+                    "disclose_address": 2,
+                    "issued_at": "2026-09-01 09:15:00",
+                    "expires_at": "2026-11-30 09:15:00"
+                },
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: unknown ZRP scope",
+            "build": {
+                "type": "zrp_request",
+                "fields": {
+                    "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                    "reference": "IA-2026-7K3Q9X",
+                    "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                    "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                    "docket_reference": "CR 123/09/2026 Harare Central",
+                    "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                    "requested_scope": [
+                        "identity_summary",
+                        "everything"
+                    ],
+                    "requested_expires_at": "2026-10-10 17:00:00",
+                    "subjects": [
+                        "passport:DN482913",
+                        "national_id:63123456A42"
+                    ]
+                },
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: empty ZRP scope",
+            "build": {
+                "type": "zrp_request",
+                "fields": {
+                    "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                    "reference": "IA-2026-7K3Q9X",
+                    "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                    "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                    "docket_reference": "CR 123/09/2026 Harare Central",
+                    "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                    "requested_scope": "",
+                    "requested_expires_at": "2026-10-10 17:00:00",
+                    "subjects": [
+                        "passport:DN482913",
+                        "national_id:63123456A42"
+                    ]
+                },
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: ZRP subject without its identifier kind",
+            "build": {
+                "type": "zrp_request",
+                "fields": {
+                    "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                    "reference": "IA-2026-7K3Q9X",
+                    "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                    "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                    "docket_reference": "CR 123/09/2026 Harare Central",
+                    "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                    "requested_scope": "tenancy_history,identity_summary,current_residence",
+                    "requested_expires_at": "2026-10-10 17:00:00",
+                    "subjects": [
+                        "63123456A42"
+                    ]
+                },
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: ZRP subject not normalised (spaces, lower case)",
+            "build": {
+                "type": "zrp_request",
+                "fields": {
+                    "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                    "reference": "IA-2026-7K3Q9X",
+                    "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                    "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                    "docket_reference": "CR 123/09/2026 Harare Central",
+                    "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                    "requested_scope": "tenancy_history,identity_summary,current_residence",
+                    "requested_expires_at": "2026-10-10 17:00:00",
+                    "subjects": [
+                        "national_id:63-123456 a 42"
+                    ]
+                },
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: ZRP subjects as a comma string",
+            "build": {
+                "type": "zrp_request",
+                "fields": {
+                    "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                    "reference": "IA-2026-7K3Q9X",
+                    "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                    "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                    "docket_reference": "CR 123/09/2026 Harare Central",
+                    "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                    "requested_scope": "tenancy_history,identity_summary,current_residence",
+                    "requested_expires_at": "2026-10-10 17:00:00",
+                    "subjects": "national_id:63123456A42"
+                },
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: ZRP subjects missing (a v1 request)",
+            "build": {
+                "type": "zrp_request",
+                "fields": {
+                    "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                    "reference": "IA-2026-7K3Q9X",
+                    "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                    "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                    "docket_reference": "CR 123/09/2026 Harare Central",
+                    "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                    "requested_scope": "tenancy_history,identity_summary,current_residence",
+                    "requested_expires_at": "2026-10-10 17:00:00"
+                },
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "missing_field"
+        },
+        {
+            "name": "builder: stand that is only whitespace",
+            "build": {
+                "type": "property",
+                "fields": {
+                    "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "stand": " \t ",
+                    "address": "14 King George Road, Avondale",
+                    "city": "Harare",
+                    "locality": "Avondale",
+                    "property_type": "residential",
+                    "occupancy_type": "single",
+                    "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+                },
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: audit created_at without microseconds",
+            "build": {
+                "type": "audit_entry",
+                "fields": {
+                    "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                    "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                    "actor_institution_id": null,
+                    "actor_role": "platform_admin",
+                    "action": "property.endorse",
+                    "subject_type": "property",
+                    "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "outcome": "success",
+                    "purpose": null,
+                    "query_digest": null,
+                    "ip_address": "192.168.1.20",
+                    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0",
+                    "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                    "created_at": "2026-09-26 10:15:02"
+                },
+                "salt": null
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: unknown type",
+            "validate": {
+                "t": "lease",
+                "v": 1,
+                "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "code": "CBZ",
+                "type": "bank",
+                "access_level": "confirmation",
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "schema_type"
+        },
+        {
+            "name": "record: missing t",
+            "validate": {
+                "v": 1,
+                "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "code": "CBZ",
+                "type": "bank",
+                "access_level": "confirmation",
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "schema_type"
+        },
+        {
+            "name": "record: version 2",
+            "validate": {
+                "t": "institution",
+                "v": 2,
+                "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "code": "CBZ",
+                "type": "bank",
+                "access_level": "confirmation",
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "schema_version"
+        },
+        {
+            "name": "record: version as a string",
+            "validate": {
+                "t": "institution",
+                "v": "1",
+                "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "code": "CBZ",
+                "type": "bank",
+                "access_level": "confirmation",
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "schema_version"
+        },
+        {
+            "name": "record: missing v",
+            "validate": {
+                "t": "institution",
+                "id": "3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+                "code": "CBZ",
+                "type": "bank",
+                "access_level": "confirmation",
+                "salt": "b77b69554e122ae725a863242155a121e67b601af3523ea33f0986239084fbdc"
+            },
+            "error": "schema_version"
+        },
+        {
+            "name": "record: salted type without salt",
+            "validate": {
+                "t": "tenancy",
+                "v": 1,
+                "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "reference": "TN-7K3Q-9XPA",
+                "property_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "unit_id": null,
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "start_date": "2025-03-01",
+                "end_date": null
+            },
+            "error": "salt"
+        },
+        {
+            "name": "record: audit_entry carrying a salt",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0",
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456",
+                "salt": "7294627b0e9579324baa11b56dff80c1f75a11f892819cfe3ae96da878901c9a"
+            },
+            "error": "salt"
+        },
+        {
+            "name": "record: extra field",
+            "validate": {
+                "t": "certificate",
+                "v": 1,
+                "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "reference": "POR-2026-7K3Q9X",
+                "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "holder_name": "Tendai Moyo",
+                "certified_address": "14 King George Road, Avondale",
+                "certified_city": "Harare",
+                "certified_unit_label": null,
+                "disclose_address": true,
+                "issued_at": "2026-09-01 09:15:00",
+                "expires_at": "2026-11-30 09:15:00",
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045",
+                "status": "valid"
+            },
+            "error": "unknown_field"
+        },
+        {
+            "name": "record: missing field",
+            "validate": {
+                "t": "certificate",
+                "v": 1,
+                "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "reference": "POR-2026-7K3Q9X",
+                "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "certified_address": "14 King George Road, Avondale",
+                "certified_city": "Harare",
+                "certified_unit_label": null,
+                "disclose_address": true,
+                "issued_at": "2026-09-01 09:15:00",
+                "expires_at": "2026-11-30 09:15:00",
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045"
+            },
+            "error": "missing_field"
+        },
+        {
+            "name": "record: stand not in normalised form",
+            "validate": {
+                "t": "property",
+                "v": 1,
+                "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "stand": "stand 4521 avondale",
+                "address": "14 King George Road, Avondale",
+                "city": "Harare",
+                "locality": "Avondale",
+                "property_type": "residential",
+                "occupancy_type": "single",
+                "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: scope list not sorted",
+            "validate": {
+                "t": "zrp_request",
+                "v": 2,
+                "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                "reference": "IA-2026-7K3Q9X",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 123/09/2026 Harare Central",
+                "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                "requested_scope": [
+                    "tenancy_history",
+                    "identity_summary"
+                ],
+                "requested_expires_at": "2026-10-10 17:00:00",
+                "subjects": [
+                    "national_id:63123456A42",
+                    "passport:DN482913"
+                ],
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: scope as a comma string",
+            "validate": {
+                "t": "zrp_request",
+                "v": 2,
+                "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                "reference": "IA-2026-7K3Q9X",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 123/09/2026 Harare Central",
+                "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                "requested_scope": "identity_summary",
+                "requested_expires_at": "2026-10-10 17:00:00",
+                "subjects": [
+                    "national_id:63123456A42",
+                    "passport:DN482913"
+                ],
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: subjects not sorted",
+            "validate": {
+                "t": "zrp_request",
+                "v": 2,
+                "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                "reference": "IA-2026-7K3Q9X",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 123/09/2026 Harare Central",
+                "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                "requested_scope": [
+                    "current_residence",
+                    "identity_summary",
+                    "tenancy_history"
+                ],
+                "requested_expires_at": "2026-10-10 17:00:00",
+                "subjects": [
+                    "passport:DN482913",
+                    "national_id:63123456A42"
+                ],
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: subjects with a duplicate",
+            "validate": {
+                "t": "zrp_request",
+                "v": 2,
+                "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                "reference": "IA-2026-7K3Q9X",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 123/09/2026 Harare Central",
+                "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                "requested_scope": [
+                    "current_residence",
+                    "identity_summary",
+                    "tenancy_history"
+                ],
+                "requested_expires_at": "2026-10-10 17:00:00",
+                "subjects": [
+                    "national_id:63123456A42",
+                    "national_id:63123456A42"
+                ],
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: zrp_request at version 1 (subjects need v2)",
+            "validate": {
+                "t": "zrp_request",
+                "v": 1,
+                "id": "6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+                "reference": "IA-2026-7K3Q9X",
+                "officer_user_id": "79e67cb3-0cba-4732-92a0-2cb94ed1e33f",
+                "institution_id": "a974619a-dd13-491e-a889-34bfb4c10142",
+                "docket_reference": "CR 123/09/2026 Harare Central",
+                "lawful_purpose": "Locate a witness to an armed robbery at \"Copacabana\" rank — statement required under s.26.",
+                "requested_scope": [
+                    "current_residence",
+                    "identity_summary",
+                    "tenancy_history"
+                ],
+                "requested_expires_at": "2026-10-10 17:00:00",
+                "subjects": [
+                    "national_id:63123456A42",
+                    "passport:DN482913"
+                ],
+                "salt": "ea633001030719d3d14a7b232de307885163b5244bc4424012212e5af68a987c"
+            },
+            "error": "schema_version"
+        },
+        {
+            "name": "record: disclose_address as 1 (builders coerce, records must be exact)",
+            "validate": {
+                "t": "certificate",
+                "v": 1,
+                "id": "d6fc5613-c09d-451b-a85a-f1ea1859e57d",
+                "reference": "POR-2026-7K3Q9X",
+                "tenancy_id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "holder_name": "Tendai Moyo",
+                "certified_address": "14 King George Road, Avondale",
+                "certified_city": "Harare",
+                "certified_unit_label": null,
+                "disclose_address": 1,
+                "issued_at": "2026-09-01 09:15:00",
+                "expires_at": "2026-11-30 09:15:00",
+                "salt": "c16afca5dc1e8f76700c9c5e8ce66ea7bcc697f1720546368b46463ee22be045"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "two faults: an ill-formed key is reported before a float under an earlier key",
+            "input": {
+                "a": 1.5,
+                "b{$lone_surrogate:dc00}": 1
+            },
+            "error": "utf8"
+        },
+        {
+            "name": "two faults: an ill-formed key is reported before an unsafe integer",
+            "input": {
+                "a": 9007199254740992,
+                "z{$lone_surrogate:d800}": null
+            },
+            "error": "utf8"
+        },
+        {
+            "name": "two faults: values are checked in canonical key order, not insertion order",
+            "input": {
+                "b": 9007199254740992,
+                "a": 1.5
+            },
+            "error": "float"
+        },
+        {
+            "name": "two faults on two levels: an ill-formed nested key under an earlier key wins",
+            "input": {
+                "a": {
+                    "k{$lone_surrogate:dc00}": 1
+                },
+                "b": 1.5
+            },
+            "error": "utf8"
+        },
+        {
+            "name": "two faults on two levels: a float under an earlier key beats a later nested ill-formed key",
+            "input": {
+                "a": 1.5,
+                "b": {
+                    "k{$lone_surrogate:dc00}": 1
+                }
+            },
+            "error": "float"
+        },
+        {
+            "name": "depth: 65 nested objects and arrays",
+            "input": {
+                "d": [
+                    {
+                        "d": [
+                            {
+                                "d": [
+                                    {
+                                        "d": [
+                                            {
+                                                "d": [
+                                                    {
+                                                        "d": [
+                                                            {
+                                                                "d": [
+                                                                    {
+                                                                        "d": [
+                                                                            {
+                                                                                "d": [
+                                                                                    {
+                                                                                        "d": [
+                                                                                            {
+                                                                                                "d": [
+                                                                                                    {
+                                                                                                        "d": [
+                                                                                                            {
+                                                                                                                "d": [
+                                                                                                                    {
+                                                                                                                        "d": [
+                                                                                                                            {
+                                                                                                                                "d": [
+                                                                                                                                    {
+                                                                                                                                        "d": [
+                                                                                                                                            {
+                                                                                                                                                "d": [
+                                                                                                                                                    {
+                                                                                                                                                        "d": [
+                                                                                                                                                            {
+                                                                                                                                                                "d": [
+                                                                                                                                                                    {
+                                                                                                                                                                        "d": [
+                                                                                                                                                                            {
+                                                                                                                                                                                "d": [
+                                                                                                                                                                                    {
+                                                                                                                                                                                        "d": [
+                                                                                                                                                                                            {
+                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                    {
+                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                            {
+                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                                                "d": "bottom"
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                ]
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                        ]
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                ]
+                                                                                                                                                                                            }
+                                                                                                                                                                                        ]
+                                                                                                                                                                                    }
+                                                                                                                                                                                ]
+                                                                                                                                                                            }
+                                                                                                                                                                        ]
+                                                                                                                                                                    }
+                                                                                                                                                                ]
+                                                                                                                                                            }
+                                                                                                                                                        ]
+                                                                                                                                                    }
+                                                                                                                                                ]
+                                                                                                                                            }
+                                                                                                                                        ]
+                                                                                                                                    }
+                                                                                                                                ]
+                                                                                                                            }
+                                                                                                                        ]
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ]
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "error": "depth"
+        },
+        {
+            "name": "depth: the top-level object and 64 nested arrays",
+            "input": {
+                "a": [
+                    [
+                        [
+                            [
+                                [
+                                    [
+                                        [
+                                            [
+                                                [
+                                                    [
+                                                        [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        [
+                                                                            [
+                                                                                [
+                                                                                    [
+                                                                                        [
+                                                                                            [
+                                                                                                [
+                                                                                                    [
+                                                                                                        [
+                                                                                                            [
+                                                                                                                [
+                                                                                                                    [
+                                                                                                                        [
+                                                                                                                            [
+                                                                                                                                [
+                                                                                                                                    [
+                                                                                                                                        [
+                                                                                                                                            [
+                                                                                                                                                [
+                                                                                                                                                    [
+                                                                                                                                                        [
+                                                                                                                                                            [
+                                                                                                                                                                [
+                                                                                                                                                                    [
+                                                                                                                                                                        [
+                                                                                                                                                                            [
+                                                                                                                                                                                [
+                                                                                                                                                                                    [
+                                                                                                                                                                                        [
+                                                                                                                                                                                            [
+                                                                                                                                                                                                [
+                                                                                                                                                                                                    [
+                                                                                                                                                                                                        [
+                                                                                                                                                                                                            [
+                                                                                                                                                                                                                [
+                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                                [
+                                                                                                                                                                                                                                                                    [
+                                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                                            [
+                                                                                                                                                                                                                                                                                "bottom"
+                                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                ]
+                                                                                                                                                                                                            ]
+                                                                                                                                                                                                        ]
+                                                                                                                                                                                                    ]
+                                                                                                                                                                                                ]
+                                                                                                                                                                                            ]
+                                                                                                                                                                                        ]
+                                                                                                                                                                                    ]
+                                                                                                                                                                                ]
+                                                                                                                                                                            ]
+                                                                                                                                                                        ]
+                                                                                                                                                                    ]
+                                                                                                                                                                ]
+                                                                                                                                                            ]
+                                                                                                                                                        ]
+                                                                                                                                                    ]
+                                                                                                                                                ]
+                                                                                                                                            ]
+                                                                                                                                        ]
+                                                                                                                                    ]
+                                                                                                                                ]
+                                                                                                                            ]
+                                                                                                                        ]
+                                                                                                                    ]
+                                                                                                                ]
+                                                                                                            ]
+                                                                                                        ]
+                                                                                                    ]
+                                                                                                ]
+                                                                                            ]
+                                                                                        ]
+                                                                                    ]
+                                                                                ]
+                                                                            ]
+                                                                        ]
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            "error": "depth"
+        },
+        {
+            "name": "depth is checked on entering a container, before a float at the bottom",
+            "input": {
+                "d": [
+                    {
+                        "d": [
+                            {
+                                "d": [
+                                    {
+                                        "d": [
+                                            {
+                                                "d": [
+                                                    {
+                                                        "d": [
+                                                            {
+                                                                "d": [
+                                                                    {
+                                                                        "d": [
+                                                                            {
+                                                                                "d": [
+                                                                                    {
+                                                                                        "d": [
+                                                                                            {
+                                                                                                "d": [
+                                                                                                    {
+                                                                                                        "d": [
+                                                                                                            {
+                                                                                                                "d": [
+                                                                                                                    {
+                                                                                                                        "d": [
+                                                                                                                            {
+                                                                                                                                "d": [
+                                                                                                                                    {
+                                                                                                                                        "d": [
+                                                                                                                                            {
+                                                                                                                                                "d": [
+                                                                                                                                                    {
+                                                                                                                                                        "d": [
+                                                                                                                                                            {
+                                                                                                                                                                "d": [
+                                                                                                                                                                    {
+                                                                                                                                                                        "d": [
+                                                                                                                                                                            {
+                                                                                                                                                                                "d": [
+                                                                                                                                                                                    {
+                                                                                                                                                                                        "d": [
+                                                                                                                                                                                            {
+                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                    {
+                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                            {
+                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                                "d": [
+                                                                                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                                                        "d": [
+                                                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                                                "d": 1.5
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                        ]
+                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                ]
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                        ]
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                ]
+                                                                                                                                                                                            }
+                                                                                                                                                                                        ]
+                                                                                                                                                                                    }
+                                                                                                                                                                                ]
+                                                                                                                                                                            }
+                                                                                                                                                                        ]
+                                                                                                                                                                    }
+                                                                                                                                                                ]
+                                                                                                                                                            }
+                                                                                                                                                        ]
+                                                                                                                                                    }
+                                                                                                                                                ]
+                                                                                                                                            }
+                                                                                                                                        ]
+                                                                                                                                    }
+                                                                                                                                ]
+                                                                                                                            }
+                                                                                                                        ]
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ]
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "error": "depth"
+        },
+        {
+            "name": "depth: a float under an earlier key is reported before a too-deep later value",
+            "input": {
+                "a": 1.5,
+                "b": {
+                    "d": [
+                        {
+                            "d": [
+                                {
+                                    "d": [
+                                        {
+                                            "d": [
+                                                {
+                                                    "d": [
+                                                        {
+                                                            "d": [
+                                                                {
+                                                                    "d": [
+                                                                        {
+                                                                            "d": [
+                                                                                {
+                                                                                    "d": [
+                                                                                        {
+                                                                                            "d": [
+                                                                                                {
+                                                                                                    "d": [
+                                                                                                        {
+                                                                                                            "d": [
+                                                                                                                {
+                                                                                                                    "d": [
+                                                                                                                        {
+                                                                                                                            "d": [
+                                                                                                                                {
+                                                                                                                                    "d": [
+                                                                                                                                        {
+                                                                                                                                            "d": [
+                                                                                                                                                {
+                                                                                                                                                    "d": [
+                                                                                                                                                        {
+                                                                                                                                                            "d": [
+                                                                                                                                                                {
+                                                                                                                                                                    "d": [
+                                                                                                                                                                        {
+                                                                                                                                                                            "d": [
+                                                                                                                                                                                {
+                                                                                                                                                                                    "d": [
+                                                                                                                                                                                        {
+                                                                                                                                                                                            "d": [
+                                                                                                                                                                                                {
+                                                                                                                                                                                                    "d": [
+                                                                                                                                                                                                        {
+                                                                                                                                                                                                            "d": [
+                                                                                                                                                                                                                {
+                                                                                                                                                                                                                    "d": [
+                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                            "d": [
+                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                    "d": [
+                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                            "d": [
+                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                    "d": [
+                                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                                            "d": [
+                                                                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                                    "d": [
+                                                                                                                                                                                                                                                                        {
+                                                                                                                                                                                                                                                                            "d": [
+                                                                                                                                                                                                                                                                                "bottom"
+                                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                            ]
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                    ]
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                            ]
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                    ]
+                                                                                                                                                                                                }
+                                                                                                                                                                                            ]
+                                                                                                                                                                                        }
+                                                                                                                                                                                    ]
+                                                                                                                                                                                }
+                                                                                                                                                                            ]
+                                                                                                                                                                        }
+                                                                                                                                                                    ]
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                                        }
+                                                                                                                                                    ]
+                                                                                                                                                }
+                                                                                                                                            ]
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            "error": "float"
+        },
+        {
+            "name": "builder: upper-case UUID id",
+            "build": {
+                "type": "property",
+                "fields": {
+                    "id": "9DE60864-9DD5-4B07-8E3E-E32C1E188C74",
+                    "stand": "STAND 4521 AVONDALE",
+                    "address": "14 King George Road, Avondale",
+                    "city": "Harare",
+                    "locality": "Avondale",
+                    "property_type": "residential",
+                    "occupancy_type": "single",
+                    "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+                },
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: upper-case property_id",
+            "validate": {
+                "t": "tenancy",
+                "v": 1,
+                "id": "00c1b857-d63c-491e-95da-eba6c591f727",
+                "reference": "TN-7K3Q-9XPA",
+                "property_id": "9DE60864-9DD5-4B07-8E3E-E32C1E188C74",
+                "unit_id": null,
+                "tenant_profile_id": "6b0bc1b7-c37c-4abc-bf6b-2940595aa2f5",
+                "landlord_institution_id": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "start_date": "2025-03-01",
+                "end_date": null,
+                "salt": "2c0661cc3cb5384ff0550fdf21514457dc6430413c8fb77df0bbe6f8287caf9f"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: {\"bytes\"} holding valid UTF-8 must be a plain string (one form per value)",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": {
+                    "bytes": "4d6f7a696c6c612f352e3020f09d9093"
+                },
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: {\"bytes\"} holding a NUL byte (valid UTF-8)",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0",
+                "context": {
+                    "bytes": "00"
+                },
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: {\"bytes\"} in upper-case hex",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": {
+                    "bytes": "EDA080"
+                },
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: {\"bytes\"} empty",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": {
+                    "bytes": ""
+                },
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: {\"bytes\"} with an odd number of hex digits",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": {
+                    "bytes": "eda08"
+                },
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: {\"bytes\"} with a second member",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": {
+                    "bytes": "eda080",
+                    "note": "x"
+                },
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: {\"bytes\"} as a list",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": [
+                    "eda080"
+                ],
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: audit created_at never takes {\"bytes\"}",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/131.0",
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": {
+                    "bytes": "eda080"
+                }
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: salted records never take {\"bytes\"}",
+            "validate": {
+                "t": "property",
+                "v": 1,
+                "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "stand": "STAND 4521 AVONDALE",
+                "address": {
+                    "bytes": "eda080"
+                },
+                "city": "Harare",
+                "locality": "Avondale",
+                "property_type": "residential",
+                "occupancy_type": "single",
+                "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3",
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "record: an unencoded lone surrogate in an audit value (only the builder encodes)",
+            "validate": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                "actor_institution_id": null,
+                "actor_role": "platform_admin",
+                "action": "property.endorse",
+                "subject_type": "property",
+                "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "192.168.1.20",
+                "user_agent": "Mozilla/5.0 {$lone_surrogate:d800} probe",
+                "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                "created_at": "2026-09-26 10:15:02.123456"
+            },
+            "error": "utf8"
+        },
+        {
+            "name": "builder: an encoded {\"bytes\"} holding valid UTF-8 is not re-decoded",
+            "build": {
+                "type": "audit_entry",
+                "fields": {
+                    "id": "b7e17f41-d59f-45e1-bf93-0cd2718642e9",
+                    "actor_user_id": "9135dd68-b35b-4b88-aeca-b59d39620f17",
+                    "actor_institution_id": null,
+                    "actor_role": "platform_admin",
+                    "action": "property.endorse",
+                    "subject_type": "property",
+                    "subject_id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "outcome": "success",
+                    "purpose": null,
+                    "query_digest": null,
+                    "ip_address": "192.168.1.20",
+                    "user_agent": {
+                        "bytes": "4d6f7a696c6c61"
+                    },
+                    "context": "{\"reason_length\":42,\"reason_digest\":\"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+                    "created_at": "2026-09-26 10:15:02.123456"
+                },
+                "salt": null
+            },
+            "error": "field_type"
+        },
+        {
+            "name": "builder: a salted record with a lone surrogate is refused (it must be corrected before anchoring)",
+            "build": {
+                "type": "property",
+                "fields": {
+                    "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "stand": "STAND 4521 AVONDALE",
+                    "address": "14 King George {$lone_surrogate:d800} Road",
+                    "city": "Harare",
+                    "locality": "Avondale",
+                    "property_type": "residential",
+                    "occupancy_type": "single",
+                    "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+                },
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "utf8"
+        },
+        {
+            "name": "builder: a salted record with bytes that are not UTF-8 is refused",
+            "build": {
+                "type": "property",
+                "fields": {
+                    "id": "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                    "stand": "STAND 4521 AVONDALE",
+                    "address": "14 King George Road, Avondale",
+                    "city": {
+                        "$bytes": "4861726172ff"
+                    },
+                    "locality": "Avondale",
+                    "property_type": "residential",
+                    "occupancy_type": "single",
+                    "managed_by": "848628b4-8199-44c4-9166-618ff6b1c0c3"
+                },
+                "salt": "f17052e73915678175f7ef3215329c282b662e6c5136a9c8fb3cbf283577cf75"
+            },
+            "error": "utf8",
+            "only": "php",
+            "why": "Salted builders take strings; JS strings cannot hold these bytes (a Uint8Array there is a field_type error)."
+        }
+    ]
+}

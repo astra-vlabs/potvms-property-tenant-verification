@@ -1,0 +1,553 @@
+{
+    "description": "Key derivations (CHAIN-ARCHITECTURE.md §2 C1, C2, C4, C5) and on-chain conversions (§4, §5.6). Call fn(...args) (PHP: App\\Services\\Chain\\ChainKeys::fn; JS: canonical.fn). Hash results are 0x-prefixed lowercase hex keccak256 of the UTF-8 preimage shown. error: the reason both languages report. Ids must be lowercase UUIDs. args may hold the tagged values of reject.json (error cases only); only: the case applies to that language alone.",
+    "cases": [
+        {
+            "name": "certificate key from a verify token (C2)",
+            "fn": "certificateKey",
+            "args": [
+                "XmNjI7dua-75qKw2v81vgz-HKc087ThBl8s72ovjky0"
+            ],
+            "preimage": "potvms:certificate:XmNjI7dua-75qKw2v81vgz-HKc087ThBl8s72ovjky0",
+            "expected": "0x7c375aa4b3bb8ea67bb02dd8406f8f60a7c2a4024cd44814a96217127600fdc0"
+        },
+        {
+            "name": "certificate key from another token",
+            "fn": "certificateKey",
+            "args": [
+                "JHAlNpaR4nIdBceRinQszcMzOMzTv0CHItAYoASk__I"
+            ],
+            "preimage": "potvms:certificate:JHAlNpaR4nIdBceRinQszcMzOMzTv0CHItAYoASk__I",
+            "expected": "0x7a43ae689193d87b9d3ecdbac2d8e0243bc39100380f0c531c07047a02240011"
+        },
+        {
+            "name": "space key for a whole property (C5)",
+            "fn": "spaceKey",
+            "args": [
+                "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                null
+            ],
+            "preimage": "potvms:space:9de60864-9dd5-4b07-8e3e-e32c1e188c74:whole",
+            "expected": "0x69e82ba35900b8bf9a2b7ede2b2c52d1f608d2055c78b762c5cc7a6a7c2408ee"
+        },
+        {
+            "name": "space key for a unit (C5)",
+            "fn": "spaceKey",
+            "args": [
+                "716e5dd7-3792-4092-ad9f-2c88f2f46131",
+                "416ba31e-f9b6-4f84-be19-73db57623a0f"
+            ],
+            "preimage": "potvms:space:716e5dd7-3792-4092-ad9f-2c88f2f46131:416ba31e-f9b6-4f84-be19-73db57623a0f",
+            "expected": "0xa488db178a48d25f856a87af743f5ce2882359c872f1014083d88875282bd866"
+        },
+        {
+            "name": "stand hash of a stored stand number (C4)",
+            "fn": "standHash",
+            "args": [
+                "STAND 4521 AVONDALE"
+            ],
+            "preimage": "potvms:stand:STAND 4521 AVONDALE",
+            "expected": "0x43137d9990ba17ab313347d018ac248508ea6d9c9f42284999b00cbf338e0686"
+        },
+        {
+            "name": "stand hash normalises spacing and ASCII case first",
+            "fn": "standHash",
+            "args": [
+                "  stand 4521 \t avondale "
+            ],
+            "preimage": "potvms:stand:STAND 4521 AVONDALE",
+            "expected": "0x43137d9990ba17ab313347d018ac248508ea6d9c9f42284999b00cbf338e0686"
+        },
+        {
+            "name": "blinded stand hash (§18)",
+            "fn": "blindedStandHash",
+            "args": [
+                "STAND 4521 AVONDALE",
+                "2b001d7f1d222094ac8a4fe854c53dfd47068555ce394f0d5722ff7b3b9848a9"
+            ],
+            "preimage": "potvms:stand:v2:2b001d7f1d222094ac8a4fe854c53dfd47068555ce394f0d5722ff7b3b9848a9:STAND 4521 AVONDALE",
+            "expected": "0x57ce4907db97b0ce370d54ef0ded9aa64f318c99adf327e0af4c18b84dd840b8"
+        },
+        {
+            "name": "blinded stand hash normalises the stand first",
+            "fn": "blindedStandHash",
+            "args": [
+                "  stand 4521 \t avondale ",
+                "2b001d7f1d222094ac8a4fe854c53dfd47068555ce394f0d5722ff7b3b9848a9"
+            ],
+            "preimage": "potvms:stand:v2:2b001d7f1d222094ac8a4fe854c53dfd47068555ce394f0d5722ff7b3b9848a9:STAND 4521 AVONDALE",
+            "expected": "0x57ce4907db97b0ce370d54ef0ded9aa64f318c99adf327e0af4c18b84dd840b8"
+        },
+        {
+            "name": "blinded stand hash under another secret differs",
+            "fn": "blindedStandHash",
+            "args": [
+                "STAND 4521 AVONDALE",
+                "182844cf57ef9f357d1ceea0534e9fc0562ffbec31c8dccfb187f30d43812530"
+            ],
+            "preimage": "potvms:stand:v2:182844cf57ef9f357d1ceea0534e9fc0562ffbec31c8dccfb187f30d43812530:STAND 4521 AVONDALE",
+            "expected": "0x9f00ff88a0da7dbf198d0f8bb01b06474a2f555ed50073b36defc22b471fd6f5"
+        },
+        {
+            "name": "property key (C1)",
+            "fn": "propertyKey",
+            "args": [
+                "9de60864-9dd5-4b07-8e3e-e32c1e188c74"
+            ],
+            "preimage": "potvms:property:9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+            "expected": "0xe4eaba39e2cecd0884b02a936bda494b4f9df37a719b7f0ce83d0facbc527fa5"
+        },
+        {
+            "name": "tenancy key (C1)",
+            "fn": "tenancyKey",
+            "args": [
+                "00c1b857-d63c-491e-95da-eba6c591f727"
+            ],
+            "preimage": "potvms:tenancy:00c1b857-d63c-491e-95da-eba6c591f727",
+            "expected": "0x96386e3e9d9b8a5710df68a46a2c16b2cf0b1f077d46db4c26ebb25dd3a9abbd"
+        },
+        {
+            "name": "ZRP request key (C1)",
+            "fn": "zrpRequestKey",
+            "args": [
+                "6e9dd9be-bf93-4ec5-969a-f6e357c767e8"
+            ],
+            "preimage": "potvms:zrp_request:6e9dd9be-bf93-4ec5-969a-f6e357c767e8",
+            "expected": "0xbe4c2ac3c1741d819a15b4a879f8ef6dc90a7aaff4208ad7b2aa0af6f2e19397"
+        },
+        {
+            "name": "institution key (C1)",
+            "fn": "institutionKey",
+            "args": [
+                "3d05e7dc-2c04-40f4-a5ca-927759f80ecc"
+            ],
+            "preimage": "potvms:institution:3d05e7dc-2c04-40f4-a5ca-927759f80ecc",
+            "expected": "0x282754b73a4dca83c002dc1ecdb8595043de633b991178554ff1aa3008ce8883"
+        },
+        {
+            "name": "generic record key",
+            "fn": "recordKey",
+            "args": [
+                "tenancy",
+                "1d28cb7e-7205-40f9-98ee-e516c564a1b6"
+            ],
+            "preimage": "potvms:tenancy:1d28cb7e-7205-40f9-98ee-e516c564a1b6",
+            "expected": "0xdfb33d7449fb6d0c681ab63751da2cb3322a3394b4758bc0719ab7c578d7460a"
+        },
+        {
+            "name": "hashText of multi-byte UTF-8 text",
+            "fn": "hashText",
+            "args": [
+                "potvms:stand:STAND 7 Ñ 𝐓 Chiŋono"
+            ],
+            "preimage": "potvms:stand:STAND 7 Ñ 𝐓 Chiŋono",
+            "expected": "0x4ffa3a2534a800d46b643f63bd3179b384a0cccd355a2015f95d83d932990e91"
+        },
+        {
+            "name": "stand: already normalised is unchanged",
+            "fn": "normaliseStand",
+            "args": [
+                "STAND 4521 AVONDALE"
+            ],
+            "expected": "STAND 4521 AVONDALE"
+        },
+        {
+            "name": "stand: trim, collapse and upper-case ASCII",
+            "fn": "normaliseStand",
+            "args": [
+                "  stand  889\tbelvedere\n"
+            ],
+            "expected": "STAND 889 BELVEDERE"
+        },
+        {
+            "name": "stand: Unicode spaces (NBSP, em space, NEL, U+180E, ideographic) collapse",
+            "fn": "normaliseStand",
+            "args": [
+                "stand 12 b᠎　c"
+            ],
+            "expected": "STAND 12 B C"
+        },
+        {
+            "name": "stand: BOM and zero-width space are not whitespace",
+            "fn": "normaliseStand",
+            "args": [
+                "a﻿b​c"
+            ],
+            "expected": "A﻿B​C"
+        },
+        {
+            "name": "stand: non-ASCII letters are kept as stored (PropertyService already upper-cased them)",
+            "fn": "normaliseStand",
+            "args": [
+                "stand 7 ñandú ß"
+            ],
+            "expected": "STAND 7 ñANDú ß"
+        },
+        {
+            "name": "date to chain: Harare midnight (UTC+2)",
+            "fn": "dateToChain",
+            "args": [
+                "2026-09-26"
+            ],
+            "expected": 1790373600
+        },
+        {
+            "name": "date to chain: leap day",
+            "fn": "dateToChain",
+            "args": [
+                "2028-02-29"
+            ],
+            "expected": 1835388000
+        },
+        {
+            "name": "date to chain: first representable day",
+            "fn": "dateToChain",
+            "args": [
+                "1970-01-02"
+            ],
+            "expected": 79200
+        },
+        {
+            "name": "date to chain: 9999-12-31",
+            "fn": "dateToChain",
+            "args": [
+                "9999-12-31"
+            ],
+            "expected": 253402207200
+        },
+        {
+            "name": "date to chain: open end date (null) is 0",
+            "fn": "dateToChain",
+            "args": [
+                null
+            ],
+            "expected": 0
+        },
+        {
+            "name": "datetime to chain: read as Africa/Harare",
+            "fn": "datetimeToChain",
+            "args": [
+                "2026-09-26 14:30:05"
+            ],
+            "expected": 1790425805
+        },
+        {
+            "name": "datetime to chain: microseconds are truncated",
+            "fn": "datetimeToChain",
+            "args": [
+                "2026-09-26 23:59:59.999999"
+            ],
+            "expected": 1790459999
+        },
+        {
+            "name": "datetime to chain: just after local midnight is the previous UTC day",
+            "fn": "datetimeToChain",
+            "args": [
+                "2026-01-01 01:00:00"
+            ],
+            "expected": 1767222000
+        },
+        {
+            "name": "datetime to chain: null is 0",
+            "fn": "datetimeToChain",
+            "args": [
+                null
+            ],
+            "expected": 0
+        },
+        {
+            "name": "chain to date",
+            "fn": "chainToDate",
+            "args": [
+                1790373600
+            ],
+            "expected": "2026-09-26"
+        },
+        {
+            "name": "chain to date: 21:59:59 UTC is still that Harare day",
+            "fn": "chainToDate",
+            "args": [
+                1790459999
+            ],
+            "expected": "2026-09-26"
+        },
+        {
+            "name": "chain to date: 22:00 UTC is the next Harare day",
+            "fn": "chainToDate",
+            "args": [
+                1790460000
+            ],
+            "expected": "2026-09-27"
+        },
+        {
+            "name": "chain to date: 0 is an open date (null)",
+            "fn": "chainToDate",
+            "args": [
+                0
+            ],
+            "expected": null
+        },
+        {
+            "name": "chain to datetime",
+            "fn": "chainToDatetime",
+            "args": [
+                1790425805
+            ],
+            "expected": "2026-09-26 14:30:05"
+        },
+        {
+            "name": "chain to datetime: 0 is null",
+            "fn": "chainToDatetime",
+            "args": [
+                0
+            ],
+            "expected": null
+        },
+        {
+            "name": "scope mask from a list",
+            "fn": "scopeMask",
+            "args": [
+                [
+                    "identity_summary",
+                    "current_residence"
+                ]
+            ],
+            "expected": 3
+        },
+        {
+            "name": "scope mask from the stored comma list",
+            "fn": "scopeMask",
+            "args": [
+                "tenancy_history,identity_summary"
+            ],
+            "expected": 5
+        },
+        {
+            "name": "scope mask of all three",
+            "fn": "scopeMask",
+            "args": [
+                [
+                    "tenancy_history",
+                    "current_residence",
+                    "identity_summary"
+                ]
+            ],
+            "expected": 7
+        },
+        {
+            "name": "scope mask ignores duplicates",
+            "fn": "scopeMask",
+            "args": [
+                [
+                    "current_residence",
+                    "current_residence"
+                ]
+            ],
+            "expected": 2
+        },
+        {
+            "name": "scope names from a mask are sorted",
+            "fn": "scopeFromMask",
+            "args": [
+                7
+            ],
+            "expected": [
+                "current_residence",
+                "identity_summary",
+                "tenancy_history"
+            ]
+        },
+        {
+            "name": "scope names from mask 4",
+            "fn": "scopeFromMask",
+            "args": [
+                4
+            ],
+            "expected": [
+                "tenancy_history"
+            ]
+        },
+        {
+            "name": "error: empty token",
+            "fn": "certificateKey",
+            "args": [
+                ""
+            ],
+            "error": "token"
+        },
+        {
+            "name": "error: token with a space (not base64url)",
+            "fn": "certificateKey",
+            "args": [
+                "abc def"
+            ],
+            "error": "token"
+        },
+        {
+            "name": "error: property id is not a UUID",
+            "fn": "propertyKey",
+            "args": [
+                "STAND 4521 AVONDALE"
+            ],
+            "error": "id"
+        },
+        {
+            "name": "error: unit id \"whole\" is not a UUID (pass null)",
+            "fn": "spaceKey",
+            "args": [
+                "9de60864-9dd5-4b07-8e3e-e32c1e188c74",
+                "whole"
+            ],
+            "error": "id"
+        },
+        {
+            "name": "error: certificate keys come from the token, not recordKey",
+            "fn": "recordKey",
+            "args": [
+                "certificate",
+                "d6fc5613-c09d-451b-a85a-f1ea1859e57d"
+            ],
+            "error": "schema_type"
+        },
+        {
+            "name": "error: stand that is only whitespace",
+            "fn": "standHash",
+            "args": [
+                "   "
+            ],
+            "error": "stand"
+        },
+        {
+            "name": "error: blinded stand that is only whitespace (the stand is checked first)",
+            "fn": "blindedStandHash",
+            "args": [
+                "   ",
+                "XYZ"
+            ],
+            "error": "stand"
+        },
+        {
+            "name": "error: blinded stand hash with an upper-case secret",
+            "fn": "blindedStandHash",
+            "args": [
+                "STAND 1",
+                "2B001D7F1D222094AC8A4FE854C53DFD47068555CE394F0D5722FF7B3B9848A9"
+            ],
+            "error": "secret"
+        },
+        {
+            "name": "error: blinded stand hash with a short secret",
+            "fn": "blindedStandHash",
+            "args": [
+                "STAND 1",
+                "001d7f1d222094ac8a4fe854c53dfd47068555ce394f0d5722ff7b3b9848a9"
+            ],
+            "error": "secret"
+        },
+        {
+            "name": "error: impossible date",
+            "fn": "dateToChain",
+            "args": [
+                "2026-02-29"
+            ],
+            "error": "date"
+        },
+        {
+            "name": "error: date before the epoch in Harare",
+            "fn": "dateToChain",
+            "args": [
+                "1970-01-01"
+            ],
+            "error": "range"
+        },
+        {
+            "name": "error: datetime in ISO T form",
+            "fn": "datetimeToChain",
+            "args": [
+                "2026-09-26T10:00:00"
+            ],
+            "error": "datetime"
+        },
+        {
+            "name": "error: negative chain time",
+            "fn": "chainToDate",
+            "args": [
+                -1
+            ],
+            "error": "range"
+        },
+        {
+            "name": "error: unknown scope name",
+            "fn": "scopeMask",
+            "args": [
+                [
+                    "everything"
+                ]
+            ],
+            "error": "scope"
+        },
+        {
+            "name": "error: mask with an unknown bit",
+            "fn": "scopeFromMask",
+            "args": [
+                8
+            ],
+            "error": "scope"
+        },
+        {
+            "name": "error: hashText of a lone surrogate (in PHP its WTF-8 bytes ED A0 80)",
+            "fn": "hashText",
+            "args": [
+                {
+                    "$lone_surrogate": "d800"
+                }
+            ],
+            "error": "utf8"
+        },
+        {
+            "name": "error: hashText with a lone low surrogate inside",
+            "fn": "hashText",
+            "args": [
+                "potvms:stand:A{$lone_surrogate:dc00}B"
+            ],
+            "error": "utf8"
+        },
+        {
+            "name": "error: hashText of bytes that are not UTF-8",
+            "fn": "hashText",
+            "args": [
+                {
+                    "$bytes": "48ff"
+                }
+            ],
+            "error": "utf8",
+            "only": "php",
+            "why": "JS strings cannot hold invalid UTF-8."
+        },
+        {
+            "name": "error: upper-case property id (MySQL matches ids case-insensitively; keys must not)",
+            "fn": "propertyKey",
+            "args": [
+                "9DE60864-9DD5-4B07-8E3E-E32C1E188C74"
+            ],
+            "error": "id"
+        },
+        {
+            "name": "error: upper-case unit id",
+            "fn": "spaceKey",
+            "args": [
+                "716e5dd7-3792-4092-ad9f-2c88f2f46131",
+                "416BA31E-F9B6-4F84-BE19-73DB57623A0F"
+            ],
+            "error": "id"
+        },
+        {
+            "name": "error: upper-case id through recordKey",
+            "fn": "recordKey",
+            "args": [
+                "institution",
+                "3D05E7DC-2C04-40F4-A5CA-927759F80ECC"
+            ],
+            "error": "id"
+        }
+    ]
+}

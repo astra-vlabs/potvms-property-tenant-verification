@@ -1,0 +1,103 @@
+{
+    "description": "The §12 attestation digests: proposal = keccak256(abi.encode(propertyKey, spaceKey, tenant, contentHash, startDate, endDate)); request = keccak256(abi.encode(officer, docketHash, scopeMask, expiresAt)).",
+    "proposal": [
+        {
+            "propertyKey": "0xf9ad032433241991187828e543a92df575d22edbf20197ab3ed951610b30fe68",
+            "spaceKey": "0xddc675a13044c2447e55f8e5d2f9c5f7014075578e01bd2bf2a28fd3a6190bdb",
+            "tenant": "0x96a953dfDcBA3e5dCfB7863B58D66bED9B600240",
+            "contentHash": "0xc56d3c5e7e1550e202cb7e4ec0a1109825079f07c1f38c914f70cbf205e72420",
+            "startDate": "1685570400",
+            "endDate": "0",
+            "digest": "0x1575350a78bab6f706afa90e8bedae784c20b267a0989d836693e269fa880ae9"
+        },
+        {
+            "propertyKey": "0x77d60457abc9b64f25683434b2603a7970282efbfe0bff33206a84a8f3a4d14e",
+            "spaceKey": "0x3d8325e6bfeb5de81ac46bc1792cbe56504cb2806c52c3d9e0fc63b82d640a2d",
+            "tenant": "0x3dB1eC6ED01B15B7E2a3811654c8774DFAB45c6D",
+            "contentHash": "0x9bf21aa76db59f2996a8e1ce944b15bab7b133c2bd94bb60b8ce8c77082707ab",
+            "startDate": "1693951200",
+            "endDate": "1719784800",
+            "digest": "0x5516e0a71148186f60528ea6893084c8a2f40d3b87b213a7195194bdb7aa202f"
+        },
+        {
+            "propertyKey": "0x2a7f70b6316f0cc047533553c3d18f70f080904572790d67bb53fb063ab227ed",
+            "spaceKey": "0x2d4ed224fea3b2c6b0c5dbdb433546c87a1d92bd15cd40014023a6b52c6036dd",
+            "tenant": "0x9C43d09ceD03c6bdb3aB0453E777149E623A3452",
+            "contentHash": "0xe7b47fd3d9b1d34c70d1c28f4f5c617cdfd135665458f9dbd3a383352139d8cf",
+            "startDate": "1702332000",
+            "endDate": "0",
+            "digest": "0x62eb4a0ed372c662e587620fe283dd6cf2ebda6d3123d8188e3fdb720bc75132"
+        },
+        {
+            "propertyKey": "0x5bf4ea16c70bb9c99722246c0d42d283e7006576cac12eafde3728111b8239ff",
+            "spaceKey": "0xb1a14d66c70ee8339da7b1f1823b0c91a709d7eb5b0a88709e8e76cc88d4ac1b",
+            "tenant": "0xF2F27a4ccA8c3ce351994B96F323fb91a6Cf2cfE",
+            "contentHash": "0x0dc4bfcac6108ff417e42b2c6c5afa6d777cb095142e59aecce0c72d75761059",
+            "startDate": "1710712800",
+            "endDate": "1725141600",
+            "digest": "0x012d4eec9d42d240789db2875df8cffa87283cb1917299571ede2b4a1df48962"
+        },
+        {
+            "propertyKey": "0x8a837efc2f874b88679a629fa1595b265269f27bf47edb6ebf2cb3e8d9638ad7",
+            "spaceKey": "0xc906dd91270ec8e85ca4f660d72bcd331b0d79a7611d342d590ddb635e318855",
+            "tenant": "0x41B2192f15C0C560cf780c04d062DC9c7daE7e31",
+            "contentHash": "0xda9e7a75386f4ceff13af08b449bd0e67448126065da5eef339a8d2edca6aa2b",
+            "startDate": "1719093600",
+            "endDate": "0",
+            "digest": "0x11a28c0b2be595b4751620fa2522592dd72826e21fe2e7aa28cdbc538da8f817"
+        },
+        {
+            "propertyKey": "0xb6383fe73454306ed91738ec1edc8c99eef67b673ccc472960d19edc22fd813e",
+            "spaceKey": "0x745852aeb9f045a45eb944ae06a20cc5bfd124e0a7da1e013b786924484900e8",
+            "tenant": "0xcDC393d069b573dFb262B75f81ADC53953203764",
+            "contentHash": "0x8c05f3a210fa5888fc6ad4ba94609046ea26bd5308a9cebd5cdd37597661b89c",
+            "startDate": "1727474400",
+            "endDate": "1730498400",
+            "digest": "0x6030c07ab1d519f4847bac21f7eff4496b14eb368bd925415d75eed2bf9fdf3d"
+        }
+    ],
+    "request": [
+        {
+            "officer": "0xD2a83F57C066e91EB446897161336De2281b4Ffe",
+            "docketHash": "0x74535544719beff6ac671a0e1f08d996723904fc6ffd708b47d9ac6acdd332da",
+            "scopeMask": "1",
+            "expiresAt": "1790000000",
+            "digest": "0x8da9ddd2f4ce9a11a3772e6aac32ca53cee760cbde944e00bc00167a16d291e3"
+        },
+        {
+            "officer": "0xdDB5f9E58ECdbb4a9F445DEE8b06186A3f1F74A3",
+            "docketHash": "0xc2e9d8fc888452e7aeb3891db7a4d89b8bca10240c7253b6483703489d0de1cb",
+            "scopeMask": "2",
+            "expiresAt": "1790003600",
+            "digest": "0xda4d490544a0701c0f97c7de22d3424856c05c460ba443d8d4e74784c218bb60"
+        },
+        {
+            "officer": "0x7e1f5e852C6d361d9a980122ee6F4016c400F854",
+            "docketHash": "0xe223e3f0495f8d387f5b3cf47e88e2bd0ef7c373121722432b1b89c291cc8a0b",
+            "scopeMask": "3",
+            "expiresAt": "1790007200",
+            "digest": "0x37748b66165064a1ead1f234a04809e55d196b48622e6a13d41979166225801e"
+        },
+        {
+            "officer": "0x24B478Ae5d292e8Aa3fd0564E0F5A690F5135B15",
+            "docketHash": "0x9492dff5be868a41f463cf3e0194fbc549dfe489f17f2cc32d82ef54979302d6",
+            "scopeMask": "4",
+            "expiresAt": "1790010800",
+            "digest": "0xba23e2cb48b25ba6930d2b250f5b39d51c1c0d5e72f9a0ffbf3799cae563ef43"
+        },
+        {
+            "officer": "0xf4DCeB6Eba293aea84781F8FD18B5cf3880B4361",
+            "docketHash": "0xe6e271651477da43ddf6bb3db4ce5a818a68e511b4f1235caf79722f64d5769d",
+            "scopeMask": "5",
+            "expiresAt": "1790014400",
+            "digest": "0xc4f53415a3947a8030b3aff5fa08684800b82904e34144c70186ed6f641819f1"
+        },
+        {
+            "officer": "0xB41eD79781ECB3E73984c2C360C4b702c666fF48",
+            "docketHash": "0x8950754681b200ef7baef3e701ddd3a963a9cb39de1ccd939521ee6948eb4ded",
+            "scopeMask": "6",
+            "expiresAt": "1790018000",
+            "digest": "0x6f8b30d1acddd33154f1f579e7c5205249030ba0c8cb3eeb0f2656c06eebd704"
+        }
+    ]
+}

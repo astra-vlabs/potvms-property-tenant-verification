@@ -1,0 +1,293 @@
+{
+    "name": "Proof checks that must fail (and those that must pass)",
+    "description": "cases: verify(leaf, proof, root) === valid, on tree-07.json and tree-04.json (AuditAnchor.verifyEntry gives the same answers once those roots are anchored). One valid case pins a known property of these proofs: an inner node with its shorter proof also verifies, so verifiers must derive the leaf from the entry. record_cases: verifyRecord(entry, proof, root) === valid, where the leaf is computed from the audit_entry record, on tree-05-audit.json and tree-06-audit-stored-bytes.json.",
+    "record_cases": [
+        {
+            "name": "valid: audit entry 2 with its proof",
+            "entry": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "2191cdde-47ec-41d1-8d71-311e2ca8e8fc",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "certificate.public_verify",
+                "subject_type": "certificate",
+                "subject_id": "d5711727-99f9-4c14-8609-647b9910d7b5",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": null,
+                "user_agent": null,
+                "context": null,
+                "created_at": "2026-09-26 10:01:00.000000"
+            },
+            "proof": [
+                "0xbdd986001fb4053cf4002a4d9fd85ea8290e889391acccc2622876244b61e7a8",
+                "0x419fc99570c2571d768c685713f8002917a4ec2593ea52c72214d37666dc38a5",
+                "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+            ],
+            "root": "0x2d13e254f1f6d10999d40e604c2b4a4322645686e09c59cdc4d8b4bfa2b92254",
+            "valid": true
+        },
+        {
+            "name": "entry edited after anchoring (outcome flipped)",
+            "entry": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "2191cdde-47ec-41d1-8d71-311e2ca8e8fc",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "certificate.public_verify",
+                "subject_type": "certificate",
+                "subject_id": "d5711727-99f9-4c14-8609-647b9910d7b5",
+                "outcome": "denied",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": null,
+                "user_agent": null,
+                "context": null,
+                "created_at": "2026-09-26 10:01:00.000000"
+            },
+            "proof": [
+                "0xbdd986001fb4053cf4002a4d9fd85ea8290e889391acccc2622876244b61e7a8",
+                "0x419fc99570c2571d768c685713f8002917a4ec2593ea52c72214d37666dc38a5",
+                "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+            ],
+            "root": "0x2d13e254f1f6d10999d40e604c2b4a4322645686e09c59cdc4d8b4bfa2b92254",
+            "valid": false
+        },
+        {
+            "name": "entry edited by one microsecond",
+            "entry": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "2191cdde-47ec-41d1-8d71-311e2ca8e8fc",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "certificate.public_verify",
+                "subject_type": "certificate",
+                "subject_id": "d5711727-99f9-4c14-8609-647b9910d7b5",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": null,
+                "user_agent": null,
+                "context": null,
+                "created_at": "2026-09-26 10:01:00.000001"
+            },
+            "proof": [
+                "0xbdd986001fb4053cf4002a4d9fd85ea8290e889391acccc2622876244b61e7a8",
+                "0x419fc99570c2571d768c685713f8002917a4ec2593ea52c72214d37666dc38a5",
+                "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+            ],
+            "root": "0x2d13e254f1f6d10999d40e604c2b4a4322645686e09c59cdc4d8b4bfa2b92254",
+            "valid": false
+        },
+        {
+            "name": "entry checked with its neighbour's proof",
+            "entry": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "2191cdde-47ec-41d1-8d71-311e2ca8e8fc",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "certificate.public_verify",
+                "subject_type": "certificate",
+                "subject_id": "d5711727-99f9-4c14-8609-647b9910d7b5",
+                "outcome": "success",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": null,
+                "user_agent": null,
+                "context": null,
+                "created_at": "2026-09-26 10:01:00.000000"
+            },
+            "proof": [
+                "0x817f7a9fbb85e34900ebe46ec131815ae3b3653a4b005dff47c20aafcab4f906",
+                "0x419fc99570c2571d768c685713f8002917a4ec2593ea52c72214d37666dc38a5",
+                "0x7ea5ba246469a7b0d37db53063afdbf469b049d80393ea37b65ef2bc743b2132"
+            ],
+            "root": "0x2d13e254f1f6d10999d40e604c2b4a4322645686e09c59cdc4d8b4bfa2b92254",
+            "valid": false
+        },
+        {
+            "name": "valid: the CSRF entry whose stored User-Agent is not UTF-8",
+            "entry": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "c857cbe4-310a-4e9d-8d84-a78335f3b15d",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "security.csrf_rejected",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "denied",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "203.0.113.51",
+                "user_agent": {
+                    "bytes": "4d6f7a696c6c612f352e3020eda0802070726f62652d38383431"
+                },
+                "context": null,
+                "created_at": "2026-09-26 11:01:00.000001"
+            },
+            "proof": [
+                "0x58497a965ff5011cd28c814eb70e024b0a4eb659237b5a4746eec452376b5ced",
+                "0x28e6e1f63d5d395a3503f2e8be8cfc4053f8ddaf97c38b82dc5bc8d0b4737d8b",
+                "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+            ],
+            "root": "0x9a768d11681e6f4e7ed3322aa55191632ba38ddac7176c88c0bffe7a87d6f8a3",
+            "valid": true
+        },
+        {
+            "name": "the same entry after a lossy decode (U+FFFD in place of ED A0 80)",
+            "entry": {
+                "t": "audit_entry",
+                "v": 1,
+                "id": "c857cbe4-310a-4e9d-8d84-a78335f3b15d",
+                "actor_user_id": null,
+                "actor_institution_id": null,
+                "actor_role": "anonymous",
+                "action": "security.csrf_rejected",
+                "subject_type": null,
+                "subject_id": null,
+                "outcome": "denied",
+                "purpose": null,
+                "query_digest": null,
+                "ip_address": "203.0.113.51",
+                "user_agent": "Mozilla/5.0 � probe-8841",
+                "context": null,
+                "created_at": "2026-09-26 11:01:00.000001"
+            },
+            "proof": [
+                "0x58497a965ff5011cd28c814eb70e024b0a4eb659237b5a4746eec452376b5ced",
+                "0x28e6e1f63d5d395a3503f2e8be8cfc4053f8ddaf97c38b82dc5bc8d0b4737d8b",
+                "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+            ],
+            "root": "0x9a768d11681e6f4e7ed3322aa55191632ba38ddac7176c88c0bffe7a87d6f8a3",
+            "valid": false
+        }
+    ],
+    "cases": [
+        {
+            "name": "known property, valid: an inner node with its shorter proof also verifies (so derive leaves with leafOf)",
+            "leaf": "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+            "proof": [
+                "0xacc3ef7f6c5627608d0d3a9cd71a579149cfa14098b6fbd89384888c4b5d9c5b",
+                "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": true
+        },
+        {
+            "name": "valid: leaf 3 of 7",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "proof": [
+                "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+                "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+                "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": true
+        },
+        {
+            "name": "valid: the promoted last leaf of 7",
+            "leaf": "0xfcc654d20417b4b63afb7e39450b6851d9dc15dbc88cde020b1211d30f4283ad",
+            "proof": [
+                "0x69b37e8207daf7a42194d49666c033a5e5777c4586b251470397f7cf73d64a01",
+                "0xa04fd68fb92dffff633a7731368b95ab2e51334efca2da583c04f823c639f49c"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": true
+        },
+        {
+            "name": "tampered leaf (last bit flipped)",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e890",
+            "proof": [
+                "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+                "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+                "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": false
+        },
+        {
+            "name": "tampered sibling",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "proof": [
+                "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d03020",
+                "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+                "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": false
+        },
+        {
+            "name": "proof of another leaf",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "proof": [
+                "0xfc3069918fa432f244dad28941b6f2f72beead4fdb7eadae27ff42efe65f392a",
+                "0xfcc654d20417b4b63afb7e39450b6851d9dc15dbc88cde020b1211d30f4283ad",
+                "0xa04fd68fb92dffff633a7731368b95ab2e51334efca2da583c04f823c639f49c"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": false
+        },
+        {
+            "name": "truncated proof",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "proof": [
+                "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+                "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": false
+        },
+        {
+            "name": "extra proof element",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "proof": [
+                "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+                "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+                "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea",
+                "0x3c02816b4792086509c467e003b4c4e110b28b97007921effaba882ac42da992"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": false
+        },
+        {
+            "name": "proof elements reordered",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "proof": [
+                "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea",
+                "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+                "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b"
+            ],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": false
+        },
+        {
+            "name": "empty proof for a multi-leaf tree",
+            "leaf": "0x3c02816b4792086509c467e003b4c4e110b28b97007921effaba882ac42da992",
+            "proof": [],
+            "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+            "valid": false
+        },
+        {
+            "name": "root of a different batch",
+            "leaf": "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "proof": [
+                "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+                "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+                "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+            ],
+            "root": "0x0e7bf05870fced551721e643f40dc1a9985811ac0058503ae1e86c806fde6de0",
+            "valid": false
+        }
+    ]
+}

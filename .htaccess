@@ -1,0 +1,3 @@
+# Safety net: if a web server is ever pointed at the project root instead of public/,
+# refuse everything. The document root must be public/ (POTVMS.md §8.4).
+Require all denied

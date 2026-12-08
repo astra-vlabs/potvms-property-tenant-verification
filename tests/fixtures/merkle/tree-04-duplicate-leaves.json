@@ -1,0 +1,44 @@
+{
+    "name": "4 leaves, two identical",
+    "description": "Leaves are in batch order (audit_merkle_leaves.seq). Parents are keccak256(min(a,b) ‖ max(a,b)) over the raw 32-byte values; an odd node is promoted unchanged; a one-leaf root is the leaf. proofs[i] lists the sibling hashes from leaf i to the root (promotions contribute nothing), exactly what OpenZeppelin MerkleProof.verify expects. levels[0] is the leaves, the last level is [root].",
+    "leaves": [
+        "0xdde923d5dcc0bbb93dd570d68630f6d3c73d91739af6eeedc39a02222f2cb8dd",
+        "0xe7e7e624d77cb2952d6fec5e446f0618d2428079a26066d7c57a795e957c531e",
+        "0xe7e7e624d77cb2952d6fec5e446f0618d2428079a26066d7c57a795e957c531e",
+        "0x06e442497776145c1f21572237ccf2e952636b90066f5bee171242eb98d800ce"
+    ],
+    "root": "0x1dc1756d9ba91c473dbfda0bf640f659887ce0a5bdced53bb1cb1fae1830b170",
+    "proofs": [
+        [
+            "0xe7e7e624d77cb2952d6fec5e446f0618d2428079a26066d7c57a795e957c531e",
+            "0xae04e2de4e3bf7fac736c29dbe89de71667830ef01367bac2986f8a5e2c0bcba"
+        ],
+        [
+            "0xdde923d5dcc0bbb93dd570d68630f6d3c73d91739af6eeedc39a02222f2cb8dd",
+            "0xae04e2de4e3bf7fac736c29dbe89de71667830ef01367bac2986f8a5e2c0bcba"
+        ],
+        [
+            "0x06e442497776145c1f21572237ccf2e952636b90066f5bee171242eb98d800ce",
+            "0x39cc587c6134ad63ef5882c6c24a2c7dbb8ac66fed0df582fc280c137d5630d2"
+        ],
+        [
+            "0xe7e7e624d77cb2952d6fec5e446f0618d2428079a26066d7c57a795e957c531e",
+            "0x39cc587c6134ad63ef5882c6c24a2c7dbb8ac66fed0df582fc280c137d5630d2"
+        ]
+    ],
+    "levels": [
+        [
+            "0xdde923d5dcc0bbb93dd570d68630f6d3c73d91739af6eeedc39a02222f2cb8dd",
+            "0xe7e7e624d77cb2952d6fec5e446f0618d2428079a26066d7c57a795e957c531e",
+            "0xe7e7e624d77cb2952d6fec5e446f0618d2428079a26066d7c57a795e957c531e",
+            "0x06e442497776145c1f21572237ccf2e952636b90066f5bee171242eb98d800ce"
+        ],
+        [
+            "0x39cc587c6134ad63ef5882c6c24a2c7dbb8ac66fed0df582fc280c137d5630d2",
+            "0xae04e2de4e3bf7fac736c29dbe89de71667830ef01367bac2986f8a5e2c0bcba"
+        ],
+        [
+            "0x1dc1756d9ba91c473dbfda0bf640f659887ce0a5bdced53bb1cb1fae1830b170"
+        ]
+    ]
+}

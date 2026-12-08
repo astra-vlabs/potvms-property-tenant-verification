@@ -1,0 +1,191 @@
+/*
+ * POTVMS design tokens — the single source of truth for the visual system.
+ *
+ * Direction (DESIGN.md): Uber-inspired black/white foundation, Manrope,
+ * pill-shaped controls, whisper shadows, 8px grid — with a restrained Zimbabwe-flag accent
+ * palette (green, gold, red, black) on a clean white canvas. NO GRADIENTS ANYWHERE: depth
+ * comes from solid color blocks, hairlines, whitespace, typography and illustration.
+ *
+ * Every other stylesheet references these custom properties; never hard-code a hex elsewhere.
+ * Contrast values below were computed (WCAG) against #ffffff.
+ */
+
+@font-face {
+    font-family: "Manrope";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../fonts/manrope-latin-variable.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+        U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Manrope";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../fonts/manrope-latin-ext-variable.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+        U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    color-scheme: light;
+
+    /* ---------- Typography ---------- */
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+
+    --fw-light: 300;
+    --fw-regular: 450;
+    --fw-medium: 550;
+    --fw-semibold: 650;
+    --fw-bold: 750;
+    --fw-heavy: 800;
+
+    /* Type scale (desktop). Display sizes shrink via clamp() at the usage site. */
+    --fs-display: 4.5rem;   /* 72px — landing hero only */
+    --fs-h1: 3.25rem;       /* 52px — DESIGN.md display */
+    --fs-h2: 2.25rem;       /* 36px — section heading */
+    --fs-h3: 1.5rem;        /* 24px — sub-heading */
+    --fs-h4: 1.25rem;       /* 20px — small heading */
+    --fs-lead: 1.25rem;     /* 20px — lead paragraph */
+    --fs-body: 1rem;        /* 16px */
+    --fs-ui: 0.9375rem;     /* 15px — nav, dense UI */
+    --fs-small: 0.875rem;   /* 14px — captions */
+    --fs-micro: 0.75rem;    /* 12px — fine print */
+
+    --lh-tight: 1.1;
+    --lh-heading: 1.22;
+    --lh-body: 1.55;
+
+    --tracking-tight: -0.02em;  /* large headings only */
+    --tracking-display: -0.035em;
+
+    /* ---------- Color: foundation (Uber black & white) ---------- */
+    --ink: #000000;            /* primary text, primary buttons, footer */
+    --ink-hover: #2e2e2e;      /* primary button hover (ink 82% over paper) — 13.6:1 on white */
+    --ink-raised: #1f1f1f;     /* a raised plane on black: ground tiles inside ink panels (paper 12% over ink) */
+    --ink-lift: #3d3d3d;       /* one step above --ink-raised on black (paper 24% over ink) */
+    --on-ink-line: #292929;    /* hairline on black surfaces: footer dividers, link underlines (paper 16% over ink) */
+    --paper: #ffffff;          /* page and card surface */
+    --canvas: #f6f6f4;         /* alternate section plane (solid, never a gradient) */
+    --chip: #efefef;           /* chips, secondary buttons */
+    --hover: #e2e2e2;          /* hover on chip/white controls */
+    --hover-light: #f3f3f3;
+    --line: #e7e7e5;           /* hairline borders, dividers */
+    --line-strong: #cfcfcc;    /* stronger hairline (inputs at rest on canvas) */
+    --text-body: #4b4b4b;      /* secondary text — 8.72:1 */
+    --text-muted: #6b6b6b;     /* tertiary text on white — 5.33:1 */
+    --text-on-ink-muted: #afafaf; /* muted text on black only */
+
+    /* ---------- Color: Zimbabwe-inspired accents (use with restraint) ---------- */
+    --zw-green: #0f7a36;       /* 5.44:1 on white — accent text, success, brand */
+    --zw-green-ink: #0b5a28;   /* pressed/hover of green */
+    --zw-green-soft: #e7f3ec;  /* solid tint for success surfaces */
+    --zw-gold: #ffd200;        /* flag gold — solid blocks with BLACK text (14.47:1) */
+    --gold-hover: #e0b900;     /* hover of gold buttons (gold 88%, ink 12%) — black text 11.1:1 */
+    --zw-gold-deep: #b07f00;   /* gold for marks/lines on white — 3.57:1 */
+    --zw-gold-soft: #fff5c7;   /* solid tint for warning surfaces */
+    --zw-red: #c8102e;         /* 5.88:1 on white — danger, critical */
+    --zw-red-ink: #9e0c24;
+    --zw-red-soft: #fcebed;    /* solid tint for danger surfaces */
+    --zw-black: #000000;
+
+    /* Blue is a chart hue only (series 2). UI chrome never uses it: info badges and alerts are neutral. */
+    --info: #2f5fd0;
+    --info-soft: #eaf0fb;
+
+    /* Focus (WCAG 2.4.7 / 1.4.11): a 2px paper gap, a 2px INK ring (21:1 on white, 19.4:1 on canvas,
+       18.3:1 on chip) and a 3px flag-gold halo. The gap keeps the ink ring visible around black
+       buttons. On black surfaces (.footer, .card-ink, .section-ink, ink tiles and panels) the ring is
+       redefined to the dark variant: an ink gap and a gold ring, 14.5:1 on black. */
+    --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink), 0 0 0 7px var(--zw-gold);
+    --focus-ring-on-dark: 0 0 0 2px var(--ink), 0 0 0 5px var(--zw-gold);
+
+    /* ---------- Data visualization (validated — see docs/design-system.md) ---------- */
+    /* Categorical, fixed order (never cycled): passes the six checks on #ffffff —
+       worst adjacent CVD ΔE 9.7, normal-vision ΔE 20.4, all ≥ 3:1 contrast. */
+    --series-1: #1a8a3a;  /* green  */
+    --series-2: #2f5fd0;  /* blue   */
+    --series-3: #b07f00;  /* gold   */
+    --series-4: #c8102e;  /* red    */
+    --series-5: #7a4fc8;  /* violet */
+    --series-other: #a3a3a0; /* de-emphasis / "Other" */
+
+    /* Ordinal green ramp (validated --ordinal: monotone, ΔL ≥ 0.06, light end 2.22:1). */
+    --ramp-1: #6fbf82;
+    --ramp-2: #3fa35a;
+    --ramp-3: #1a8a3a;
+    --ramp-4: #136b2c;
+    --ramp-5: #0d4d20;
+
+    /* Status (fixed, reserved meaning; always paired with icon + label). Re-stepped into the flag
+       families (green on the brand hue 149°, a deeper gold, vermilion, the flag's deep red) and
+       validated as an adjacent stack on #ffffff: band PASS, chroma PASS, worst CVD ΔE 11.4
+       (good↔warning, protan), normal-vision ΔE 19.1 (serious↔warning), warning 2.09:1 = WARN,
+       relieved by the status glyph + label and the table view. See docs/design-system.md §3. */
+    --status-good: #2e9b4d;
+    --status-warning: #deac22;
+    --status-serious: #e05d3d;
+    --status-critical: #9e0c24;
+
+    /* Chart chrome. */
+    --chart-surface: #ffffff;
+    --chart-track: #ebebe8;    /* unfilled meter track for neutral (ink) meters */
+    --chart-grid: #ececea;     /* hairline, solid, recessive */
+    --chart-axis: #cfcfcc;
+    --chart-text: #6b6b6b;
+    --chart-text-strong: #000000;
+
+    /* ---------- Space (8px grid) ---------- */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+    --s-9: 96px;
+    --s-10: 128px;
+
+    /* ---------- Shape ---------- */
+    --r-sm: 6px;
+    --r-md: 8px;      /* standard cards, inputs */
+    --r-lg: 12px;     /* featured cards */
+    --r-xl: 20px;     /* hero panels */
+    --r-pill: 999px;  /* every button, chip, nav item */
+    --r-circle: 50%;
+
+    /* ---------- Elevation (whisper shadows only) ---------- */
+    --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.12);
+    --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.16);
+    --shadow-float: 0 2px 8px rgba(0, 0, 0, 0.16);
+    --shadow-press: inset 0 0 0 999px rgba(0, 0, 0, 0.08);
+
+    /* ---------- Layout ---------- */
+    --container: 1136px;      /* DESIGN.md max container */
+    --container-wide: 1280px; /* app shell */
+    --sidebar-w: 248px;
+    --topbar-h: 64px;
+    --stripe-h: 4px;          /* the brand stripe under the top bar */
+    --header-h: calc(var(--topbar-h) + var(--stripe-h));
+    --gutter: 24px;
+
+    /* ---------- Motion ---------- */
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-fast: 120ms;
+    --dur: 200ms;
+    --dur-slow: 480ms;
+    --dur-draw: 1400ms;
+}
+
+@media (max-width: 760px) {
+    :root {
+        --gutter: 16px;
+        --topbar-h: 60px;
+    }
+}

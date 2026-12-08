@@ -1,0 +1,27 @@
+{
+  "name": "potvms-indexer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "POTVMS Phase 5 event indexer (Path C): mirrors the six POTVMS contracts' events into MySQL chain_events, keeps the chain_state cursor, and confirms submitted chain_anchors. Never writes domain tables.",
+  "license": "UNLICENSED",
+  "main": "src/index.js",
+  "bin": {
+    "potvms-indexer": "src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "once": "node src/index.js --once",
+    "status": "node src/index.js --status",
+    "test": "node --test --test-concurrency=1 --test-timeout=300000 test/*.test.js"
+  },
+  "dependencies": {
+    "ethers": "6.17.0",
+    "mysql2": "3.24.4"
+  },
+  "devDependencies": {
+    "ganache": "7.9.2"
+  }
+}

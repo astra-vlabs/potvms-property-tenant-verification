@@ -1,0 +1,2481 @@
+/*
+ * POTVMS public pages: the landing page (/) and the guest and account screens (sign-in, MFA,
+ * registration, recovery, certificate check, own account). Loaded after charts.css by
+ * partials/head.php. Rules: docs/design-system.md (tokens only, no gradients, Manrope, pills,
+ * 8px grid, strict CSP). Everything here is scoped to the page classes below, so it never
+ * restyles a workspace page.
+ *
+ * ── Landing (app/Views/home/index.php + _journey.php + _stage.php, layouts/public) ─────────
+ * Every band has its own composition, so the page never repeats one formula:
+ * .home                      page root. Landing drawings stand on the plain band: their
+ *                            grid-paper ground tiles (.il-canvas / .il-grid) are not drawn here
+ * .home-hero                 hero (split): .home-hero-grid > .home-hero-copy + .home-hero-art
+ *   .home-display            oversized headline; .home-mark = the one gold-underlined word
+ *   .home-lead               lead paragraph (also used in every band head)
+ *   .home-cta                button row; .home-signin quiet "Sign in" line (+ -on-ink)
+ *   .home-facts              three trust facts under the hero (.home-facts-icon)
+ * .home-band                 a story band (.section, alternating paper / .section-canvas)
+ *   .home-kicker             chapter label: .home-kicker-num (ink pill numeral) + text
+ *   .home-h2 (+ .home-h2-xl) band headline (the statement size)
+ *   .home-head               two-column band head: kicker + h2 left, lead right (03)
+ *   .home-center-head        centred band head (02);  .home-stack-head  stacked head (05)
+ *   .home-art                a spot drawing shown large (viewBox margin cropped)
+ * 01 .home-problem-grid      asymmetric 8/4 statement: .home-copy + figure.home-art;
+ *                            .home-points (three facts in a row, icon disc + title + text)
+ * 02 .home-solution-grid     centred: .home-spec-from | .home-solution-core | .home-spec-then;
+ *                            .home-figure (-num 120px, -unit, -note) = the live validity setting
+ * 03 .home-journey           ONE continuous drawing in four frames (.home-journey-step >
+ *                            .home-journey-frame > svg.il-journey, h3 > .home-journey-num, p)
+ * 04 .home-stage             the full-bleed ink product moment: .home-stage-head, the shared
+ *                            certificate stage (figure.cert-scene from partials/certificate-stage.php,
+ *                            styled in app.css §26; only its viewport breakpoints live here, §9),
+ *                            .home-stage-foot (.home-outcomes + .home-check, the inline GET /verify form)
+ * 05 .home-roles > .home-role audience cards: .home-role-art, .home-role-body, .home-link, .home-role-note
+ * 06 .home-privacy-grid      a sticky head (.home-privacy-head) beside .home-guards > .home-guard
+ * .home-close                closing ink band: .home-close-motto (.eyebrow-plain), .home-close-title,
+ *                            .home-close-lead, .home-btn-on-ink
+ * [data-reveal]              fades up once in view (app.js adds .is-visible); never hidden
+ *                            without JS, under reduced motion or in print
+ */
+
+/* ============================================================================================
+   1-2. Landing: shared type and structure
+   ============================================================================================ */
+.home {
+    --il-ground: var(--canvas);
+}
+
+/* The landing's drawings stand on the band itself: no grid-paper ground tile (the tile stays
+   on every other page). The home still stands on its brand stripe. */
+.home .il .il-canvas,
+.home .il .il-grid {
+    display: none;
+}
+
+.home-band {
+    padding: var(--s-10) 0;
+    overflow-x: clip;
+}
+
+.home-display {
+    margin: 0 0 var(--s-5);
+    font-size: clamp(2.5rem, 1.1rem + 4.6vw, var(--fs-display));
+    font-weight: var(--fw-heavy);
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+}
+
+.home-mark {
+    text-decoration: underline;
+    text-decoration-color: var(--zw-gold);
+    text-decoration-thickness: 0.14em;
+    text-underline-offset: 0.1em;
+    text-decoration-skip-ink: none;
+}
+
+.home-lead {
+    max-width: 52ch;
+    margin: 0 0 var(--s-6);
+    color: var(--text-body);
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.home-kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-4);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+}
+
+.home-kicker-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+
+.home-h2 {
+    max-width: 17ch;
+    margin: 0 0 var(--s-5);
+    font-size: clamp(2rem, 1.2rem + 2.6vw, var(--fs-h1));
+    font-weight: var(--fw-heavy);
+    line-height: 1.06;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+}
+
+/* The statement size: one band (01) speaks louder than the rest. */
+.home-h2-xl {
+    max-width: 14ch;
+    font-size: clamp(2.375rem, 1.1rem + 4vw, 4.25rem);
+    line-height: 1.02;
+}
+
+.home-head {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--s-4) var(--s-9);
+    margin-bottom: var(--s-8);
+}
+
+.home-head .home-h2,
+.home-head .home-lead {
+    margin-bottom: 0;
+}
+
+.home-center-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 800px;
+    margin: 0 auto var(--s-8);
+    text-align: center;
+}
+
+.home-center-head .home-h2 {
+    max-width: 20ch;
+}
+
+.home-center-head .home-lead {
+    margin-bottom: 0;
+}
+
+.home-stack-head {
+    max-width: 760px;
+    margin-bottom: var(--s-7);
+}
+
+.home-stack-head .home-h2 {
+    max-width: 20ch;
+}
+
+.home-stack-head .home-lead {
+    margin-bottom: 0;
+}
+
+.home-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+}
+
+.home-signin {
+    margin: var(--s-4) 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.home-signin a {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+}
+
+.home-link .icon {
+    width: 18px;
+    height: 18px;
+    transition: transform var(--dur) var(--ease);
+}
+
+.home-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+}
+
+.home-link:hover .icon {
+    transform: translateX(3px);
+}
+
+/* Story art: a spot drawing (drawn for 320px) shown at up to ~1.8x. The svg is 130% wide with
+   negative margins, which crops its blank viewBox margin; the stroke widths are lowered so every
+   line still reads as 2px and every text bar as 4px. */
+.home-art {
+    --il-sw: 1.2px;
+    width: min(100%, 480px);
+    margin: 0;
+}
+
+.home-art .il {
+    width: 130%;
+    max-width: none;
+    margin: -12% -15% -8%;
+}
+
+.home-art .il .il-text,
+.home-art .il .il-text-ink {
+    stroke-width: 2.4px;
+}
+
+.home-art .il .il-text-lg {
+    stroke-width: 3.6px;
+}
+
+.home-copy {
+    min-width: 0;
+}
+
+/* ============================================================================================
+   3. Landing: hero
+   ============================================================================================ */
+.home-hero {
+    padding: var(--s-8) 0 var(--s-8);
+}
+
+.home-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--s-7);
+}
+
+.home-hero-copy .eyebrow {
+    margin-bottom: var(--s-5);
+}
+
+.home-hero-art {
+    min-width: 0;
+}
+
+.home-hero-art .il {
+    max-width: 100%;
+}
+
+@media (min-width: 1120px) {
+    .home-hero {
+        overflow-x: clip;
+    }
+
+    .home-hero-art .il {
+        width: 116%;
+        max-width: none;
+        margin: -4% -16% -4% 0;
+    }
+}
+
+.home-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin: var(--s-8) 0 0;
+    padding: var(--s-6) 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+
+.home-facts li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-4);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.home-facts strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+}
+
+.home-facts-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--canvas);
+}
+
+.home-facts-icon .icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* ============================================================================================
+   4. Landing: 01 the problem (an asymmetric 8/4 statement) and 02 the solution (centred)
+   ============================================================================================ */
+.home-problem-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    align-items: center;
+    gap: var(--s-7);
+}
+
+.home-problem-grid .home-lead {
+    margin-bottom: 0;
+}
+
+.home-problem-art {
+    justify-self: end;
+    width: 100%;
+    max-width: 400px;
+}
+
+.home-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-6);
+    margin: var(--s-8) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-points li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--s-5) 0 0;
+    border-top: 2px solid var(--ink);
+    color: var(--text-body);
+    font-size: var(--fs-ui);
+    line-height: 1.55;
+}
+
+.home-points strong {
+    margin: var(--s-4) 0 var(--s-1);
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
+}
+
+.home-points-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--paper);
+}
+
+.home-points-icon .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.home-solution-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-7);
+}
+
+.home-spec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-spec li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: var(--s-3);
+    row-gap: 2px;
+    align-content: start;
+    padding: var(--s-4) 0 var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.home-spec li:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.home-spec .icon {
+    grid-row: span 2;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+}
+
+.home-spec strong {
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+}
+
+/* The qualities read towards the drawing: the left list is mirrored (text right, icon on the
+   inner edge). */
+.home-spec-from li {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    text-align: right;
+}
+
+.home-spec-from .icon {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+.home-spec-from strong,
+.home-spec-from span {
+    grid-column: 1;
+}
+
+.home-spec-from strong {
+    grid-row: 1;
+}
+
+.home-spec-from span {
+    grid-row: 2;
+}
+
+.home-solution-core {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    text-align: center;
+}
+
+.home-solution-art {
+    width: 100%;
+}
+
+.home-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: var(--s-5) 0 0;
+}
+
+.home-figure-num {
+    font-size: 7.5rem;
+    font-weight: var(--fw-heavy);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+}
+
+.home-figure-unit {
+    margin-top: var(--s-3);
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
+}
+
+.home-figure-note {
+    max-width: 30ch;
+    margin-top: var(--s-2);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+/* ============================================================================================
+   5. Landing: 03 how it works: one continuous drawing in four frames (home/_journey.php)
+   ============================================================================================ */
+.home-journey {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-journey-step {
+    min-width: 0;
+}
+
+/* The frames abut with no gap, so the rail (y = 200 in every frame) runs through unbroken. */
+.home-journey-frame {
+    margin: 0 0 var(--s-5);
+}
+
+.home-journey-frame .il {
+    width: 100%;
+    max-width: none;
+}
+
+.home-journey .hj-dash {
+    stroke-dasharray: 6 6;
+}
+
+.home-journey-step h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-2);
+    padding-right: var(--s-5);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.home-journey-num {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-width: 36px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+
+.home-journey-step p {
+    margin: 0;
+    padding-right: var(--s-5);
+    color: var(--text-body);
+    font-size: var(--fs-ui);
+    line-height: 1.55;
+}
+
+/* ============================================================================================
+   6. Landing: 04 the result: the full-bleed ink stage (home/_stage.php)
+   ------------------------------------------------------------------------------------------
+   The certificate and the phone are the shared certificate stage (partials/certificate-stage.php,
+   app.css §26: .cert-scene, .cert-doc, .cert-phone). This band owns only its frame, head and foot,
+   and (§9) the scene's viewport breakpoints under .home-stage.
+   ============================================================================================ */
+.home-stage {
+    padding: var(--s-10) 0;
+    overflow-x: clip;
+}
+
+.home-stage-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 840px;
+    margin: 0 auto var(--s-8);
+    text-align: center;
+}
+
+.home-stage-head .home-h2 {
+    max-width: 24ch;
+}
+
+.home-stage .home-kicker {
+    color: var(--text-on-ink-muted);
+}
+
+.home-stage .home-kicker-num {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.home-stage .home-lead {
+    margin-bottom: 0;
+    color: var(--text-on-ink-muted);
+}
+
+.home-stage-foot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s-7) var(--s-8);
+    margin-top: var(--s-10);
+}
+
+.home-outcomes {
+    margin: 0;
+    border-top: 1px solid var(--on-ink-line);
+}
+
+.home-outcomes > div {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
+    padding: 14px 0;
+    border-bottom: 1px solid var(--on-ink-line);
+}
+
+.home-outcomes dt,
+.home-outcomes dd {
+    margin: 0;
+}
+
+.home-outcomes dd {
+    color: var(--text-on-ink-muted);
+    font-size: var(--fs-ui);
+}
+
+.home-check {
+    margin: 0;
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+}
+
+.home-check label {
+    display: block;
+    margin-bottom: var(--s-3);
+    color: var(--paper);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
+}
+
+.home-check-row {
+    display: flex;
+    gap: var(--s-2);
+}
+
+.home-check-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.home-check-row .btn {
+    flex-shrink: 0;
+    min-height: 48px;
+    padding-inline: 24px;
+}
+
+.home-check-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: var(--s-3) 0 0;
+    color: var(--text-on-ink-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+/* ============================================================================================
+   7. Landing: 05 who it is for (cards), 06 privacy (a sticky head beside the safeguards)
+   ============================================================================================ */
+.home-roles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-role {
+    --il-shade: var(--hover);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.home-role:hover,
+.home-role:focus-within {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-1);
+}
+
+/* The role drawing sits on a canvas plate at the top of the card (no grid tile). */
+.home-role-art {
+    padding: var(--s-4) var(--s-4) 0;
+    background: var(--canvas);
+    overflow: hidden;
+}
+
+.home-role-art .il {
+    width: 118%;
+    max-width: none;
+    margin: -10% -9% -1%;
+}
+
+.home-role-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--s-5) var(--s-5) var(--s-5);
+}
+
+.home-role h3 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
+}
+
+.home-role-body > p {
+    flex: 1;
+    margin: 0 0 var(--s-5);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.home-role-body > .home-role-note {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.home-privacy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--s-8);
+}
+
+.home-privacy-head {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-7));
+}
+
+.home-privacy-head .home-lead {
+    margin-bottom: 0;
+}
+
+.home-guards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+    list-style: none;
+}
+
+.home-guard {
+    display: grid;
+    grid-template-columns: 184px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-6);
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+/* Like .home-art: the viewBox margin is cropped, so the drawing fills its column. */
+.home-guard-art {
+    --il-sw: 1.8px;
+    min-width: 0;
+}
+
+.home-guard-art .il {
+    width: 130%;
+    max-width: none;
+    margin: -14% -15% -8%;
+}
+
+.home-guard h3 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
+}
+
+.home-guard p {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-ui);
+    line-height: 1.55;
+}
+
+/* ============================================================================================
+   8. Landing: closing ink band (flows into the black footer; a hairline separates them)
+   ============================================================================================ */
+.home-close {
+    padding: var(--s-10) 0 0;
+}
+
+.home-close-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: var(--s-10);
+    border-bottom: 1px solid var(--on-ink-line);
+    text-align: center;
+}
+
+.home-close-inner .home-cta {
+    justify-content: center;
+}
+
+/* The motto, in sentence case like every label (HomeController), with no stripe marker. */
+.home-close-motto {
+    margin: 0 0 var(--s-4);
+    color: var(--text-on-ink-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.home-close-title {
+    max-width: 16ch;
+    margin: 0 0 var(--s-5);
+    color: var(--paper);
+    font-size: clamp(2.5rem, 1.1rem + 4.6vw, var(--fs-display));
+    font-weight: var(--fw-heavy);
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+}
+
+.home-close-lead {
+    max-width: 46ch;
+    margin: 0 0 var(--s-6);
+    color: var(--text-on-ink-muted);
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.55;
+}
+
+.home-btn-on-ink {
+    border-color: var(--paper);
+    background: transparent;
+    color: var(--paper);
+}
+
+.home-btn-on-ink:hover {
+    background: var(--on-ink-line);
+    color: var(--paper);
+}
+
+.home-signin-on-ink {
+    color: var(--text-on-ink-muted);
+}
+
+.home-signin-on-ink a {
+    color: var(--paper);
+    text-decoration-color: var(--on-ink-line);
+}
+
+.home-signin-on-ink a:hover {
+    text-decoration-color: var(--paper);
+}
+
+/* ============================================================================================
+   9. Landing: responsive
+   ============================================================================================ */
+@media (max-width: 1119px) {
+    .home-band,
+    .home-stage {
+        padding: var(--s-9) 0;
+    }
+
+    .home-close {
+        padding-top: var(--s-9);
+    }
+
+    .home-head {
+        gap: var(--s-4) var(--s-7);
+    }
+
+    .home-solution-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 320px) minmax(0, 1fr);
+        gap: var(--s-6);
+    }
+
+    .home-stage .cert-scene {
+        grid-template-columns: minmax(0, 640px) 228px;
+    }
+
+    .home-stage .cert-phone {
+        width: 264px;
+        margin-left: -36px;
+    }
+
+    .home-stage-foot {
+        margin-top: var(--s-9);
+        gap: var(--s-6);
+    }
+
+    .home-roles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-guard {
+        grid-template-columns: 152px minmax(0, 1fr);
+        gap: var(--s-5);
+    }
+}
+
+/* Tablet: one column per band. Every drawing follows its heading and lead, centred and capped. */
+@media (max-width: 960px) {
+    .home-hero-grid,
+    .home-problem-grid,
+    .home-head,
+    .home-privacy-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-hero-art {
+        justify-self: center;
+        width: min(100%, 560px);
+    }
+
+    .home-problem-grid {
+        gap: var(--s-6);
+    }
+
+    .home-problem-art {
+        justify-self: center;
+        width: min(100%, 440px);
+    }
+
+    .home-points {
+        margin-top: var(--s-7);
+    }
+
+    .home-head {
+        margin-bottom: var(--s-7);
+    }
+
+    /* 02: the drawing and the figure first, then the two lists side by side. */
+    .home-solution-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s-6) var(--s-6);
+    }
+
+    .home-solution-core {
+        grid-column: 1 / -1;
+        order: -1;
+        justify-self: center;
+        width: min(100%, 400px);
+    }
+
+    .home-spec-from li {
+        grid-template-columns: 24px minmax(0, 1fr);
+        text-align: left;
+    }
+
+    .home-spec-from .icon {
+        grid-column: 1;
+    }
+
+    .home-spec-from strong,
+    .home-spec-from span {
+        grid-column: 2;
+    }
+
+    /* 03: two frames per row; each row's rail still runs unbroken. */
+    .home-journey {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: var(--s-7);
+    }
+
+    .home-journey .il {
+        --il-sw: 1.6px;
+    }
+
+    /* 04: the certificate and the phone stay side by side; the phone overlaps only the
+       certificate's white margin, never its text. */
+    .home-stage-head {
+        margin-bottom: var(--s-7);
+    }
+
+    .home-stage .cert-scene {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 28%);
+        justify-content: stretch;
+    }
+
+    .home-stage .cert-phone {
+        width: auto;
+        margin: 0 0 -32px -20px;
+    }
+
+    .home-stage-foot {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: var(--s-9);
+    }
+
+    .home-privacy-grid {
+        gap: var(--s-6);
+    }
+
+    .home-privacy-head {
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+    .home-hero {
+        padding: var(--s-6) 0 var(--s-7);
+    }
+
+    .home-band,
+    .home-stage {
+        padding: var(--s-8) 0;
+    }
+
+    .home-hero-grid {
+        gap: var(--s-6);
+    }
+
+    .home-hero-copy .eyebrow {
+        margin-bottom: var(--s-4);
+    }
+
+    .home-lead {
+        margin-bottom: var(--s-5);
+    }
+
+    .home-facts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-4);
+        margin-top: var(--s-6);
+        padding-top: var(--s-5);
+    }
+
+    .home-center-head,
+    .home-stage-head {
+        align-items: flex-start;
+        margin-bottom: var(--s-6);
+        text-align: left;
+    }
+
+    .home-art {
+        --il-sw: 1.6px;
+    }
+
+    .home-art .il .il-text,
+    .home-art .il .il-text-ink {
+        stroke-width: 3.2px;
+    }
+
+    .home-art .il .il-text-lg {
+        stroke-width: 4.8px;
+    }
+
+    .home-points {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: var(--s-6);
+    }
+
+    .home-points li {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        column-gap: var(--s-4);
+        row-gap: 2px;
+        align-items: start;
+    }
+
+    .home-points-icon {
+        grid-row: span 2;
+    }
+
+    .home-points strong {
+        margin: 0;
+        font-size: 1.0625rem;
+    }
+
+    .home-solution-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .home-solution-core {
+        margin-bottom: var(--s-6);
+    }
+
+    .home-spec-then li:first-child {
+        border-top: 0;
+    }
+
+    .home-spec-from li:last-child {
+        border-bottom: 0;
+    }
+
+    .home-figure-num {
+        font-size: 6rem;
+    }
+
+    /* 03 on phones: each frame beside its caption, one step per row. */
+    .home-journey {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--s-5);
+    }
+
+    .home-journey-step {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        column-gap: var(--s-4);
+        align-items: start;
+    }
+
+    .home-journey-frame {
+        grid-row: 1 / span 2;
+        margin: 0;
+        border-radius: var(--r-md);
+        background: var(--paper);
+        overflow: hidden;
+    }
+
+    .home-journey .il {
+        --il-sw: 3px;
+        margin-bottom: -8%;
+    }
+
+    .home-journey .il .il-text,
+    .home-journey .il .il-text-ink {
+        stroke-width: 6px;
+    }
+
+    .home-journey-step h3 {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--s-2);
+        padding-right: 0;
+        font-size: 1.0625rem;
+    }
+
+    .home-journey-step p {
+        padding-right: 0;
+        font-size: var(--fs-small);
+    }
+
+    .home-stage-foot {
+        margin-top: var(--s-7);
+    }
+
+    .home-roles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Role cards turn sideways on phones: a small drawing beside the text. */
+    .home-role {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+    }
+
+    .home-role-art {
+        display: flex;
+        align-items: center;
+        padding: var(--s-3);
+    }
+
+    .home-role-art .il {
+        --il-sw: 3px;
+        width: 150%;
+        margin: -20% -25% -12%;
+    }
+
+    .home-role-body {
+        padding: var(--s-4) var(--s-4) var(--s-4) var(--s-3);
+    }
+
+    .home-role h3 {
+        font-size: 1.0625rem;
+    }
+
+    .home-role-body > p {
+        margin-bottom: var(--s-3);
+    }
+
+    .home-guard {
+        grid-template-columns: 104px minmax(0, 1fr);
+        align-items: start;
+        gap: var(--s-4);
+        padding: var(--s-5) 0;
+    }
+
+    .home-guard-art {
+        --il-sw: 3.4px;
+    }
+
+    .home-guard h3 {
+        font-size: 1.0625rem;
+    }
+
+    .home-guard p {
+        font-size: var(--fs-small);
+    }
+
+    .home-close {
+        padding-top: var(--s-8);
+    }
+
+    .home-close-inner {
+        padding-bottom: var(--s-8);
+    }
+}
+
+@media (max-width: 600px) {
+    .home-cta > .btn {
+        flex: 1 1 100%;
+    }
+
+    /* Phones: the certificate full width, the phone below it, pulled up over its lower right. */
+    .home-stage .cert-scene {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .home-stage .cert-doc {
+        align-self: stretch;
+    }
+
+    .home-stage .cert-phone {
+        width: min(64%, 280px);
+        margin: -32px var(--s-5) 0 0;
+    }
+
+    .home-check {
+        padding: var(--s-4);
+    }
+
+    .home-check label {
+        font-size: 1.0625rem;
+    }
+
+    .home-check-row {
+        flex-direction: column;
+    }
+
+    .home-outcomes > div {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: var(--s-3);
+    }
+}
+
+/* ============================================================================================
+   10. Landing: motion (progressive enhancement; screen only, never with reduced motion)
+   ============================================================================================ */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .js .home [data-reveal] {
+        transition: opacity var(--dur-slow) var(--ease-out), transform 640ms var(--ease-out);
+    }
+
+    .js .home [data-reveal]:not(.is-visible):not(.is-inview) {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    .js .home-roles > :nth-child(2),
+    .js .home-guards > :nth-child(2),
+    .js .home-points > :nth-child(2),
+    .js .home-spec > :nth-child(2) {
+        transition-delay: 80ms;
+    }
+
+    .js .home-roles > :nth-child(3),
+    .js .home-guards > :nth-child(3),
+    .js .home-points > :nth-child(3),
+    .js .home-spec > :nth-child(3) {
+        transition-delay: 160ms;
+    }
+
+    .js .home-roles > :nth-child(4),
+    .js .home-guards > :nth-child(4) {
+        transition-delay: 240ms;
+    }
+
+}
+
+/* ============================================================================================
+   11. Public form pages: sign-in, two-step sign-in, registration, recovery, certificate check
+   ------------------------------------------------------------------------------------------
+   They reuse the split sign-in shell from app.css (.auth-split > .auth-split-form >
+   .auth-form-inner, and .auth-split-panel) and add:
+     .pub-split-wide          a wider form column (registration, two-step setup)
+     .pub-sub                 the line under the page title
+     .pub-callout             one highlighted fact above a form (icon + text)
+     .pub-links               secondary links under a form, left-aligned, one per line
+     .pub-panel (+ -sticky)   the side panel (app/Views/auth/_panel.php): .pub-panel-head,
+                              .pub-panel-title, .pub-panel-art, .pub-steps (numbered), .pub-note
+     .pub-fieldset            numbered form sections (.pub-legend-num), .pub-fieldset-note
+     .pub-choice              radio options side by side; .pub-consent; .pub-required
+   ============================================================================================ */
+.pub-split .auth-form-inner > h1 {
+    margin-bottom: var(--s-3);
+}
+
+/* Desktop split: the form column starts at the top, its title level with the first line of the
+   side panel (the panel's s-4 margin plus its s-8 padding), so no corner of the page is dead. */
+@media (min-width: 961px) {
+    .pub-split > .auth-split-form {
+        justify-content: flex-start;
+        padding-top: calc(var(--s-4) + var(--s-8));
+    }
+}
+
+.pub-sub {
+    margin: 0 0 var(--s-6);
+    color: var(--text-body);
+    font-size: var(--fs-ui);
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.pub-split-wide .auth-form-inner {
+    max-width: 560px;
+}
+
+.pub-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    margin: calc(-1 * var(--s-3)) 0 var(--s-6);
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    line-height: 1.5;
+}
+
+.pub-callout .icon {
+    width: 20px;
+    height: 20px;
+    margin-top: 0;
+}
+
+.pub-links {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-6);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.pub-links p {
+    margin: 0;
+}
+
+.pub-links a {
+    font-weight: var(--fw-semibold);
+}
+
+.pub-links a .icon {
+    margin-right: 6px;
+}
+
+/* ---------- Side panel ---------- */
+.pub-panel .pub-panel-head {
+    display: grid;
+    gap: var(--s-4);
+}
+
+.pub-panel .pub-panel-head > * {
+    margin: 0;
+}
+
+.pub-panel-title {
+    max-width: 18ch;
+    font-size: clamp(1.75rem, 1.1rem + 1.6vw, 2.5rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1.08;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+}
+
+.pub-panel .pub-panel-art > svg {
+    max-height: min(360px, 40vh);
+}
+
+.pub-panel-sticky {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-4));
+    align-self: start;
+}
+
+.pub-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-6);
+    margin: 0;
+    padding: var(--s-5) 0 0;
+    border-top: 1px solid var(--line-strong);
+    list-style: none;
+    counter-reset: pub-step;
+}
+
+.pub-steps li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: var(--s-3);
+    row-gap: 2px;
+    align-content: start;
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    counter-increment: pub-step;
+}
+
+.pub-steps li::before {
+    content: counter(pub-step);
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.pub-steps strong {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+}
+
+.pub-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.pub-note .icon {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--ink);
+}
+
+/* ---------- Form sections ---------- */
+.pub-fieldset {
+    margin-bottom: var(--s-5);
+    padding: var(--s-5) var(--s-5) var(--s-1);
+    border-color: var(--line);
+    border-radius: var(--r-lg);
+}
+
+.pub-fieldset > legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-body);
+}
+
+.pub-legend-num {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-bold);
+}
+
+.pub-fieldset-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin: 0 0 var(--s-4);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.pub-fieldset-note .icon {
+    margin-top: 2px;
+}
+
+.pub-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+}
+
+.pub-choice > .checkbox {
+    margin: 0;
+}
+
+.pub-choice strong {
+    font-weight: var(--fw-semibold);
+}
+
+.pub-consent .checkbox {
+    padding: var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    font-size: var(--fs-small);
+}
+
+.pub-required {
+    margin: var(--s-3) 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+@media (max-width: 960px) {
+    .pub-panel-sticky {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .pub-steps,
+    .pub-choice {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pub-fieldset {
+        padding: var(--s-4) var(--s-4) 0;
+    }
+}
+
+/* Spot drawings in the side panel render up to ~1.4x: halve the stroke boost so lines stay 2px. */
+.pub-panel-art .il-spot {
+    --il-sw: 1.5px;
+}
+
+.pub-panel-art .il-spot .il-text,
+.pub-panel-art .il-spot .il-text-ink {
+    stroke-width: 3px;
+}
+
+/* ============================================================================================
+   12. Moment cards: one short task or answer (check your email, reset, a link that no longer
+   works, the second sign-in step). A paper card on the guest canvas, the drawing on top.
+     .pub-moment > .pub-moment-art + .pub-moment-body   (h1, .pub-moment-lead, form, links)
+     .pub-status (-good / -warning / -danger)            a pill that names the state, with an icon
+     .pub-flow (+ .pub-flow-steps) > li > .pub-flow-icon + text      short facts or steps
+     .pub-fine    small print     .pub-actions   a button row     .pub-otp   the code field
+   ============================================================================================ */
+.pub-moment {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background: var(--paper);
+    box-shadow: var(--shadow-1);
+}
+
+.pub-moment-art {
+    --il-ground: var(--canvas);
+    --il-shade: var(--hover);
+    --il-sw: 1.6px;
+    padding: var(--s-6) var(--s-6) 0;
+}
+
+.pub-moment-art .il {
+    width: 400px;
+    max-width: 100%;
+    margin: -6% auto -3%;
+}
+
+.pub-moment-art .il .il-text,
+.pub-moment-art .il .il-text-ink {
+    stroke-width: 3.2px;
+}
+
+.pub-moment-body {
+    padding: var(--s-5) var(--s-7) var(--s-7);
+}
+
+.pub-moment h1 {
+    margin: 0 0 var(--s-3);
+    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.pub-moment-lead {
+    margin: 0 0 var(--s-5);
+    color: var(--text-body);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.pub-moment-lead strong {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.pub-moment .flash {
+    margin-bottom: var(--s-5);
+}
+
+.pub-moment form {
+    margin-bottom: var(--s-5);
+}
+
+.pub-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0 0 var(--s-3);
+    padding: 4px 12px 4px 8px;
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    line-height: 1.4;
+}
+
+.pub-status .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.pub-status-good {
+    background: var(--zw-green-soft);
+    color: var(--zw-green-ink);
+}
+
+.pub-status-warning {
+    background: var(--zw-gold-soft);
+}
+
+.pub-status-warning .icon {
+    color: var(--zw-gold-deep);
+}
+
+.pub-status-danger {
+    background: var(--zw-red-soft);
+    color: var(--zw-red-ink);
+}
+
+.pub-flow {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0 0 var(--s-5);
+    padding: 0;
+    list-style: none;
+}
+
+.pub-flow-steps {
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+.pub-flow li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-3);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.pub-flow strong {
+    display: block;
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+}
+
+.pub-flow-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--canvas);
+}
+
+.pub-flow-icon .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.pub-fine {
+    margin: 0 0 var(--s-5);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+}
+
+.pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+}
+
+input.pub-otp {
+    min-height: 60px;
+    font-size: 1.5rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.24em;
+    text-align: center;
+}
+
+/* ============================================================================================
+   13. Two-step sign-in setup (.pub-setup: numbered steps on a rail) and recovery codes
+   ============================================================================================ */
+.pub-setup {
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: pub-setup;
+}
+
+.pub-setup > li {
+    position: relative;
+    padding-left: 48px;
+    counter-increment: pub-setup;
+}
+
+.pub-setup > li::before {
+    content: counter(pub-setup);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+}
+
+.pub-setup > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 40px;
+    bottom: calc(-1 * var(--s-5) + 8px);
+    left: 16px;
+    width: 1px;
+    background: var(--line-strong);
+}
+
+.pub-setup h2 {
+    margin: 4px 0;
+    font-size: 1.0625rem;
+    font-weight: var(--fw-bold);
+}
+
+.pub-setup p {
+    margin: 0 0 var(--s-3);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.pub-setup form {
+    margin-top: var(--s-3);
+}
+
+.pub-qr {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-5);
+    margin: var(--s-3) 0 var(--s-4);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+}
+
+.pub-qr img {
+    display: block;
+    width: 176px;
+    height: 176px;
+    border-radius: var(--r-md);
+    image-rendering: pixelated;
+}
+
+.pub-qr-details {
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+.pub-qr-details dt {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.pub-qr-details dd {
+    margin: 0 0 var(--s-3);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.pub-qr-details dd:last-child {
+    margin-bottom: 0;
+}
+
+.pub-qr-details .ref {
+    font-size: var(--fs-body);
+    letter-spacing: 0.06em;
+    word-spacing: 0.2em;
+    white-space: normal;
+}
+
+.pub-codes-card {
+    max-width: 880px;
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    background: var(--paper);
+}
+
+.pub-codes-head {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-5);
+    margin-bottom: var(--s-5);
+}
+
+.pub-codes-art {
+    --il-ground: var(--canvas);
+}
+
+.pub-codes-head h2 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heavy);
+    letter-spacing: -0.02em;
+}
+
+.pub-codes-head p:last-child {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.pub-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--s-6);
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+
+.pub-codes li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.pub-codes-n {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.pub-codes .token-box {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font);
+    font-size: 1.375rem;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.1em;
+}
+
+.pub-codes-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-top: var(--s-5);
+}
+
+.pub-codes-foot .pub-note {
+    flex: 1 1 280px;
+}
+
+.pub-codes-foot .actions {
+    margin: 0;
+}
+
+/* ============================================================================================
+   14. Own account pages (/account/password, /account/mfa; the workspace shell)
+   ============================================================================================ */
+.pub-account {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--s-5);
+}
+
+.pub-account > .card {
+    margin-bottom: 0;
+}
+
+.pub-account-main:has(> .pub-account-art) {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-6);
+}
+
+.pub-account-art {
+    --il-ground: var(--canvas);
+}
+
+.pub-account-kicker {
+    margin: 0 0 var(--s-3);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.pub-account-state {
+    margin: 0 0 var(--s-2);
+}
+
+.pub-account-big {
+    margin: 0 0 var(--s-5);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.pub-account-dl,
+.pub-account-meter {
+    margin-bottom: var(--s-5);
+}
+
+.pub-account-side h2 {
+    font-size: var(--fs-h4);
+}
+
+.pub-account-side-art {
+    --il-ground: var(--canvas);
+    margin: calc(-1 * var(--s-3)) 0 var(--s-3);
+}
+
+.pub-account-side-art .il {
+    max-width: 280px;
+    margin-inline: 0;
+}
+
+.pub-account .pub-note {
+    margin-top: var(--s-4);
+}
+
+/* ============================================================================================
+   15. Certificate check: the form (.pub-verify) and the result (.pub-result)
+   ------------------------------------------------------------------------------------------
+   The result renders in layouts/public (full-bleed main):
+     .pub-result (+ -valid / -expired / -revoked / -not_found)   sets the status tokens
+       .pub-answer > .pub-answer-inner   the full-width stage on the status tint:
+         .pub-result-kicker, .pub-answer-head (.pub-answer-glyph > .pub-answer-disc +
+         .pub-answer-mark, h1.pub-answer-word, .pub-answer-text), .pub-answer-ref,
+         dl.pub-answer-dates (three dates), or .pub-answer-checked + form.pub-answer-retry
+       .pub-result-foot   the privacy note (.pub-result-note) and .pub-result-actions
+   ============================================================================================ */
+input.pub-code-input {
+    min-height: 60px;
+    padding: 16px 18px;
+    font-size: 1.125rem;
+}
+
+.pub-qr-hint {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-3);
+    margin: var(--s-5) 0;
+    padding: var(--s-4);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.pub-qr-hint strong {
+    display: block;
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+.pub-qr-hint-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.pub-qr-hint-icon .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.pub-verify .pub-fine {
+    margin-bottom: 0;
+}
+
+.pub-outcomes {
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+}
+
+.pub-outcomes > div {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+.pub-outcomes dt,
+.pub-outcomes dd {
+    margin: 0;
+}
+
+.pub-outcomes dd {
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+/* The result (verify/result.php, layouts/public): the answer IS the page. A full-width stage on
+   the status's soft tint fills the first screen (less a strip where the privacy note shows), with
+   the answer centred in it: a 96px glyph, the status word at display size, the reference as a
+   large .ref and three dates; then the privacy note and the next step on paper. Each status sets
+   its own tint (--pub-soft), glyph colour (--pub-accent, --pub-mark) and word colour (--pub-word):
+   valid green, expired gold, revoked red, not found neutral. */
+.pub-result {
+    --pub-soft: var(--canvas);
+    --pub-accent: var(--ink);
+    --pub-mark: var(--paper);
+    --pub-word: var(--ink);
+    --pub-line: var(--line-strong);
+    display: flex;
+    flex-direction: column;
+}
+
+.pub-result-valid {
+    --pub-soft: var(--zw-green-soft);
+    --pub-accent: var(--zw-green);
+    --pub-word: var(--zw-green-ink);
+    --pub-line: var(--zw-green);
+}
+
+.pub-result-expired {
+    --pub-soft: var(--zw-gold-soft);
+    --pub-accent: var(--zw-gold);
+    --pub-mark: var(--ink);
+    --pub-line: var(--zw-gold-deep);
+}
+
+.pub-result-revoked {
+    --pub-soft: var(--zw-red-soft);
+    --pub-accent: var(--zw-red);
+    --pub-word: var(--zw-red-ink);
+    --pub-line: var(--zw-red);
+}
+
+.pub-answer {
+    display: grid;
+    place-items: center;
+    min-height: max(560px, calc(100svh - var(--header-h) - 120px));
+    padding: var(--s-8) var(--gutter);
+    background: var(--pub-soft);
+}
+
+.pub-answer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 880px;
+    text-align: center;
+}
+
+.pub-result-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0 0 var(--s-6);
+    padding: 6px 14px;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.pub-result-kicker .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.pub-answer-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pub-answer-glyph {
+    display: block;
+    width: 96px;
+    height: 96px;
+}
+
+.pub-answer-disc {
+    fill: var(--pub-accent);
+}
+
+.pub-answer-mark {
+    fill: none;
+    stroke: var(--pub-mark);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pub-answer-word {
+    margin: var(--s-5) 0 0;
+    color: var(--pub-word);
+    font-size: clamp(4.5rem, 2.4rem + 6.4vw, 8rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.pub-answer-text {
+    max-width: 50ch;
+    margin: var(--s-5) 0 0;
+    color: var(--text-body);
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.pub-answer-ref {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-1);
+    margin: var(--s-7) 0 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.pub-answer-ref .ref {
+    color: var(--ink);
+    font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.5rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+}
+
+.pub-answer-dates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+    width: 100%;
+    max-width: 760px;
+    margin: var(--s-6) 0 0;
+}
+
+.pub-answer-dates > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid transparent;
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+/* The date that decides the answer is outlined in the status colour: when a valid certificate
+   runs out, and when an expired one did. */
+.pub-result-valid .pub-answer-dates > div:nth-child(2),
+.pub-result-expired .pub-answer-dates > div:nth-child(2) {
+    border: 2px solid var(--pub-line);
+}
+
+.pub-answer-dates dt {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.pub-answer-dates dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.0625rem, 0.9rem + 0.5vw, var(--fs-h4));
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+.pub-answer-checked {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: var(--s-6) 0 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+/* Not found: the check form again, so a mistyped code is retried at once. */
+.pub-answer-retry {
+    width: 100%;
+    max-width: 600px;
+    margin: var(--s-6) 0 0;
+    text-align: left;
+}
+
+.pub-answer-retry label {
+    display: block;
+    margin-bottom: var(--s-2);
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+}
+
+.pub-answer-retry-row {
+    display: flex;
+    gap: var(--s-2);
+}
+
+.pub-answer-retry-row input {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    background: var(--paper);
+}
+
+.pub-answer-retry-row .btn {
+    flex-shrink: 0;
+    min-height: 52px;
+}
+
+.pub-result-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5) var(--s-7);
+    width: 100%;
+    max-width: calc(880px + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--s-6) var(--gutter) var(--s-8);
+}
+
+.pub-result-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    max-width: 64ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.pub-result-note .icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: var(--ink);
+}
+
+.pub-result-actions {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+/* ============================================================================================
+   16. Public pages: responsive and print
+   ============================================================================================ */
+@media (max-width: 960px) {
+    .pub-account {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .pub-moment-body {
+        padding: var(--s-4) var(--s-5) var(--s-6);
+    }
+
+    .pub-moment-art {
+        padding: var(--s-5) var(--s-5) 0;
+    }
+
+    .pub-account-main:has(> .pub-account-art) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-4);
+    }
+
+    .pub-account-art {
+        max-width: 240px;
+    }
+
+    .pub-codes-card {
+        padding: var(--s-5) var(--s-4);
+    }
+
+    .pub-codes-head {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-3);
+    }
+
+    .pub-codes-art {
+        max-width: 200px;
+    }
+
+    .pub-answer {
+        min-height: 0;
+        padding: var(--s-7) var(--gutter) var(--s-7);
+    }
+
+    .pub-result-kicker {
+        margin-bottom: var(--s-5);
+    }
+
+    .pub-answer-glyph {
+        width: 80px;
+        height: 80px;
+    }
+
+    .pub-answer-ref {
+        margin-top: var(--s-6);
+    }
+
+    .pub-result-foot {
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: var(--s-5);
+    }
+}
+
+@media (max-width: 600px) {
+    .pub-moment-art {
+        --il-sw: 2px;
+    }
+
+    .pub-moment-art .il .il-text,
+    .pub-moment-art .il .il-text-ink {
+        stroke-width: 4px;
+    }
+
+    /* Phones: the three dates as rows of one list, label left and date right. */
+    .pub-answer-dates {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        border-radius: var(--r-lg);
+        background: var(--paper);
+        overflow: hidden;
+    }
+
+    .pub-answer-dates > div {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--s-3);
+        padding: 14px var(--s-4);
+        border-radius: 0;
+        text-align: left;
+    }
+
+    .pub-answer-dates > div + div {
+        border-top: 1px solid var(--line);
+    }
+
+    .pub-result-valid .pub-answer-dates > div:nth-child(2),
+    .pub-result-expired .pub-answer-dates > div:nth-child(2) {
+        border: 0;
+        border-top: 1px solid var(--line);
+        box-shadow: inset 4px 0 0 var(--pub-line);
+    }
+
+    .pub-answer-dates dd {
+        font-size: var(--fs-body);
+        text-align: right;
+    }
+
+    .pub-answer-retry-row {
+        flex-direction: column;
+    }
+
+    .pub-qr {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+    }
+
+    .pub-codes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pub-outcomes > div {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: var(--s-3);
+    }
+
+    .pub-actions > .btn {
+        flex: 1 1 100%;
+    }
+}
+
+@media print {
+    .pub-codes-card {
+        max-width: none;
+        padding: 0;
+        border: 0;
+    }
+
+    .pub-codes-art,
+    .pub-codes-foot,
+    .pub-result-actions,
+    .home-close {
+        display: none !important;
+    }
+}

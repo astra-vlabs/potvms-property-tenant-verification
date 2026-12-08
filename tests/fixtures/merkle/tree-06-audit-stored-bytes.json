@@ -1,0 +1,181 @@
+{
+    "name": "6 audit entries, three holding stored bytes that are not UTF-8",
+    "description": "Leaves are in batch order (audit_merkle_leaves.seq). Parents are keccak256(min(a,b) ‖ max(a,b)) over the raw 32-byte values; an odd node is promoted unchanged; a one-leaf root is the leaf. proofs[i] lists the sibling hashes from leaf i to the root (promotions contribute nothing), exactly what OpenZeppelin MerkleProof.verify expects. levels[0] is the leaves, the last level is [root]. Here each leaf is keccak256 of the RCS-1 bytes of the audit_entry record in entries (the same index); entries 1, 2 and 4 hold stored bytes as {\"bytes\": hex} (review finding 1).",
+    "entries": [
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "6ea83fa7-9ca0-4869-b59b-592f3f7898a1",
+            "actor_user_id": null,
+            "actor_institution_id": null,
+            "actor_role": "anonymous",
+            "action": "auth.login_failed",
+            "subject_type": "user",
+            "subject_id": "5b355926-2035-444d-8e55-caba1cd7d999",
+            "outcome": "failed",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "203.0.113.50",
+            "user_agent": "Mozilla/5.0",
+            "context": null,
+            "created_at": "2026-09-26 11:00:00.000000"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "c857cbe4-310a-4e9d-8d84-a78335f3b15d",
+            "actor_user_id": null,
+            "actor_institution_id": null,
+            "actor_role": "anonymous",
+            "action": "security.csrf_rejected",
+            "subject_type": null,
+            "subject_id": null,
+            "outcome": "denied",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "203.0.113.51",
+            "user_agent": {
+                "bytes": "4d6f7a696c6c612f352e3020eda0802070726f62652d38383431"
+            },
+            "context": null,
+            "created_at": "2026-09-26 11:01:00.000001"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "aa786b1b-1551-41ab-b87e-078306f8f983",
+            "actor_user_id": null,
+            "actor_institution_id": null,
+            "actor_role": "anonymous",
+            "action": "security.throttled",
+            "subject_type": null,
+            "subject_id": null,
+            "outcome": "denied",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "203.0.113.52",
+            "user_agent": {
+                "bytes": "eda0bdedb880"
+            },
+            "context": null,
+            "created_at": "2026-09-26 11:02:00.000002"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "681f6d07-3be3-4dd5-bb62-0209bff04328",
+            "actor_user_id": null,
+            "actor_institution_id": null,
+            "actor_role": "anonymous",
+            "action": "certificate.public_verify",
+            "subject_type": null,
+            "subject_id": null,
+            "outcome": "success",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": null,
+            "user_agent": null,
+            "context": null,
+            "created_at": "2026-09-26 11:03:00.000003"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "309f749e-245e-4758-9fd9-a4f595b9cda5",
+            "actor_user_id": null,
+            "actor_institution_id": null,
+            "actor_role": "anonymous",
+            "action": "security.access_denied",
+            "subject_type": null,
+            "subject_id": null,
+            "outcome": "denied",
+            "purpose": {
+                "bytes": "70726f626520edb080"
+            },
+            "query_digest": null,
+            "ip_address": "203.0.113.54",
+            "user_agent": "Mozilla/5.0",
+            "context": null,
+            "created_at": "2026-09-26 11:04:00.000004"
+        },
+        {
+            "t": "audit_entry",
+            "v": 1,
+            "id": "12a66158-e106-439c-bac9-7e786ba13832",
+            "actor_user_id": "e63cf7f0-18f0-4744-9887-6e7d4eef73cc",
+            "actor_institution_id": null,
+            "actor_role": "tenant",
+            "action": "auth.login",
+            "subject_type": null,
+            "subject_id": null,
+            "outcome": "success",
+            "purpose": null,
+            "query_digest": null,
+            "ip_address": "203.0.113.55",
+            "user_agent": "Mozilla/5.0",
+            "context": null,
+            "created_at": "2026-09-26 11:05:00.000005"
+        }
+    ],
+    "leaves": [
+        "0x58497a965ff5011cd28c814eb70e024b0a4eb659237b5a4746eec452376b5ced",
+        "0xd67ecd08123187fef6d1a20aeb9a2e83146587759ecfe6c27acaf9eb84638471",
+        "0x03fd9f54649f5ee0af7fb9ad3dc794c1f8b62bc9839c260ad09e42464e372eda",
+        "0xb23202396263856faf6c1c16aa51359d391542023b057c0c4137f53fa1d41eac",
+        "0x69c4262bc5b875a12615e61c821929e65a9883e0e0291fa564f8d057f4dad9a4",
+        "0xe3c6fdbd07d68c2d6f514a2fece0dab79326c1ac794ab748eb9a56db15a604b3"
+    ],
+    "root": "0x9a768d11681e6f4e7ed3322aa55191632ba38ddac7176c88c0bffe7a87d6f8a3",
+    "proofs": [
+        [
+            "0xd67ecd08123187fef6d1a20aeb9a2e83146587759ecfe6c27acaf9eb84638471",
+            "0x28e6e1f63d5d395a3503f2e8be8cfc4053f8ddaf97c38b82dc5bc8d0b4737d8b",
+            "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+        ],
+        [
+            "0x58497a965ff5011cd28c814eb70e024b0a4eb659237b5a4746eec452376b5ced",
+            "0x28e6e1f63d5d395a3503f2e8be8cfc4053f8ddaf97c38b82dc5bc8d0b4737d8b",
+            "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+        ],
+        [
+            "0xb23202396263856faf6c1c16aa51359d391542023b057c0c4137f53fa1d41eac",
+            "0x5b5125b98a47cea690391db42772885f135090ce8e7561c912ea363030e8c18c",
+            "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+        ],
+        [
+            "0x03fd9f54649f5ee0af7fb9ad3dc794c1f8b62bc9839c260ad09e42464e372eda",
+            "0x5b5125b98a47cea690391db42772885f135090ce8e7561c912ea363030e8c18c",
+            "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+        ],
+        [
+            "0xe3c6fdbd07d68c2d6f514a2fece0dab79326c1ac794ab748eb9a56db15a604b3",
+            "0x8d07d80c63e5852addd76967bb310591406753c4fe3712184107e61bc49b1b9b"
+        ],
+        [
+            "0x69c4262bc5b875a12615e61c821929e65a9883e0e0291fa564f8d057f4dad9a4",
+            "0x8d07d80c63e5852addd76967bb310591406753c4fe3712184107e61bc49b1b9b"
+        ]
+    ],
+    "levels": [
+        [
+            "0x58497a965ff5011cd28c814eb70e024b0a4eb659237b5a4746eec452376b5ced",
+            "0xd67ecd08123187fef6d1a20aeb9a2e83146587759ecfe6c27acaf9eb84638471",
+            "0x03fd9f54649f5ee0af7fb9ad3dc794c1f8b62bc9839c260ad09e42464e372eda",
+            "0xb23202396263856faf6c1c16aa51359d391542023b057c0c4137f53fa1d41eac",
+            "0x69c4262bc5b875a12615e61c821929e65a9883e0e0291fa564f8d057f4dad9a4",
+            "0xe3c6fdbd07d68c2d6f514a2fece0dab79326c1ac794ab748eb9a56db15a604b3"
+        ],
+        [
+            "0x5b5125b98a47cea690391db42772885f135090ce8e7561c912ea363030e8c18c",
+            "0x28e6e1f63d5d395a3503f2e8be8cfc4053f8ddaf97c38b82dc5bc8d0b4737d8b",
+            "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+        ],
+        [
+            "0x8d07d80c63e5852addd76967bb310591406753c4fe3712184107e61bc49b1b9b",
+            "0x4a0b067d0222280a26d7bb888c0453cee6a4b783b66fe81d103e4a921055af3b"
+        ],
+        [
+            "0x9a768d11681e6f4e7ed3322aa55191632ba38ddac7176c88c0bffe7a87d6f8a3"
+        ]
+    ]
+}

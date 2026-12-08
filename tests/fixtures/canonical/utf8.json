@@ -1,0 +1,2757 @@
+{
+    "description": "Well-formed UTF-8 (Unicode Table 3-7), the rule that decides whether a stored audit value is committed as a string or as {\"bytes\": hex}. valid comes from WHATWG TextDecoder (fatal, BOM kept); PHP must agree through RecordCanonicaliser::isUtf8 (PCRE //u) and JS through canonical.isUtf8Bytes. text is the decoded string of a valid case. For each case, forAuditEntry with that user_agent (a PHP byte string, a JS Uint8Array) must commit text when valid and {\"bytes\": hex} otherwise, and validate() must accept {\"bytes\": hex} exactly when the bytes are not valid.",
+    "cases": [
+        {
+            "name": "c280: U+0080, the smallest 2-byte form",
+            "hex": "c280",
+            "valid": true,
+            "text": ""
+        },
+        {
+            "name": "dfbf: U+07FF",
+            "hex": "dfbf",
+            "valid": true,
+            "text": "߿"
+        },
+        {
+            "name": "e0a080: U+0800, the smallest 3-byte form",
+            "hex": "e0a080",
+            "valid": true,
+            "text": "ࠀ"
+        },
+        {
+            "name": "e0bfbf: U+0FFF",
+            "hex": "e0bfbf",
+            "valid": true,
+            "text": "࿿"
+        },
+        {
+            "name": "ecbfbf: U+CFFF",
+            "hex": "ecbfbf",
+            "valid": true,
+            "text": "쿿"
+        },
+        {
+            "name": "ed8080: U+D000",
+            "hex": "ed8080",
+            "valid": true,
+            "text": "퀀"
+        },
+        {
+            "name": "ed9fbf: U+D7FF, just below the surrogates",
+            "hex": "ed9fbf",
+            "valid": true,
+            "text": "퟿"
+        },
+        {
+            "name": "ee8080: U+E000, just above the surrogates",
+            "hex": "ee8080",
+            "valid": true,
+            "text": ""
+        },
+        {
+            "name": "efbfbf: U+FFFF",
+            "hex": "efbfbf",
+            "valid": true,
+            "text": "￿"
+        },
+        {
+            "name": "efbbbf: BOM (kept, not stripped)",
+            "hex": "efbbbf",
+            "valid": true,
+            "text": "﻿"
+        },
+        {
+            "name": "e2808b: zero-width space",
+            "hex": "e2808b",
+            "valid": true,
+            "text": "​"
+        },
+        {
+            "name": "e280a8: U+2028",
+            "hex": "e280a8",
+            "valid": true,
+            "text": " "
+        },
+        {
+            "name": "f0908080: U+10000, the smallest 4-byte form",
+            "hex": "f0908080",
+            "valid": true,
+            "text": "𐀀"
+        },
+        {
+            "name": "f0bfbfbf: U+3FFFF",
+            "hex": "f0bfbfbf",
+            "valid": true,
+            "text": "𿿿"
+        },
+        {
+            "name": "f1808080: U+40000",
+            "hex": "f1808080",
+            "valid": true,
+            "text": "񀀀"
+        },
+        {
+            "name": "f3bfbfbf: U+FFFFF",
+            "hex": "f3bfbfbf",
+            "valid": true,
+            "text": "󿿿"
+        },
+        {
+            "name": "f4808080: U+100000",
+            "hex": "f4808080",
+            "valid": true,
+            "text": "􀀀"
+        },
+        {
+            "name": "f48fbfbf: U+10FFFF, the largest code point",
+            "hex": "f48fbfbf",
+            "valid": true,
+            "text": "􏿿"
+        },
+        {
+            "name": "4d75cc807461736120: NFD text",
+            "hex": "4d75cc807461736120",
+            "valid": true,
+            "text": "Mùtasa "
+        },
+        {
+            "name": "00: NUL",
+            "hex": "00",
+            "valid": true,
+            "text": "\u0000"
+        },
+        {
+            "name": "c080: overlong NUL",
+            "hex": "c080",
+            "valid": false
+        },
+        {
+            "name": "c0af: overlong \"/\"",
+            "hex": "c0af",
+            "valid": false
+        },
+        {
+            "name": "c1bf: overlong U+007F",
+            "hex": "c1bf",
+            "valid": false
+        },
+        {
+            "name": "e08080: overlong 3-byte NUL",
+            "hex": "e08080",
+            "valid": false
+        },
+        {
+            "name": "e09fbf: overlong U+07FF",
+            "hex": "e09fbf",
+            "valid": false
+        },
+        {
+            "name": "f08fbfbf: overlong U+FFFF",
+            "hex": "f08fbfbf",
+            "valid": false
+        },
+        {
+            "name": "eda080: U+D800, a lone high surrogate as MariaDB stores it",
+            "hex": "eda080",
+            "valid": false
+        },
+        {
+            "name": "edafbf: U+DBFF",
+            "hex": "edafbf",
+            "valid": false
+        },
+        {
+            "name": "edb080: U+DC00, a lone low surrogate",
+            "hex": "edb080",
+            "valid": false
+        },
+        {
+            "name": "edbfbf: U+DFFF",
+            "hex": "edbfbf",
+            "valid": false
+        },
+        {
+            "name": "eda0bdedb880: U+1F600 as a CESU-8 surrogate pair",
+            "hex": "eda0bdedb880",
+            "valid": false
+        },
+        {
+            "name": "eda080edb080: U+10000 as a CESU-8 surrogate pair",
+            "hex": "eda080edb080",
+            "valid": false
+        },
+        {
+            "name": "f4908080: U+110000, beyond Unicode",
+            "hex": "f4908080",
+            "valid": false
+        },
+        {
+            "name": "f5808080: lead byte F5",
+            "hex": "f5808080",
+            "valid": false
+        },
+        {
+            "name": "f7bfbfbf: lead byte F7",
+            "hex": "f7bfbfbf",
+            "valid": false
+        },
+        {
+            "name": "f888808080: a 5-byte form",
+            "hex": "f888808080",
+            "valid": false
+        },
+        {
+            "name": "fc8480808080: a 6-byte form",
+            "hex": "fc8480808080",
+            "valid": false
+        },
+        {
+            "name": "c2: truncated 2-byte form",
+            "hex": "c2",
+            "valid": false
+        },
+        {
+            "name": "e282: truncated 3-byte form",
+            "hex": "e282",
+            "valid": false
+        },
+        {
+            "name": "f09080: truncated 4-byte form",
+            "hex": "f09080",
+            "valid": false
+        },
+        {
+            "name": "c27f: bad continuation (ASCII)",
+            "hex": "c27f",
+            "valid": false
+        },
+        {
+            "name": "c2c0: bad continuation (lead byte)",
+            "hex": "c2c0",
+            "valid": false
+        },
+        {
+            "name": "e228a1: bad second byte",
+            "hex": "e228a1",
+            "valid": false
+        },
+        {
+            "name": "e282c0: bad third byte",
+            "hex": "e282c0",
+            "valid": false
+        },
+        {
+            "name": "f0908028: bad fourth byte",
+            "hex": "f0908028",
+            "valid": false
+        },
+        {
+            "name": "80: stray continuation byte",
+            "hex": "80",
+            "valid": false
+        },
+        {
+            "name": "bfbf: two stray continuation bytes",
+            "hex": "bfbf",
+            "valid": false
+        },
+        {
+            "name": "41ff42: FF between ASCII letters",
+            "hex": "41ff42",
+            "valid": false
+        },
+        {
+            "name": "4d6f7a696c6c612f352e3020eda0802070726f62652d38383431: the review's User-Agent",
+            "hex": "4d6f7a696c6c612f352e3020eda0802070726f62652d38383431",
+            "valid": false
+        },
+        {
+            "name": "e282ac: euro sign",
+            "hex": "e282ac",
+            "valid": true,
+            "text": "€"
+        },
+        {
+            "name": "e282ace282: valid then truncated",
+            "hex": "e282ace282",
+            "valid": false
+        },
+        {
+            "name": "c3a9c3: valid then truncated 2-byte form",
+            "hex": "c3a9c3",
+            "valid": false
+        },
+        {
+            "name": "01",
+            "hex": "01",
+            "valid": true,
+            "text": "\u0001"
+        },
+        {
+            "name": "02",
+            "hex": "02",
+            "valid": true,
+            "text": "\u0002"
+        },
+        {
+            "name": "03",
+            "hex": "03",
+            "valid": true,
+            "text": "\u0003"
+        },
+        {
+            "name": "04",
+            "hex": "04",
+            "valid": true,
+            "text": "\u0004"
+        },
+        {
+            "name": "05",
+            "hex": "05",
+            "valid": true,
+            "text": "\u0005"
+        },
+        {
+            "name": "06",
+            "hex": "06",
+            "valid": true,
+            "text": "\u0006"
+        },
+        {
+            "name": "07",
+            "hex": "07",
+            "valid": true,
+            "text": "\u0007"
+        },
+        {
+            "name": "08",
+            "hex": "08",
+            "valid": true,
+            "text": "\b"
+        },
+        {
+            "name": "09",
+            "hex": "09",
+            "valid": true,
+            "text": "\t"
+        },
+        {
+            "name": "0a",
+            "hex": "0a",
+            "valid": true,
+            "text": "\n"
+        },
+        {
+            "name": "0b",
+            "hex": "0b",
+            "valid": true,
+            "text": "\u000b"
+        },
+        {
+            "name": "0c",
+            "hex": "0c",
+            "valid": true,
+            "text": "\f"
+        },
+        {
+            "name": "0d",
+            "hex": "0d",
+            "valid": true,
+            "text": "\r"
+        },
+        {
+            "name": "0e",
+            "hex": "0e",
+            "valid": true,
+            "text": "\u000e"
+        },
+        {
+            "name": "0f",
+            "hex": "0f",
+            "valid": true,
+            "text": "\u000f"
+        },
+        {
+            "name": "10",
+            "hex": "10",
+            "valid": true,
+            "text": "\u0010"
+        },
+        {
+            "name": "11",
+            "hex": "11",
+            "valid": true,
+            "text": "\u0011"
+        },
+        {
+            "name": "12",
+            "hex": "12",
+            "valid": true,
+            "text": "\u0012"
+        },
+        {
+            "name": "13",
+            "hex": "13",
+            "valid": true,
+            "text": "\u0013"
+        },
+        {
+            "name": "14",
+            "hex": "14",
+            "valid": true,
+            "text": "\u0014"
+        },
+        {
+            "name": "15",
+            "hex": "15",
+            "valid": true,
+            "text": "\u0015"
+        },
+        {
+            "name": "16",
+            "hex": "16",
+            "valid": true,
+            "text": "\u0016"
+        },
+        {
+            "name": "17",
+            "hex": "17",
+            "valid": true,
+            "text": "\u0017"
+        },
+        {
+            "name": "18",
+            "hex": "18",
+            "valid": true,
+            "text": "\u0018"
+        },
+        {
+            "name": "19",
+            "hex": "19",
+            "valid": true,
+            "text": "\u0019"
+        },
+        {
+            "name": "1a",
+            "hex": "1a",
+            "valid": true,
+            "text": "\u001a"
+        },
+        {
+            "name": "1b",
+            "hex": "1b",
+            "valid": true,
+            "text": "\u001b"
+        },
+        {
+            "name": "1c",
+            "hex": "1c",
+            "valid": true,
+            "text": "\u001c"
+        },
+        {
+            "name": "1d",
+            "hex": "1d",
+            "valid": true,
+            "text": "\u001d"
+        },
+        {
+            "name": "1e",
+            "hex": "1e",
+            "valid": true,
+            "text": "\u001e"
+        },
+        {
+            "name": "1f",
+            "hex": "1f",
+            "valid": true,
+            "text": "\u001f"
+        },
+        {
+            "name": "20",
+            "hex": "20",
+            "valid": true,
+            "text": " "
+        },
+        {
+            "name": "21",
+            "hex": "21",
+            "valid": true,
+            "text": "!"
+        },
+        {
+            "name": "22",
+            "hex": "22",
+            "valid": true,
+            "text": "\""
+        },
+        {
+            "name": "23",
+            "hex": "23",
+            "valid": true,
+            "text": "#"
+        },
+        {
+            "name": "24",
+            "hex": "24",
+            "valid": true,
+            "text": "$"
+        },
+        {
+            "name": "25",
+            "hex": "25",
+            "valid": true,
+            "text": "%"
+        },
+        {
+            "name": "26",
+            "hex": "26",
+            "valid": true,
+            "text": "&"
+        },
+        {
+            "name": "27",
+            "hex": "27",
+            "valid": true,
+            "text": "'"
+        },
+        {
+            "name": "28",
+            "hex": "28",
+            "valid": true,
+            "text": "("
+        },
+        {
+            "name": "29",
+            "hex": "29",
+            "valid": true,
+            "text": ")"
+        },
+        {
+            "name": "2a",
+            "hex": "2a",
+            "valid": true,
+            "text": "*"
+        },
+        {
+            "name": "2b",
+            "hex": "2b",
+            "valid": true,
+            "text": "+"
+        },
+        {
+            "name": "2c",
+            "hex": "2c",
+            "valid": true,
+            "text": ","
+        },
+        {
+            "name": "2d",
+            "hex": "2d",
+            "valid": true,
+            "text": "-"
+        },
+        {
+            "name": "2e",
+            "hex": "2e",
+            "valid": true,
+            "text": "."
+        },
+        {
+            "name": "2f",
+            "hex": "2f",
+            "valid": true,
+            "text": "/"
+        },
+        {
+            "name": "30",
+            "hex": "30",
+            "valid": true,
+            "text": "0"
+        },
+        {
+            "name": "31",
+            "hex": "31",
+            "valid": true,
+            "text": "1"
+        },
+        {
+            "name": "32",
+            "hex": "32",
+            "valid": true,
+            "text": "2"
+        },
+        {
+            "name": "33",
+            "hex": "33",
+            "valid": true,
+            "text": "3"
+        },
+        {
+            "name": "34",
+            "hex": "34",
+            "valid": true,
+            "text": "4"
+        },
+        {
+            "name": "35",
+            "hex": "35",
+            "valid": true,
+            "text": "5"
+        },
+        {
+            "name": "36",
+            "hex": "36",
+            "valid": true,
+            "text": "6"
+        },
+        {
+            "name": "37",
+            "hex": "37",
+            "valid": true,
+            "text": "7"
+        },
+        {
+            "name": "38",
+            "hex": "38",
+            "valid": true,
+            "text": "8"
+        },
+        {
+            "name": "39",
+            "hex": "39",
+            "valid": true,
+            "text": "9"
+        },
+        {
+            "name": "3a",
+            "hex": "3a",
+            "valid": true,
+            "text": ":"
+        },
+        {
+            "name": "3b",
+            "hex": "3b",
+            "valid": true,
+            "text": ";"
+        },
+        {
+            "name": "3c",
+            "hex": "3c",
+            "valid": true,
+            "text": "<"
+        },
+        {
+            "name": "3d",
+            "hex": "3d",
+            "valid": true,
+            "text": "="
+        },
+        {
+            "name": "3e",
+            "hex": "3e",
+            "valid": true,
+            "text": ">"
+        },
+        {
+            "name": "3f",
+            "hex": "3f",
+            "valid": true,
+            "text": "?"
+        },
+        {
+            "name": "40",
+            "hex": "40",
+            "valid": true,
+            "text": "@"
+        },
+        {
+            "name": "41",
+            "hex": "41",
+            "valid": true,
+            "text": "A"
+        },
+        {
+            "name": "42",
+            "hex": "42",
+            "valid": true,
+            "text": "B"
+        },
+        {
+            "name": "43",
+            "hex": "43",
+            "valid": true,
+            "text": "C"
+        },
+        {
+            "name": "44",
+            "hex": "44",
+            "valid": true,
+            "text": "D"
+        },
+        {
+            "name": "45",
+            "hex": "45",
+            "valid": true,
+            "text": "E"
+        },
+        {
+            "name": "46",
+            "hex": "46",
+            "valid": true,
+            "text": "F"
+        },
+        {
+            "name": "47",
+            "hex": "47",
+            "valid": true,
+            "text": "G"
+        },
+        {
+            "name": "48",
+            "hex": "48",
+            "valid": true,
+            "text": "H"
+        },
+        {
+            "name": "49",
+            "hex": "49",
+            "valid": true,
+            "text": "I"
+        },
+        {
+            "name": "4a",
+            "hex": "4a",
+            "valid": true,
+            "text": "J"
+        },
+        {
+            "name": "4b",
+            "hex": "4b",
+            "valid": true,
+            "text": "K"
+        },
+        {
+            "name": "4c",
+            "hex": "4c",
+            "valid": true,
+            "text": "L"
+        },
+        {
+            "name": "4d",
+            "hex": "4d",
+            "valid": true,
+            "text": "M"
+        },
+        {
+            "name": "4e",
+            "hex": "4e",
+            "valid": true,
+            "text": "N"
+        },
+        {
+            "name": "4f",
+            "hex": "4f",
+            "valid": true,
+            "text": "O"
+        },
+        {
+            "name": "50",
+            "hex": "50",
+            "valid": true,
+            "text": "P"
+        },
+        {
+            "name": "51",
+            "hex": "51",
+            "valid": true,
+            "text": "Q"
+        },
+        {
+            "name": "52",
+            "hex": "52",
+            "valid": true,
+            "text": "R"
+        },
+        {
+            "name": "53",
+            "hex": "53",
+            "valid": true,
+            "text": "S"
+        },
+        {
+            "name": "54",
+            "hex": "54",
+            "valid": true,
+            "text": "T"
+        },
+        {
+            "name": "55",
+            "hex": "55",
+            "valid": true,
+            "text": "U"
+        },
+        {
+            "name": "56",
+            "hex": "56",
+            "valid": true,
+            "text": "V"
+        },
+        {
+            "name": "57",
+            "hex": "57",
+            "valid": true,
+            "text": "W"
+        },
+        {
+            "name": "58",
+            "hex": "58",
+            "valid": true,
+            "text": "X"
+        },
+        {
+            "name": "59",
+            "hex": "59",
+            "valid": true,
+            "text": "Y"
+        },
+        {
+            "name": "5a",
+            "hex": "5a",
+            "valid": true,
+            "text": "Z"
+        },
+        {
+            "name": "5b",
+            "hex": "5b",
+            "valid": true,
+            "text": "["
+        },
+        {
+            "name": "5c",
+            "hex": "5c",
+            "valid": true,
+            "text": "\\"
+        },
+        {
+            "name": "5d",
+            "hex": "5d",
+            "valid": true,
+            "text": "]"
+        },
+        {
+            "name": "5e",
+            "hex": "5e",
+            "valid": true,
+            "text": "^"
+        },
+        {
+            "name": "5f",
+            "hex": "5f",
+            "valid": true,
+            "text": "_"
+        },
+        {
+            "name": "60",
+            "hex": "60",
+            "valid": true,
+            "text": "`"
+        },
+        {
+            "name": "61",
+            "hex": "61",
+            "valid": true,
+            "text": "a"
+        },
+        {
+            "name": "62",
+            "hex": "62",
+            "valid": true,
+            "text": "b"
+        },
+        {
+            "name": "63",
+            "hex": "63",
+            "valid": true,
+            "text": "c"
+        },
+        {
+            "name": "64",
+            "hex": "64",
+            "valid": true,
+            "text": "d"
+        },
+        {
+            "name": "65",
+            "hex": "65",
+            "valid": true,
+            "text": "e"
+        },
+        {
+            "name": "66",
+            "hex": "66",
+            "valid": true,
+            "text": "f"
+        },
+        {
+            "name": "67",
+            "hex": "67",
+            "valid": true,
+            "text": "g"
+        },
+        {
+            "name": "68",
+            "hex": "68",
+            "valid": true,
+            "text": "h"
+        },
+        {
+            "name": "69",
+            "hex": "69",
+            "valid": true,
+            "text": "i"
+        },
+        {
+            "name": "6a",
+            "hex": "6a",
+            "valid": true,
+            "text": "j"
+        },
+        {
+            "name": "6b",
+            "hex": "6b",
+            "valid": true,
+            "text": "k"
+        },
+        {
+            "name": "6c",
+            "hex": "6c",
+            "valid": true,
+            "text": "l"
+        },
+        {
+            "name": "6d",
+            "hex": "6d",
+            "valid": true,
+            "text": "m"
+        },
+        {
+            "name": "6e",
+            "hex": "6e",
+            "valid": true,
+            "text": "n"
+        },
+        {
+            "name": "6f",
+            "hex": "6f",
+            "valid": true,
+            "text": "o"
+        },
+        {
+            "name": "70",
+            "hex": "70",
+            "valid": true,
+            "text": "p"
+        },
+        {
+            "name": "71",
+            "hex": "71",
+            "valid": true,
+            "text": "q"
+        },
+        {
+            "name": "72",
+            "hex": "72",
+            "valid": true,
+            "text": "r"
+        },
+        {
+            "name": "73",
+            "hex": "73",
+            "valid": true,
+            "text": "s"
+        },
+        {
+            "name": "74",
+            "hex": "74",
+            "valid": true,
+            "text": "t"
+        },
+        {
+            "name": "75",
+            "hex": "75",
+            "valid": true,
+            "text": "u"
+        },
+        {
+            "name": "76",
+            "hex": "76",
+            "valid": true,
+            "text": "v"
+        },
+        {
+            "name": "77",
+            "hex": "77",
+            "valid": true,
+            "text": "w"
+        },
+        {
+            "name": "78",
+            "hex": "78",
+            "valid": true,
+            "text": "x"
+        },
+        {
+            "name": "79",
+            "hex": "79",
+            "valid": true,
+            "text": "y"
+        },
+        {
+            "name": "7a",
+            "hex": "7a",
+            "valid": true,
+            "text": "z"
+        },
+        {
+            "name": "7b",
+            "hex": "7b",
+            "valid": true,
+            "text": "{"
+        },
+        {
+            "name": "7c",
+            "hex": "7c",
+            "valid": true,
+            "text": "|"
+        },
+        {
+            "name": "7d",
+            "hex": "7d",
+            "valid": true,
+            "text": "}"
+        },
+        {
+            "name": "7e",
+            "hex": "7e",
+            "valid": true,
+            "text": "~"
+        },
+        {
+            "name": "7f",
+            "hex": "7f",
+            "valid": true,
+            "text": ""
+        },
+        {
+            "name": "81",
+            "hex": "81",
+            "valid": false
+        },
+        {
+            "name": "82",
+            "hex": "82",
+            "valid": false
+        },
+        {
+            "name": "83",
+            "hex": "83",
+            "valid": false
+        },
+        {
+            "name": "84",
+            "hex": "84",
+            "valid": false
+        },
+        {
+            "name": "85",
+            "hex": "85",
+            "valid": false
+        },
+        {
+            "name": "86",
+            "hex": "86",
+            "valid": false
+        },
+        {
+            "name": "87",
+            "hex": "87",
+            "valid": false
+        },
+        {
+            "name": "88",
+            "hex": "88",
+            "valid": false
+        },
+        {
+            "name": "89",
+            "hex": "89",
+            "valid": false
+        },
+        {
+            "name": "8a",
+            "hex": "8a",
+            "valid": false
+        },
+        {
+            "name": "8b",
+            "hex": "8b",
+            "valid": false
+        },
+        {
+            "name": "8c",
+            "hex": "8c",
+            "valid": false
+        },
+        {
+            "name": "8d",
+            "hex": "8d",
+            "valid": false
+        },
+        {
+            "name": "8e",
+            "hex": "8e",
+            "valid": false
+        },
+        {
+            "name": "8f",
+            "hex": "8f",
+            "valid": false
+        },
+        {
+            "name": "90",
+            "hex": "90",
+            "valid": false
+        },
+        {
+            "name": "91",
+            "hex": "91",
+            "valid": false
+        },
+        {
+            "name": "92",
+            "hex": "92",
+            "valid": false
+        },
+        {
+            "name": "93",
+            "hex": "93",
+            "valid": false
+        },
+        {
+            "name": "94",
+            "hex": "94",
+            "valid": false
+        },
+        {
+            "name": "95",
+            "hex": "95",
+            "valid": false
+        },
+        {
+            "name": "96",
+            "hex": "96",
+            "valid": false
+        },
+        {
+            "name": "97",
+            "hex": "97",
+            "valid": false
+        },
+        {
+            "name": "98",
+            "hex": "98",
+            "valid": false
+        },
+        {
+            "name": "99",
+            "hex": "99",
+            "valid": false
+        },
+        {
+            "name": "9a",
+            "hex": "9a",
+            "valid": false
+        },
+        {
+            "name": "9b",
+            "hex": "9b",
+            "valid": false
+        },
+        {
+            "name": "9c",
+            "hex": "9c",
+            "valid": false
+        },
+        {
+            "name": "9d",
+            "hex": "9d",
+            "valid": false
+        },
+        {
+            "name": "9e",
+            "hex": "9e",
+            "valid": false
+        },
+        {
+            "name": "9f",
+            "hex": "9f",
+            "valid": false
+        },
+        {
+            "name": "a0",
+            "hex": "a0",
+            "valid": false
+        },
+        {
+            "name": "a1",
+            "hex": "a1",
+            "valid": false
+        },
+        {
+            "name": "a2",
+            "hex": "a2",
+            "valid": false
+        },
+        {
+            "name": "a3",
+            "hex": "a3",
+            "valid": false
+        },
+        {
+            "name": "a4",
+            "hex": "a4",
+            "valid": false
+        },
+        {
+            "name": "a5",
+            "hex": "a5",
+            "valid": false
+        },
+        {
+            "name": "a6",
+            "hex": "a6",
+            "valid": false
+        },
+        {
+            "name": "a7",
+            "hex": "a7",
+            "valid": false
+        },
+        {
+            "name": "a8",
+            "hex": "a8",
+            "valid": false
+        },
+        {
+            "name": "a9",
+            "hex": "a9",
+            "valid": false
+        },
+        {
+            "name": "aa",
+            "hex": "aa",
+            "valid": false
+        },
+        {
+            "name": "ab",
+            "hex": "ab",
+            "valid": false
+        },
+        {
+            "name": "ac",
+            "hex": "ac",
+            "valid": false
+        },
+        {
+            "name": "ad",
+            "hex": "ad",
+            "valid": false
+        },
+        {
+            "name": "ae",
+            "hex": "ae",
+            "valid": false
+        },
+        {
+            "name": "af",
+            "hex": "af",
+            "valid": false
+        },
+        {
+            "name": "b0",
+            "hex": "b0",
+            "valid": false
+        },
+        {
+            "name": "b1",
+            "hex": "b1",
+            "valid": false
+        },
+        {
+            "name": "b2",
+            "hex": "b2",
+            "valid": false
+        },
+        {
+            "name": "b3",
+            "hex": "b3",
+            "valid": false
+        },
+        {
+            "name": "b4",
+            "hex": "b4",
+            "valid": false
+        },
+        {
+            "name": "b5",
+            "hex": "b5",
+            "valid": false
+        },
+        {
+            "name": "b6",
+            "hex": "b6",
+            "valid": false
+        },
+        {
+            "name": "b7",
+            "hex": "b7",
+            "valid": false
+        },
+        {
+            "name": "b8",
+            "hex": "b8",
+            "valid": false
+        },
+        {
+            "name": "b9",
+            "hex": "b9",
+            "valid": false
+        },
+        {
+            "name": "ba",
+            "hex": "ba",
+            "valid": false
+        },
+        {
+            "name": "bb",
+            "hex": "bb",
+            "valid": false
+        },
+        {
+            "name": "bc",
+            "hex": "bc",
+            "valid": false
+        },
+        {
+            "name": "bd",
+            "hex": "bd",
+            "valid": false
+        },
+        {
+            "name": "be",
+            "hex": "be",
+            "valid": false
+        },
+        {
+            "name": "bf",
+            "hex": "bf",
+            "valid": false
+        },
+        {
+            "name": "c0",
+            "hex": "c0",
+            "valid": false
+        },
+        {
+            "name": "c1",
+            "hex": "c1",
+            "valid": false
+        },
+        {
+            "name": "c3",
+            "hex": "c3",
+            "valid": false
+        },
+        {
+            "name": "c4",
+            "hex": "c4",
+            "valid": false
+        },
+        {
+            "name": "c5",
+            "hex": "c5",
+            "valid": false
+        },
+        {
+            "name": "c6",
+            "hex": "c6",
+            "valid": false
+        },
+        {
+            "name": "c7",
+            "hex": "c7",
+            "valid": false
+        },
+        {
+            "name": "c8",
+            "hex": "c8",
+            "valid": false
+        },
+        {
+            "name": "c9",
+            "hex": "c9",
+            "valid": false
+        },
+        {
+            "name": "ca",
+            "hex": "ca",
+            "valid": false
+        },
+        {
+            "name": "cb",
+            "hex": "cb",
+            "valid": false
+        },
+        {
+            "name": "cc",
+            "hex": "cc",
+            "valid": false
+        },
+        {
+            "name": "cd",
+            "hex": "cd",
+            "valid": false
+        },
+        {
+            "name": "ce",
+            "hex": "ce",
+            "valid": false
+        },
+        {
+            "name": "cf",
+            "hex": "cf",
+            "valid": false
+        },
+        {
+            "name": "d0",
+            "hex": "d0",
+            "valid": false
+        },
+        {
+            "name": "d1",
+            "hex": "d1",
+            "valid": false
+        },
+        {
+            "name": "d2",
+            "hex": "d2",
+            "valid": false
+        },
+        {
+            "name": "d3",
+            "hex": "d3",
+            "valid": false
+        },
+        {
+            "name": "d4",
+            "hex": "d4",
+            "valid": false
+        },
+        {
+            "name": "d5",
+            "hex": "d5",
+            "valid": false
+        },
+        {
+            "name": "d6",
+            "hex": "d6",
+            "valid": false
+        },
+        {
+            "name": "d7",
+            "hex": "d7",
+            "valid": false
+        },
+        {
+            "name": "d8",
+            "hex": "d8",
+            "valid": false
+        },
+        {
+            "name": "d9",
+            "hex": "d9",
+            "valid": false
+        },
+        {
+            "name": "da",
+            "hex": "da",
+            "valid": false
+        },
+        {
+            "name": "db",
+            "hex": "db",
+            "valid": false
+        },
+        {
+            "name": "dc",
+            "hex": "dc",
+            "valid": false
+        },
+        {
+            "name": "dd",
+            "hex": "dd",
+            "valid": false
+        },
+        {
+            "name": "de",
+            "hex": "de",
+            "valid": false
+        },
+        {
+            "name": "df",
+            "hex": "df",
+            "valid": false
+        },
+        {
+            "name": "e0",
+            "hex": "e0",
+            "valid": false
+        },
+        {
+            "name": "e1",
+            "hex": "e1",
+            "valid": false
+        },
+        {
+            "name": "e2",
+            "hex": "e2",
+            "valid": false
+        },
+        {
+            "name": "e3",
+            "hex": "e3",
+            "valid": false
+        },
+        {
+            "name": "e4",
+            "hex": "e4",
+            "valid": false
+        },
+        {
+            "name": "e5",
+            "hex": "e5",
+            "valid": false
+        },
+        {
+            "name": "e6",
+            "hex": "e6",
+            "valid": false
+        },
+        {
+            "name": "e7",
+            "hex": "e7",
+            "valid": false
+        },
+        {
+            "name": "e8",
+            "hex": "e8",
+            "valid": false
+        },
+        {
+            "name": "e9",
+            "hex": "e9",
+            "valid": false
+        },
+        {
+            "name": "ea",
+            "hex": "ea",
+            "valid": false
+        },
+        {
+            "name": "eb",
+            "hex": "eb",
+            "valid": false
+        },
+        {
+            "name": "ec",
+            "hex": "ec",
+            "valid": false
+        },
+        {
+            "name": "ed",
+            "hex": "ed",
+            "valid": false
+        },
+        {
+            "name": "ee",
+            "hex": "ee",
+            "valid": false
+        },
+        {
+            "name": "ef",
+            "hex": "ef",
+            "valid": false
+        },
+        {
+            "name": "f0",
+            "hex": "f0",
+            "valid": false
+        },
+        {
+            "name": "f1",
+            "hex": "f1",
+            "valid": false
+        },
+        {
+            "name": "f2",
+            "hex": "f2",
+            "valid": false
+        },
+        {
+            "name": "f3",
+            "hex": "f3",
+            "valid": false
+        },
+        {
+            "name": "f4",
+            "hex": "f4",
+            "valid": false
+        },
+        {
+            "name": "f5",
+            "hex": "f5",
+            "valid": false
+        },
+        {
+            "name": "f6",
+            "hex": "f6",
+            "valid": false
+        },
+        {
+            "name": "f7",
+            "hex": "f7",
+            "valid": false
+        },
+        {
+            "name": "f8",
+            "hex": "f8",
+            "valid": false
+        },
+        {
+            "name": "f9",
+            "hex": "f9",
+            "valid": false
+        },
+        {
+            "name": "fa",
+            "hex": "fa",
+            "valid": false
+        },
+        {
+            "name": "fb",
+            "hex": "fb",
+            "valid": false
+        },
+        {
+            "name": "fc",
+            "hex": "fc",
+            "valid": false
+        },
+        {
+            "name": "fd",
+            "hex": "fd",
+            "valid": false
+        },
+        {
+            "name": "fe",
+            "hex": "fe",
+            "valid": false
+        },
+        {
+            "name": "ff",
+            "hex": "ff",
+            "valid": false
+        },
+        {
+            "name": "edc09fecbff4",
+            "hex": "edc09fecbff4",
+            "valid": false
+        },
+        {
+            "name": "e17f",
+            "hex": "e17f",
+            "valid": false
+        },
+        {
+            "name": "ee90e0f18f",
+            "hex": "ee90e0f18f",
+            "valid": false
+        },
+        {
+            "name": "00df9f",
+            "hex": "00df9f",
+            "valid": true,
+            "text": "\u0000ߟ"
+        },
+        {
+            "name": "f490c07f9f",
+            "hex": "f490c07f9f",
+            "valid": false
+        },
+        {
+            "name": "c2ffeec0",
+            "hex": "c2ffeec0",
+            "valid": false
+        },
+        {
+            "name": "f17fbf8ff4f4",
+            "hex": "f17fbf8ff4f4",
+            "valid": false
+        },
+        {
+            "name": "a0f1ef",
+            "hex": "a0f1ef",
+            "valid": false
+        },
+        {
+            "name": "7f00ffed00",
+            "hex": "7f00ffed00",
+            "valid": false
+        },
+        {
+            "name": "908fe07f",
+            "hex": "908fe07f",
+            "valid": false
+        },
+        {
+            "name": "417f",
+            "hex": "417f",
+            "valid": true,
+            "text": "A"
+        },
+        {
+            "name": "e1c0",
+            "hex": "e1c0",
+            "valid": false
+        },
+        {
+            "name": "80efe0",
+            "hex": "80efe0",
+            "valid": false
+        },
+        {
+            "name": "eef0ecc0f1",
+            "hex": "eef0ecc0f1",
+            "valid": false
+        },
+        {
+            "name": "c0ed",
+            "hex": "c0ed",
+            "valid": false
+        },
+        {
+            "name": "ecf4",
+            "hex": "ecf4",
+            "valid": false
+        },
+        {
+            "name": "c2ee9f0000ee",
+            "hex": "c2ee9f0000ee",
+            "valid": false
+        },
+        {
+            "name": "f0f1edc1",
+            "hex": "f0f1edc1",
+            "valid": false
+        },
+        {
+            "name": "a08080",
+            "hex": "a08080",
+            "valid": false
+        },
+        {
+            "name": "bfedefc100",
+            "hex": "bfedefc100",
+            "valid": false
+        },
+        {
+            "name": "41ee",
+            "hex": "41ee",
+            "valid": false
+        },
+        {
+            "name": "00f4c2e0bfef",
+            "hex": "00f4c2e0bfef",
+            "valid": false
+        },
+        {
+            "name": "ff41",
+            "hex": "ff41",
+            "valid": false
+        },
+        {
+            "name": "e1c2c1bfbfbf",
+            "hex": "e1c2c1bfbfbf",
+            "valid": false
+        },
+        {
+            "name": "c1e1f3907fdf",
+            "hex": "c1e1f3907fdf",
+            "valid": false
+        },
+        {
+            "name": "41ed",
+            "hex": "41ed",
+            "valid": false
+        },
+        {
+            "name": "fff3f38f",
+            "hex": "fff3f38f",
+            "valid": false
+        },
+        {
+            "name": "eef341809fef",
+            "hex": "eef341809fef",
+            "valid": false
+        },
+        {
+            "name": "f59fbfeff1df",
+            "hex": "f59fbfeff1df",
+            "valid": false
+        },
+        {
+            "name": "edc07fdfec",
+            "hex": "edc07fdfec",
+            "valid": false
+        },
+        {
+            "name": "8fee",
+            "hex": "8fee",
+            "valid": false
+        },
+        {
+            "name": "e07f90",
+            "hex": "e07f90",
+            "valid": false
+        },
+        {
+            "name": "90e1ec9000",
+            "hex": "90e1ec9000",
+            "valid": false
+        },
+        {
+            "name": "efe0c2",
+            "hex": "efe0c2",
+            "valid": false
+        },
+        {
+            "name": "e18fe1",
+            "hex": "e18fe1",
+            "valid": false
+        },
+        {
+            "name": "ef00",
+            "hex": "ef00",
+            "valid": false
+        },
+        {
+            "name": "f4c200",
+            "hex": "f4c200",
+            "valid": false
+        },
+        {
+            "name": "f1c27fc2f4",
+            "hex": "f1c27fc2f4",
+            "valid": false
+        },
+        {
+            "name": "e1a07ff0",
+            "hex": "e1a07ff0",
+            "valid": false
+        },
+        {
+            "name": "eedfdfc2c2",
+            "hex": "eedfdfc2c2",
+            "valid": false
+        },
+        {
+            "name": "a0e1e1dfc27f",
+            "hex": "a0e1e1dfc27f",
+            "valid": false
+        },
+        {
+            "name": "f4c0a09f8f",
+            "hex": "f4c0a09f8f",
+            "valid": false
+        },
+        {
+            "name": "a0a0bf",
+            "hex": "a0a0bf",
+            "valid": false
+        },
+        {
+            "name": "df90a0",
+            "hex": "df90a0",
+            "valid": false
+        },
+        {
+            "name": "41ffa041e0c2",
+            "hex": "41ffa041e0c2",
+            "valid": false
+        },
+        {
+            "name": "c2f0c241",
+            "hex": "c2f0c241",
+            "valid": false
+        },
+        {
+            "name": "ecc290f0c18f",
+            "hex": "ecc290f0c18f",
+            "valid": false
+        },
+        {
+            "name": "90bff341f4",
+            "hex": "90bff341f4",
+            "valid": false
+        },
+        {
+            "name": "9fef90",
+            "hex": "9fef90",
+            "valid": false
+        },
+        {
+            "name": "c0f541ffa0a0",
+            "hex": "c0f541ffa0a0",
+            "valid": false
+        },
+        {
+            "name": "c28fdfc0f3",
+            "hex": "c28fdfc0f3",
+            "valid": false
+        },
+        {
+            "name": "41ef80e1",
+            "hex": "41ef80e1",
+            "valid": false
+        },
+        {
+            "name": "efed",
+            "hex": "efed",
+            "valid": false
+        },
+        {
+            "name": "f3c29f",
+            "hex": "f3c29f",
+            "valid": false
+        },
+        {
+            "name": "ec7fbf",
+            "hex": "ec7fbf",
+            "valid": false
+        },
+        {
+            "name": "c2c0c0f3",
+            "hex": "c2c0c0f3",
+            "valid": false
+        },
+        {
+            "name": "f19f8f",
+            "hex": "f19f8f",
+            "valid": false
+        },
+        {
+            "name": "8f90",
+            "hex": "8f90",
+            "valid": false
+        },
+        {
+            "name": "ef80f0",
+            "hex": "ef80f0",
+            "valid": false
+        },
+        {
+            "name": "9fec8ff38fbf",
+            "hex": "9fec8ff38fbf",
+            "valid": false
+        },
+        {
+            "name": "f1c200",
+            "hex": "f1c200",
+            "valid": false
+        },
+        {
+            "name": "dfdf",
+            "hex": "dfdf",
+            "valid": false
+        },
+        {
+            "name": "7fee9f807f",
+            "hex": "7fee9f807f",
+            "valid": true,
+            "text": ""
+        },
+        {
+            "name": "ed0080",
+            "hex": "ed0080",
+            "valid": false
+        },
+        {
+            "name": "c2eec2ffeebf",
+            "hex": "c2eec2ffeebf",
+            "valid": false
+        },
+        {
+            "name": "ec8ff0",
+            "hex": "ec8ff0",
+            "valid": false
+        },
+        {
+            "name": "f49f8000",
+            "hex": "f49f8000",
+            "valid": false
+        },
+        {
+            "name": "edc1f0c2",
+            "hex": "edc1f0c2",
+            "valid": false
+        },
+        {
+            "name": "e1ecdfc1f0f3",
+            "hex": "e1ecdfc1f0f3",
+            "valid": false
+        },
+        {
+            "name": "00e1f5ee41",
+            "hex": "00e1f5ee41",
+            "valid": false
+        },
+        {
+            "name": "c0ef",
+            "hex": "c0ef",
+            "valid": false
+        },
+        {
+            "name": "c080c2f0f1",
+            "hex": "c080c2f0f1",
+            "valid": false
+        },
+        {
+            "name": "dff541",
+            "hex": "dff541",
+            "valid": false
+        },
+        {
+            "name": "f3f5ed",
+            "hex": "f3f5ed",
+            "valid": false
+        },
+        {
+            "name": "ffee80ec",
+            "hex": "ffee80ec",
+            "valid": false
+        },
+        {
+            "name": "f1edf0c1",
+            "hex": "f1edf0c1",
+            "valid": false
+        },
+        {
+            "name": "c19f8fe1",
+            "hex": "c19f8fe1",
+            "valid": false
+        },
+        {
+            "name": "c141ff",
+            "hex": "c141ff",
+            "valid": false
+        },
+        {
+            "name": "ec41",
+            "hex": "ec41",
+            "valid": false
+        },
+        {
+            "name": "bfc1f1",
+            "hex": "bfc1f1",
+            "valid": false
+        },
+        {
+            "name": "f0c2bfbf",
+            "hex": "f0c2bfbf",
+            "valid": false
+        },
+        {
+            "name": "f4e0e0ec",
+            "hex": "f4e0e0ec",
+            "valid": false
+        },
+        {
+            "name": "edef",
+            "hex": "edef",
+            "valid": false
+        },
+        {
+            "name": "c0bfec",
+            "hex": "c0bfec",
+            "valid": false
+        },
+        {
+            "name": "bfc1ff",
+            "hex": "bfc1ff",
+            "valid": false
+        },
+        {
+            "name": "df8f",
+            "hex": "df8f",
+            "valid": true,
+            "text": "ߏ"
+        },
+        {
+            "name": "ece1c1",
+            "hex": "ece1c1",
+            "valid": false
+        },
+        {
+            "name": "9fc07f8041",
+            "hex": "9fc07f8041",
+            "valid": false
+        },
+        {
+            "name": "ef7f",
+            "hex": "ef7f",
+            "valid": false
+        },
+        {
+            "name": "fff5bf8fc0",
+            "hex": "fff5bf8fc0",
+            "valid": false
+        },
+        {
+            "name": "ffc1f3",
+            "hex": "ffc1f3",
+            "valid": false
+        },
+        {
+            "name": "f5907fc1f0",
+            "hex": "f5907fc1f0",
+            "valid": false
+        },
+        {
+            "name": "eceff0ee",
+            "hex": "eceff0ee",
+            "valid": false
+        },
+        {
+            "name": "dff100e0",
+            "hex": "dff100e0",
+            "valid": false
+        },
+        {
+            "name": "a041efef8f",
+            "hex": "a041efef8f",
+            "valid": false
+        },
+        {
+            "name": "f18fecc2c2c1",
+            "hex": "f18fecc2c2c1",
+            "valid": false
+        },
+        {
+            "name": "8f7fec",
+            "hex": "8f7fec",
+            "valid": false
+        },
+        {
+            "name": "907f",
+            "hex": "907f",
+            "valid": false
+        },
+        {
+            "name": "0080dfbfdf",
+            "hex": "0080dfbfdf",
+            "valid": false
+        },
+        {
+            "name": "edf1908f",
+            "hex": "edf1908f",
+            "valid": false
+        },
+        {
+            "name": "7fe041c1",
+            "hex": "7fe041c1",
+            "valid": false
+        },
+        {
+            "name": "f4f141e0c1",
+            "hex": "f4f141e0c1",
+            "valid": false
+        },
+        {
+            "name": "f4c200e1f4",
+            "hex": "f4c200e1f4",
+            "valid": false
+        },
+        {
+            "name": "a07fbff1bf80",
+            "hex": "a07fbff1bf80",
+            "valid": false
+        },
+        {
+            "name": "9000ed7f8fe1",
+            "hex": "9000ed7f8fe1",
+            "valid": false
+        },
+        {
+            "name": "ee808fa0",
+            "hex": "ee808fa0",
+            "valid": false
+        },
+        {
+            "name": "90ecfff1e1e1",
+            "hex": "90ecfff1e1e1",
+            "valid": false
+        },
+        {
+            "name": "a0f5ee7fec",
+            "hex": "a0f5ee7fec",
+            "valid": false
+        },
+        {
+            "name": "ffedc1e1e1",
+            "hex": "ffedc1e1e1",
+            "valid": false
+        },
+        {
+            "name": "a0ededc0df",
+            "hex": "a0ededc0df",
+            "valid": false
+        },
+        {
+            "name": "f48fa0f5f0",
+            "hex": "f48fa0f5f0",
+            "valid": false
+        },
+        {
+            "name": "f3e1",
+            "hex": "f3e1",
+            "valid": false
+        },
+        {
+            "name": "c000eef0",
+            "hex": "c000eef0",
+            "valid": false
+        },
+        {
+            "name": "f4f4f08f",
+            "hex": "f4f4f08f",
+            "valid": false
+        },
+        {
+            "name": "9f80",
+            "hex": "9f80",
+            "valid": false
+        },
+        {
+            "name": "9fe1",
+            "hex": "9fe1",
+            "valid": false
+        },
+        {
+            "name": "c20080c0a0ef",
+            "hex": "c20080c0a0ef",
+            "valid": false
+        },
+        {
+            "name": "c1ec7f",
+            "hex": "c1ec7f",
+            "valid": false
+        },
+        {
+            "name": "f4f57fed",
+            "hex": "f4f57fed",
+            "valid": false
+        },
+        {
+            "name": "e08fe0f5",
+            "hex": "e08fe0f5",
+            "valid": false
+        },
+        {
+            "name": "f5e09f",
+            "hex": "f5e09f",
+            "valid": false
+        },
+        {
+            "name": "ff909f8ff5",
+            "hex": "ff909f8ff5",
+            "valid": false
+        },
+        {
+            "name": "e08fe18fee41",
+            "hex": "e08fe18fee41",
+            "valid": false
+        },
+        {
+            "name": "efc1dfef80",
+            "hex": "efc1dfef80",
+            "valid": false
+        },
+        {
+            "name": "908fa0",
+            "hex": "908fa0",
+            "valid": false
+        },
+        {
+            "name": "f3f37f",
+            "hex": "f3f37f",
+            "valid": false
+        },
+        {
+            "name": "418f41c1",
+            "hex": "418f41c1",
+            "valid": false
+        },
+        {
+            "name": "e1c080",
+            "hex": "e1c080",
+            "valid": false
+        },
+        {
+            "name": "f3c141ee",
+            "hex": "f3c141ee",
+            "valid": false
+        },
+        {
+            "name": "f0f5dfee41",
+            "hex": "f0f5dfee41",
+            "valid": false
+        },
+        {
+            "name": "c0e0c1",
+            "hex": "c0e0c1",
+            "valid": false
+        },
+        {
+            "name": "f59f",
+            "hex": "f59f",
+            "valid": false
+        },
+        {
+            "name": "e1ffed",
+            "hex": "e1ffed",
+            "valid": false
+        },
+        {
+            "name": "8f90a041f1",
+            "hex": "8f90a041f1",
+            "valid": false
+        },
+        {
+            "name": "8f0080",
+            "hex": "8f0080",
+            "valid": false
+        },
+        {
+            "name": "c1f090f4",
+            "hex": "c1f090f4",
+            "valid": false
+        },
+        {
+            "name": "41efe1c2c2bf",
+            "hex": "41efe1c2c2bf",
+            "valid": false
+        },
+        {
+            "name": "f1f1",
+            "hex": "f1f1",
+            "valid": false
+        },
+        {
+            "name": "0000c0e0c1",
+            "hex": "0000c0e0c1",
+            "valid": false
+        },
+        {
+            "name": "bf7fed",
+            "hex": "bf7fed",
+            "valid": false
+        },
+        {
+            "name": "f5f4ffe190",
+            "hex": "f5f4ffe190",
+            "valid": false
+        },
+        {
+            "name": "a0eea0ee",
+            "hex": "a0eea0ee",
+            "valid": false
+        },
+        {
+            "name": "ee7f9f90eec1",
+            "hex": "ee7f9f90eec1",
+            "valid": false
+        },
+        {
+            "name": "c1f590f5df",
+            "hex": "c1f590f5df",
+            "valid": false
+        },
+        {
+            "name": "dff4bf",
+            "hex": "dff4bf",
+            "valid": false
+        },
+        {
+            "name": "80e0ecf3c1",
+            "hex": "80e0ecf3c1",
+            "valid": false
+        },
+        {
+            "name": "00df90e1",
+            "hex": "00df90e1",
+            "valid": false
+        },
+        {
+            "name": "41909fe17f",
+            "hex": "41909fe17f",
+            "valid": false
+        },
+        {
+            "name": "9feceefff0f5",
+            "hex": "9feceefff0f5",
+            "valid": false
+        },
+        {
+            "name": "7fe0",
+            "hex": "7fe0",
+            "valid": false
+        },
+        {
+            "name": "f0edbf41c280",
+            "hex": "f0edbf41c280",
+            "valid": false
+        },
+        {
+            "name": "80f4c07fe1",
+            "hex": "80f4c07fe1",
+            "valid": false
+        },
+        {
+            "name": "f080",
+            "hex": "f080",
+            "valid": false
+        },
+        {
+            "name": "7fee",
+            "hex": "7fee",
+            "valid": false
+        },
+        {
+            "name": "c090",
+            "hex": "c090",
+            "valid": false
+        },
+        {
+            "name": "f5eef0",
+            "hex": "f5eef0",
+            "valid": false
+        },
+        {
+            "name": "dff3ec9ff1",
+            "hex": "dff3ec9ff1",
+            "valid": false
+        },
+        {
+            "name": "edefc1eeee",
+            "hex": "edefc1eeee",
+            "valid": false
+        },
+        {
+            "name": "edc2efed90",
+            "hex": "edc2efed90",
+            "valid": false
+        },
+        {
+            "name": "c2ecf19080a0",
+            "hex": "c2ecf19080a0",
+            "valid": false
+        },
+        {
+            "name": "bfdff18ff4e1",
+            "hex": "bfdff18ff4e1",
+            "valid": false
+        },
+        {
+            "name": "edefc100",
+            "hex": "edefc100",
+            "valid": false
+        },
+        {
+            "name": "f5f3c2bf",
+            "hex": "f5f3c2bf",
+            "valid": false
+        },
+        {
+            "name": "90bf",
+            "hex": "90bf",
+            "valid": false
+        },
+        {
+            "name": "80e0",
+            "hex": "80e0",
+            "valid": false
+        },
+        {
+            "name": "eef090",
+            "hex": "eef090",
+            "valid": false
+        },
+        {
+            "name": "c0f3",
+            "hex": "c0f3",
+            "valid": false
+        },
+        {
+            "name": "ed8fdff3c2",
+            "hex": "ed8fdff3c2",
+            "valid": false
+        },
+        {
+            "name": "f100e1f0ecbf",
+            "hex": "f100e1f0ecbf",
+            "valid": false
+        },
+        {
+            "name": "ffc0eef3",
+            "hex": "ffc0eef3",
+            "valid": false
+        },
+        {
+            "name": "f5ecf0",
+            "hex": "f5ecf0",
+            "valid": false
+        },
+        {
+            "name": "e1ec",
+            "hex": "e1ec",
+            "valid": false
+        },
+        {
+            "name": "c1f3c1",
+            "hex": "c1f3c1",
+            "valid": false
+        },
+        {
+            "name": "c29fe1f3",
+            "hex": "c29fe1f3",
+            "valid": false
+        },
+        {
+            "name": "eeffed80",
+            "hex": "eeffed80",
+            "valid": false
+        },
+        {
+            "name": "eec08feef090",
+            "hex": "eec08feef090",
+            "valid": false
+        },
+        {
+            "name": "7f9fe0",
+            "hex": "7f9fe0",
+            "valid": false
+        },
+        {
+            "name": "e1e1ef907f",
+            "hex": "e1e1ef907f",
+            "valid": false
+        },
+        {
+            "name": "c0ff9fffbf",
+            "hex": "c0ff9fffbf",
+            "valid": false
+        },
+        {
+            "name": "7fa0",
+            "hex": "7fa0",
+            "valid": false
+        },
+        {
+            "name": "f58fc0",
+            "hex": "f58fc0",
+            "valid": false
+        },
+        {
+            "name": "80bf41f3",
+            "hex": "80bf41f3",
+            "valid": false
+        },
+        {
+            "name": "f4efedc080",
+            "hex": "f4efedc080",
+            "valid": false
+        },
+        {
+            "name": "e1e0a0",
+            "hex": "e1e0a0",
+            "valid": false
+        },
+        {
+            "name": "8ff4f0f1ff",
+            "hex": "8ff4f0f1ff",
+            "valid": false
+        },
+        {
+            "name": "41a0",
+            "hex": "41a0",
+            "valid": false
+        },
+        {
+            "name": "8ff0",
+            "hex": "8ff0",
+            "valid": false
+        },
+        {
+            "name": "9fa07f7ff1",
+            "hex": "9fa07f7ff1",
+            "valid": false
+        },
+        {
+            "name": "f47ff59ff0ee",
+            "hex": "f47ff59ff0ee",
+            "valid": false
+        },
+        {
+            "name": "c0f5edc2c2f4",
+            "hex": "c0f5edc2c2f4",
+            "valid": false
+        },
+        {
+            "name": "eec200c09f",
+            "hex": "eec200c09f",
+            "valid": false
+        },
+        {
+            "name": "a0c2ff",
+            "hex": "a0c2ff",
+            "valid": false
+        },
+        {
+            "name": "90c0ed",
+            "hex": "90c0ed",
+            "valid": false
+        },
+        {
+            "name": "e1f5",
+            "hex": "e1f5",
+            "valid": false
+        },
+        {
+            "name": "c09fbfc200",
+            "hex": "c09fbfc200",
+            "valid": false
+        },
+        {
+            "name": "9fa0eeec",
+            "hex": "9fa0eeec",
+            "valid": false
+        },
+        {
+            "name": "bff4ffec9f",
+            "hex": "bff4ffec9f",
+            "valid": false
+        },
+        {
+            "name": "c19f8ff3",
+            "hex": "c19f8ff3",
+            "valid": false
+        },
+        {
+            "name": "eec2",
+            "hex": "eec2",
+            "valid": false
+        },
+        {
+            "name": "f5f0a0ec",
+            "hex": "f5f0a0ec",
+            "valid": false
+        },
+        {
+            "name": "90e1e1c2",
+            "hex": "90e1e1c2",
+            "valid": false
+        },
+        {
+            "name": "c0efeff3df",
+            "hex": "c0efeff3df",
+            "valid": false
+        },
+        {
+            "name": "80a07f",
+            "hex": "80a07f",
+            "valid": false
+        },
+        {
+            "name": "e1f5c0eeee41",
+            "hex": "e1f5c0eeee41",
+            "valid": false
+        },
+        {
+            "name": "7f0090c0",
+            "hex": "7f0090c0",
+            "valid": false
+        },
+        {
+            "name": "c2df7ff1f1c2",
+            "hex": "c2df7ff1f1c2",
+            "valid": false
+        },
+        {
+            "name": "41fff47f9f",
+            "hex": "41fff47f9f",
+            "valid": false
+        },
+        {
+            "name": "a0f1ed7ff5f0",
+            "hex": "a0f1ed7ff5f0",
+            "valid": false
+        },
+        {
+            "name": "c180c2f1007f",
+            "hex": "c180c2f1007f",
+            "valid": false
+        },
+        {
+            "name": "ff8f",
+            "hex": "ff8f",
+            "valid": false
+        },
+        {
+            "name": "f4f0f441",
+            "hex": "f4f0f441",
+            "valid": false
+        },
+        {
+            "name": "c0efe1c0ef90",
+            "hex": "c0efe1c0ef90",
+            "valid": false
+        },
+        {
+            "name": "00a0ec908fc0",
+            "hex": "00a0ec908fc0",
+            "valid": false
+        },
+        {
+            "name": "e0ed",
+            "hex": "e0ed",
+            "valid": false
+        },
+        {
+            "name": "007f90",
+            "hex": "007f90",
+            "valid": false
+        }
+    ]
+}

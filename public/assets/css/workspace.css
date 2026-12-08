@@ -1,0 +1,6001 @@
+/*
+ * POTVMS workspace page styles: page-specific compositions for the role workspaces, layered
+ * after app.css (whose §25 workspace primitives — .dash, .focus-panel, .kpi-row, .queue-list,
+ * .activity-feed, .meter-list, .record-hero, .timeline-rail — come first; never redefine them
+ * here). Tokens only; no gradients; no literal colours.
+ *
+ * Each area owns exactly one section below and prefixes its classes (ws-admin-*, ws-ll-*,
+ * ws-tn-*, ws-inst-*, ws-zrp-*, ws-rpt-*, ws-audit-*, ws-hh-*, ws-an-*, ws-lk-*, ws-hp-*). Edit only inside your own
+ * section.
+ */
+
+/* ==== §A Admin (ws-admin-*) ============================================================= */
+
+/* ---- Dashboard: the platform's pulse, a calendar band across the page ------------------------ */
+/* The 26-week calendar draws 14px days on a 16px pitch (446px), sized for a card. Across the full-width
+   band it is drawn larger: half as large again from 900px (21px days on a 24px pitch, 669px, every edge
+   on a whole pixel), a quarter larger from 780px (557px). The page's one signature visual then reads from
+   across the room, with its takeaway (busiest day, daily average, days with none) as a column of large
+   figures closing the band on the right, under the chart's total. zoom scales the drawing and its hit
+   layer together (hover and keyboard readouts measure the scaled cells); the labels inside are set at the
+   inverse scale, so they still read at the chart's 12px. Narrower bands keep the chart's own layout
+   (figures beside the 446px grid, or under it below 700px). */
+@container chart-body (min-width: 780px) {
+    .ws-admin-pulse .chart-cal {
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s-7);
+    }
+
+    .ws-admin-pulse .chart-cal-main {
+        gap: var(--s-4);
+    }
+
+    .ws-admin-pulse .chart-cal-plot {
+        --ws-admin-cal-zoom: 1.25;
+        zoom: var(--ws-admin-cal-zoom);
+    }
+
+    .ws-admin-pulse .chart-cal-plot text {
+        font-size: calc(var(--fs-micro) / var(--ws-admin-cal-zoom));
+    }
+
+    .ws-admin-pulse .chart-cal-facts {
+        flex: 0 1 280px;
+        gap: var(--s-5);
+        min-width: 176px;
+        max-width: 280px;
+    }
+
+    .ws-admin-pulse .chart-cal-facts > div {
+        gap: var(--s-1);
+        padding-left: var(--s-5);
+    }
+
+    .ws-admin-pulse .chart-cal-facts dd {
+        font-size: var(--fs-h3);
+    }
+}
+
+@container chart-body (min-width: 900px) {
+    .ws-admin-pulse .chart-cal-plot {
+        --ws-admin-cal-zoom: 1.5;
+    }
+}
+
+/* The dashboard's closing 4 + 4 + 4 row turns 3 + 3 on tablets: its third block takes the row rather
+   than sitting alone at half width. */
+@media (max-width: 1119px) {
+    .dash > .ws-admin-row-end {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---- Dashboard: activity feed extras --------------------------------------------------------- */
+/* "3 times": identical events in a row, shown once. */
+.ws-admin-times {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--text-body);
+    font-size: 0.75rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+/* A short feed ends with a quiet line, so its column never reads as unfinished. */
+.ws-admin-feed-end {
+    margin: var(--s-4) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+/* A turnaround measure with nothing to measure yet (a plain line in the meter stack). */
+.ws-admin-meter-empty {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-admin-meter-empty strong {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+/* How a card's figures are measured, under them (the turnaround card). */
+.ws-admin-card-note {
+    margin: var(--s-4) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+/* ---- System health: a count in the meter stack (backups kept), set like a meter without a bar -- */
+.ws-admin-capstat {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+}
+
+.ws-admin-capstat-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin: 0;
+}
+
+.ws-admin-capstat-label {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-admin-capstat-value {
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: proportional-nums;
+}
+
+.ws-admin-capstat-hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    line-height: 1.5;
+}
+
+/* Two blocks sharing one dashboard cell (a chart panel above a card): the stack takes the row's height
+   and its lower card the rest of it, so two stacks side by side end on one baseline. */
+.ws-admin-stack {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--s-5);
+    align-content: start;
+}
+
+.dash > .ws-admin-stack {
+    align-self: stretch;
+}
+
+.ws-admin-stack > * {
+    min-width: 0;
+    margin: 0;
+}
+
+/* ---- System health: the scheduled jobs, each job's name over its purpose, then its last run ---- */
+.ws-admin-job-name {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-admin-jobs .ws-admin-cell-sub {
+    max-width: 64ch;
+    font-weight: var(--fw-regular);
+}
+
+.ws-admin-jobs:not(.table-stack) td:last-child {
+    width: 34%;
+}
+
+/* The outcome and when it was: "[Success] 12 minutes ago". */
+.ws-admin-run {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+/* ---- Settings: limits in cards, compact number fields with a unit, one sticky save bar -------- */
+/* The limits' history, once under the heading: when the last change was, or that none ever was. */
+.ws-admin-set-history {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin: var(--s-3) 0 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.ws-admin-set-history .icon {
+    flex: none;
+    margin-top: 1px;
+    color: var(--text-muted);
+}
+
+/* A limit an administrator changed says so in ink; one never changed says nothing (the line above does). */
+.ws-admin-set-changed {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-admin-set-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+}
+
+.ws-admin-set-head > div {
+    min-width: 0;
+}
+
+.ws-admin-set-head h2 {
+    margin: 0 0 var(--s-1);
+    font-size: var(--fs-h4);
+    letter-spacing: -0.01em;
+}
+
+.ws-admin-set-head p {
+    margin: 0;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.ws-admin-set-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--chip);
+    color: var(--ink);
+}
+
+.ws-admin-set-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+    gap: var(--s-5) var(--s-5);
+}
+
+.ws-admin-set-field {
+    min-width: 0;
+    margin: 0;
+}
+
+/* A short number field with its unit beside it: "[ 90 ] days". */
+.ws-admin-num {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.ws-admin-num input[type="number"] {
+    flex: none;
+    width: 104px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-admin-unit {
+    padding: 4px 12px;
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    line-height: 20px;
+}
+
+/* The ratings card across the page: its one limit beside the fixed criteria. */
+@container block (min-width: 720px) {
+    .ws-admin-set-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        gap: var(--s-6);
+        align-items: start;
+    }
+
+    .ws-admin-set-split > .ws-admin-set-note {
+        margin-top: 0;
+        padding-top: 0;
+        padding-left: var(--s-6);
+        border-top: 0;
+        border-left: 1px solid var(--line);
+    }
+}
+
+/* The fixed rating criteria under (or beside) the retention limit. */
+.ws-admin-set-note {
+    margin-top: var(--s-5);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.ws-admin-set-note h3 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0;
+}
+
+.ws-admin-set-note p {
+    margin: var(--s-3) 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.ws-admin-criteria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-admin-criteria li {
+    padding: 4px 12px;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    line-height: 20px;
+}
+
+/* The purposes table: the label input fills its column (on desktop, never narrower than a label
+   needs); the switch column stays narrow. */
+.ws-admin-purposes:not(.table-stack) td .field input {
+    min-width: 200px;
+}
+
+.ws-admin-purposes th:last-child,
+.ws-admin-purposes td:last-child {
+    width: 1%;
+    white-space: nowrap;
+}
+
+/* Stacked on a phone: the label field takes the card's full width under its heading, instead of
+   the narrow value column beside it. */
+.ws-admin-purposes.table-stack tbody tr > td:has(.field) {
+    padding-left: 0;
+}
+
+.ws-admin-purposes.table-stack tbody tr > td:has(.field)::before {
+    float: none;
+    display: block;
+    width: auto;
+    margin: 0 0 var(--s-1);
+}
+
+.ws-admin-purposes.table-stack td:last-child {
+    width: auto;
+}
+
+/* An on/off switch over a real checkbox (role="switch"): ink when on, a hairline track when off. */
+.ws-admin-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.ws-admin-switch input[type="checkbox"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 44px;
+    height: 24px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.ws-admin-switch-track {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 24px;
+    border-radius: var(--r-pill);
+    background: var(--line-strong);
+    transition: background-color var(--dur-fast) var(--ease);
+}
+
+.ws-admin-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--r-circle);
+    background: var(--paper);
+    transition: transform var(--dur-fast) var(--ease);
+}
+
+.ws-admin-switch input:checked + .ws-admin-switch-track {
+    background: var(--ink);
+}
+
+.ws-admin-switch input:checked + .ws-admin-switch-track::after {
+    transform: translateX(20px);
+}
+
+.ws-admin-switch input:focus-visible + .ws-admin-switch-track {
+    box-shadow: var(--focus-ring);
+}
+
+.ws-admin-switch input:checked ~ .ws-admin-switch-off,
+.ws-admin-switch input:not(:checked) ~ .ws-admin-switch-on {
+    display: none;
+}
+
+.ws-admin-switch-off {
+    color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ws-admin-switch-track,
+    .ws-admin-switch-track::after {
+        transition: none;
+    }
+}
+
+/* One save bar for the whole page, pinned to the bottom of the window while the form is in view. */
+.ws-admin-savebar {
+    position: sticky;
+    bottom: var(--s-4);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    margin-top: calc(-1 * var(--s-2));
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    box-shadow: var(--shadow-1);
+}
+
+.ws-admin-savebar-note {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-admin-savebar-note .icon {
+    flex: none;
+    color: var(--zw-green);
+}
+
+@container block (max-width: 560px) {
+    .ws-admin-savebar {
+        padding: var(--s-3);
+        border-radius: var(--r-lg);
+    }
+
+    /* On a phone the bar is just the button: the note would cover a third of the screen. */
+    .ws-admin-savebar-note {
+        display: none;
+    }
+
+    .ws-admin-savebar .btn {
+        width: 100%;
+    }
+}
+
+/* ---- Shared admin details ------------------------------------------------------------------ */
+/* A small heading inside a card (e.g. "Database dump" under "Backups"). */
+.ws-admin-subhead {
+    margin: var(--s-4) 0 var(--s-2);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0;
+}
+
+.ws-admin-subhead + p,
+.ws-admin-subhead + .dl {
+    margin-top: 0;
+}
+
+/* One backup in the Backups card: its file, then size and age, then whether it was verified. */
+.ws-admin-backup {
+    display: grid;
+    gap: 2px;
+}
+
+.ws-admin-backup p {
+    margin: 0;
+}
+
+.ws-admin-backup-file {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-admin-backup-meta {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-admin-backup .ws-admin-backup-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: var(--s-1);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+}
+
+.ws-admin-backup-check .icon {
+    flex: none;
+    color: var(--status-good);
+}
+
+.ws-admin-backup-check.is-bad .icon {
+    color: var(--status-serious);
+}
+
+/* Long machine strings (file names, fingerprints) break anywhere instead of widening the card. */
+.ws-admin-break {
+    overflow-wrap: anywhere;
+}
+
+/* A card-sized disclosure whose summary carries a section heading. */
+.ws-admin-details {
+    margin: 0;
+}
+
+.ws-admin-details > summary {
+    min-height: 64px;
+    padding: var(--s-4) var(--s-5);
+}
+
+.ws-admin-details > summary h2 {
+    margin: 0;
+    font-size: var(--fs-h4);
+}
+
+.ws-admin-details > summary .muted {
+    margin-left: auto;
+    font-weight: var(--fw-medium);
+}
+
+.ws-admin-details > :not(summary) {
+    margin-inline: var(--s-5);
+}
+
+/* ---- Queue tables: a second, quieter line inside a cell (a date under a reference) ---------- */
+.ws-admin-cell-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.ws-admin-cell-sub .badge {
+    margin-left: 4px;
+}
+
+/* ---- Record pages: the progress rail in its own card; a chart row between cards ----------- */
+.ws-admin-rail-card {
+    padding-block: var(--s-5) var(--s-4);
+}
+
+.ws-admin-rail-card .timeline-rail {
+    margin: 0;
+}
+
+.dash.ws-admin-activity {
+    margin-bottom: var(--s-5);
+}
+
+/* ---- Forms beside a guide: the form card, then an aside that explains the choices ---------- */
+/* The submit row: the required-fields note on the left, the one primary button on the right. */
+.ws-admin-form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+.ws-admin-guide h2 {
+    margin: 0 0 var(--s-1);
+    font-size: var(--fs-h4);
+}
+
+.ws-admin-guide > p {
+    margin: 0 0 var(--s-4);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.ws-admin-guide-art {
+    margin: calc(-1 * var(--s-2)) 0 var(--s-4);
+}
+
+.ws-admin-guide-art .il {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    margin-inline: auto;
+}
+
+.ws-admin-guide-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-admin-guide-list > li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--line);
+}
+
+.ws-admin-guide-list strong {
+    display: block;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    line-height: 1.4;
+}
+
+.ws-admin-guide-list p {
+    margin: 2px 0 0;
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.ws-admin-guide-list .ws-admin-guide-for {
+    color: var(--text-muted);
+}
+
+.ws-admin-guide-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--chip);
+    color: var(--ink);
+}
+
+.ws-admin-guide-icon .icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---- One-time credential: the secret as a large, selectable token -------------------------- */
+.ws-admin-secret {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0 0 var(--s-5);
+    padding: var(--s-5);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+}
+
+.ws-admin-secret-label {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+/* A reset link: long, so body size, and selected whole with one click. */
+.ws-admin-secret-value {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.ws-admin-secret .token-box {
+    background: var(--paper);
+    user-select: all;
+}
+
+.ws-admin-secret + .record-facts {
+    margin-top: 0;
+}
+
+.ws-admin-secret-meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+/* ---- Rating detail: a quoted comment, reason or reply ---------------------------------------- */
+.ws-admin-quote {
+    margin: 0;
+}
+
+.ws-admin-quote blockquote {
+    margin: 0;
+    padding: var(--s-1) 0 var(--s-1) var(--s-4);
+    border-left: 3px solid var(--line-strong);
+    color: var(--ink);
+    font-size: var(--fs-body);
+    line-height: 1.55;
+}
+
+.ws-admin-quote blockquote p {
+    margin: 0;
+}
+
+.ws-admin-quote figcaption {
+    margin-top: var(--s-2);
+    padding-left: calc(var(--s-4) + 3px);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-admin-quote + form,
+.ws-admin-quote + .actions,
+.ws-admin-quote + dl {
+    margin-top: var(--s-5);
+}
+
+.ws-admin-quiet {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+/* The decisions waiting on a rating, stacked in one cell beside its scores. */
+.ws-admin-decisions {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+}
+
+.ws-admin-decisions > .card {
+    margin: 0;
+}
+
+/* The average beside the record facts: a figure, not a drawing, so it sits in the middle of the
+   hero instead of on its bottom edge, set off from the facts by a hairline. */
+.record-media.ws-admin-average {
+    display: block;
+    align-self: center;
+    margin-bottom: 0;
+    padding-left: var(--s-6);
+    border-left: 1px solid var(--line);
+}
+
+@container block (max-width: 640px) {
+    .record-media.ws-admin-average {
+        padding: var(--s-5) 0 0;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+}
+
+/* A second, quieter line inside a record fact (a reference under a name). */
+.ws-admin-fact-sub {
+    display: block;
+    margin-top: 2px;
+}
+
+/* ==== end §A ========================================================================== */
+
+/* ==== §B Landlord + tenant (ws-ll-*, ws-tn-*) ========================================== */
+
+/* ---- Landlord dashboard: the occupancy focus panel ---------------------------------------- */
+/* The chart needs the wider column; phones keep app.css's single stacked column. */
+@media (min-width: 768px) {
+    .ws-ll-focus {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+}
+
+.ws-ll-focus .focus-copy > .eyebrow {
+    margin-bottom: var(--s-3);
+}
+
+.ws-ll-hero {
+    margin: 0 0 var(--s-4);
+}
+
+.ws-ll-focus .focus-lead {
+    margin-bottom: var(--s-4);
+}
+
+/* The unit matrix beside the headline: the matrix takes the wider column, both columns start at the
+   top (the headline figure level with the matrix's title), and the property groups pack a step
+   tighter than a stand-alone matrix so the portfolio reads as one block. */
+@media (min-width: 768px) {
+    .ws-ll-focus:has(> .ws-ll-matrix) {
+        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.22fr);
+        align-items: start;
+    }
+}
+
+.ws-ll-matrix {
+    justify-content: flex-start;
+}
+
+.ws-ll-matrix .chart-waffle,
+.ws-ll-matrix-band .chart-waffle {
+    gap: var(--s-4) var(--s-5);
+}
+
+/* Beside the headline the matrix reads as a ledger: one row per property, largest first, the name on
+   the left and its squares from one shared edge, so the rows compare like bars made of spaces. The
+   narrowest phones (a 320px screen) keep the stacked flow: a name beside ten squares would wrap to
+   three lines. */
+@container block (min-width: 300px) {
+    .ws-ll-matrix .chart-waffle {
+        display: grid;
+        grid-template-columns: minmax(0, max-content) max-content;
+        justify-content: start;
+        align-items: start;
+        gap: 10px var(--s-5);
+    }
+
+    .ws-ll-matrix .chart-waffle-group {
+        display: contents;
+    }
+
+    /* The squares sit level with the label's first line (a long name wraps under itself). */
+    .ws-ll-matrix .chart-waffle-hit {
+        padding-top: 2px;
+    }
+
+    /* The count sits at the end of the name column, right-aligned, so the figures form a column too. */
+    .ws-ll-matrix .chart-waffle-label {
+        justify-content: space-between;
+        gap: var(--s-4);
+        max-width: 18rem;
+    }
+}
+
+/* The full-width band (a large portfolio) flows its groups across the page; in a narrow panel (a
+   phone) it becomes the same ledger, so no group takes a row with half of it empty. */
+@container block (min-width: 300px) and (max-width: 560px) {
+    .ws-ll-matrix-band .chart-waffle {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
+        align-items: start;
+        gap: var(--s-3) var(--s-4);
+    }
+
+    .ws-ll-matrix-band .chart-waffle-group {
+        display: contents;
+    }
+
+    .ws-ll-matrix-band .chart-waffle-hit {
+        padding-top: 2px;
+    }
+
+    .ws-ll-matrix-band .chart-waffle-label {
+        max-width: none;
+    }
+}
+
+
+/* ---- Landlord dashboard: activity feed ------------------------------------------------------ */
+.ws-ll-feed-where {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+/* ---- Landlord property page: the drawing is decoration, so on a phone the record comes first -- */
+@container block (max-width: 540px) {
+    .ws-ll-record > .record-media {
+        display: none;
+    }
+}
+
+/* ---- Landlord new tenancy: what happens after the form ------------------------------------ */
+.ws-ll-howto {
+    align-self: start;
+}
+
+.ws-ll-howto-art {
+    max-width: 240px;
+    margin: 0 auto var(--s-4);
+}
+
+.ws-ll-howto h2 {
+    font-size: var(--fs-h4);
+}
+
+.ws-ll-howto-steps {
+    margin: var(--s-3) 0 0;
+}
+
+/* ---- Landlord tenant lookup: what a lookup does and never shows ---------------------------- */
+.ws-ll-lookup-never {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+    margin: var(--s-4) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.ws-ll-lookup-never > .icon {
+    flex: none;
+    color: var(--zw-green);
+}
+
+/* ---- Landlord tenancy page: the milestones under the record ------------------------------- */
+.ws-ll-milestones {
+    max-width: 760px;
+    margin: var(--s-5) 0 0;
+}
+
+.ws-ll-prop-units {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.ws-ll-props {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--s-5);
+    margin: 0 0 var(--s-5);
+    padding: 0;
+    list-style: none;
+}
+
+.ws-ll-prop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin: 0;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.ws-ll-prop:hover {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-1);
+}
+
+.ws-ll-prop-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-3);
+    margin-bottom: var(--s-1);
+}
+
+.ws-ll-prop-ref {
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    line-height: var(--lh-heading);
+    text-decoration: none;
+}
+
+.ws-ll-prop-ref:hover {
+    text-decoration: underline;
+}
+
+.ws-ll-prop-where,
+.ws-ll-prop-kind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-ll-prop-kind {
+    color: var(--text-muted);
+}
+
+.ws-ll-prop-meter,
+.ws-ll-prop-none {
+    margin-top: var(--s-3);
+}
+
+.ws-ll-prop-none {
+    margin-bottom: 0;
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-ll-prop-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-top: auto;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+}
+
+/* ---- Landlord property page: occupancy meter, space grid, status counts --------------------- */
+.ws-ll-record-meter {
+    max-width: 560px;
+    margin-top: var(--s-5);
+}
+
+.ws-ll-spaces {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-ll-space {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+}
+
+/* A lettable space nobody lives in reads as an open slot: the canvas plane, a quieter label. */
+.ws-ll-space.is-vacant,
+.ws-ll-space.is-invited,
+.ws-ll-space.is-upcoming {
+    background: var(--canvas);
+}
+
+.ws-ll-space.is-inactive {
+    border-style: dashed;
+    background: var(--paper);
+}
+
+.ws-ll-space-label {
+    overflow: hidden;
+    max-width: 100%;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ws-ll-space-kind {
+    margin-bottom: var(--s-2);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-ll-space.is-inactive .ws-ll-space-label {
+    color: var(--text-muted);
+}
+
+.ws-ll-counts {
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+}
+
+.ws-ll-counts > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.ws-ll-counts a {
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Tenant dashboard and certificate page: the certificate stage on an ink band ----------
+   The tenant's own certificate (partials/certificate-stage.php, real mode) on a .focus-panel-ink:
+   the copy, validity meter, facts and actions first, the stage beside them in a wide content area
+   (the stage takes the larger share: it is the product) and under them below that. The meter and
+   the facts are redrawn for the black surface: a paper fill on a lifted track, paper type. */
+.ws-tn-stage {
+    --chart-surface: var(--ink);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+}
+
+@container block (min-width: 1000px) {
+    .ws-tn-stage {
+        grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+        gap: var(--s-7);
+    }
+}
+
+/* Stacked in a mid-width content area, the copy uses the band's width: the title across, the lead on
+   the left, the meter, facts and actions on the right (reading order unchanged), then the stage. */
+@container block (min-width: 700px) and (max-width: 999.98px) {
+    .ws-tn-stage .focus-copy {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: var(--s-7);
+        align-items: start;
+    }
+
+    .ws-tn-stage .focus-copy > :is(.eyebrow, .focus-title) {
+        grid-column: 1 / -1;
+    }
+
+    .ws-tn-stage .focus-copy > .focus-lead {
+        grid-row: 3 / span 3;
+        grid-column: 1;
+    }
+
+    .ws-tn-stage .focus-copy > :is(.ws-tn-stage-meter, .ws-tn-stage-facts, .actions) {
+        grid-column: 2;
+    }
+
+    .ws-tn-stage .focus-copy > .ws-tn-stage-meter {
+        margin-top: 0;
+    }
+}
+
+.ws-tn-stage-media {
+    display: block;
+}
+
+.ws-tn-stage .focus-title {
+    font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem);
+}
+
+.ws-tn-stage-meter {
+    max-width: 440px;
+    margin-top: var(--s-5);
+}
+
+.ws-tn-stage .chart-meter.mk-ink {
+    --mark: var(--paper);
+    --meter-track: var(--ink-lift);
+}
+
+.ws-tn-stage :is(.chart-meter-label, .chart-meter-value, .chart-status) {
+    color: var(--paper);
+}
+
+.ws-tn-stage .chart-meter-foot {
+    color: var(--text-on-ink-muted);
+}
+
+.ws-tn-stage-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    margin: var(--s-5) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--on-ink-line);
+}
+
+.ws-tn-stage-facts dt {
+    color: var(--text-on-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.ws-tn-stage-facts dd {
+    margin: 2px 0 0;
+    color: var(--paper);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.ws-tn-stage-facts .ref {
+    color: var(--paper);
+    white-space: normal;
+}
+
+.ws-tn-stage-facts > .ws-tn-stage-fact-wide {
+    flex-basis: 100%;
+}
+
+/* Printed (backgrounds are not), the band turns to ink on paper so the copy never vanishes. */
+@media print {
+    .ws-tn-stage {
+        --chart-surface: var(--paper);
+        border-color: var(--line);
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    .ws-tn-stage :is(.focus-title, .focus-lead, .eyebrow, .chart-meter-label, .chart-meter-value, .chart-status,
+        .ws-tn-stage-facts dd, .ws-tn-stage-facts .ref) {
+        color: var(--ink);
+    }
+
+    .ws-tn-stage :is(.chart-meter-foot, .ws-tn-stage-facts dt) {
+        color: var(--text-muted);
+    }
+
+    .ws-tn-stage .chart-meter.mk-ink {
+        --mark: var(--ink);
+        --meter-track: var(--chart-track);
+    }
+
+    .ws-tn-stage-facts {
+        border-top-color: var(--line);
+    }
+}
+
+/* ---- Tenant certificates: the valid one and the earlier ones as compact records ----------- */
+.ws-tn-validity {
+    max-width: 560px;
+    margin-top: var(--s-4);
+}
+
+/* Earlier certificates side by side where there is room; each keeps its facts to two columns. */
+.ws-tn-cert-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+    gap: var(--s-5);
+    margin-bottom: var(--s-5);
+}
+
+.ws-tn-cert-cards > .record-hero-compact {
+    margin-bottom: 0;
+}
+
+.ws-tn-cert-cards .record-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Two to a row, an odd last card takes the whole row (never a half-empty row), its facts in one line. */
+@container block (min-width: 900px) {
+    .ws-tn-cert-cards > .record-hero-compact:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .ws-tn-cert-cards > .record-hero-compact:last-child:nth-child(odd) .record-facts {
+        grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    }
+
+    .ws-tn-cert-cards > .record-hero-compact:last-child:nth-child(odd) .record-fact-wide {
+        grid-column: auto;
+    }
+}
+
+.ws-tn-cert-older {
+    margin-bottom: var(--s-5);
+}
+
+/* ---- Tenant certificate page: the verify link and the consent form ----------------------- */
+.ws-tn-verify-url {
+    overflow-wrap: anywhere;
+}
+
+/* A left-aligned select-and-create row inside the card (the shared .toolbar-search sits right). */
+.toolbar-search.ws-tn-consent-form {
+    justify-content: flex-start;
+    max-width: none;
+    margin: 0 0 var(--s-4);
+}
+
+/* ---- Tenant profile: the four trust tiers as a ladder -------------------------------------- */
+.ws-tn-profile-note {
+    max-width: 640px;
+    margin: var(--s-5) 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-tn-tier-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@container block (max-width: 900px) {
+    .ws-tn-tier-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container block (max-width: 520px) {
+    .ws-tn-tier-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-tn-tier-list > li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+}
+
+.ws-tn-tier-list > li.is-current {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-1);
+}
+
+.ws-tn-tier-mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-circle);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+}
+
+.ws-tn-tier-list > li.is-done .ws-tn-tier-mark {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.ws-tn-tier-list > li.is-current .ws-tn-tier-mark {
+    border: 2px solid var(--ink);
+    background: var(--zw-gold);
+    color: var(--ink);
+}
+
+.ws-tn-tier-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 4px 0 var(--s-1);
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+.ws-tn-tier-meaning {
+    margin: 0 0 var(--s-2);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-tn-tier-how {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-tn-tier-how > .icon {
+    flex: none;
+    margin-top: 2px;
+}
+
+/* ---- Tenant dashboard: the path to a certificate ----------------------------------------- */
+.ws-tn-journey .focus-lead {
+    margin-bottom: var(--s-5);
+}
+
+.ws-tn-steps {
+    max-width: 560px;
+    margin-bottom: 0;
+}
+
+/* ---- Tenant dashboard: where you've lived --------------------------------------------------- */
+.ws-tn-places .section-head .kv-inline {
+    margin-top: 4px;
+}
+
+.ws-tn-rail {
+    margin: var(--s-2) 0 var(--s-5);
+}
+
+.ws-tn-subhead {
+    margin: var(--s-5) 0 var(--s-2);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0;
+}
+
+.ws-tn-rail + .ws-tn-subhead {
+    margin-top: 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.ws-tn-homes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-tn-homes > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--s-3);
+    padding: var(--s-3) 0;
+}
+
+.ws-tn-homes > li + li {
+    border-top: 1px solid var(--line);
+}
+
+.ws-tn-home-where {
+    flex: 1 1 240px;
+    min-width: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-tn-home-when {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Tenant dashboard: invitations and notices ------------------------------------------------ */
+.ws-tn-inbox .ws-tn-subhead:first-of-type {
+    margin-top: 0;
+}
+
+.ws-tn-hold {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+    margin: 0 0 var(--s-2);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.ws-tn-hold > .icon {
+    flex: none;
+    margin-top: 1px;
+    color: var(--zw-gold-deep);
+}
+
+.ws-tn-feed-meta {
+    display: block;
+    margin: 2px 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-tn-quiet {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.ws-tn-inbox-foot {
+    align-items: center;
+    margin: var(--s-3) 0 0;
+}
+
+.ws-tn-inbox-foot .section-link {
+    margin-left: auto;
+}
+
+/* ---- Tenant dashboard: trust tier ------------------------------------------------------------ */
+.ws-tn-trust .section-head {
+    align-items: center;
+}
+
+.ws-tn-trust-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--s-5) var(--s-7);
+    align-items: start;
+}
+
+@container block (max-width: 760px) {
+    .ws-tn-trust-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-tn-tiers {
+    margin: var(--s-2) 0 0;
+}
+
+.ws-tn-tier-note {
+    margin: 0 0 var(--s-3);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+/* Landlord activity: the readable action name above its code (as in the audit log). */
+.ws-ll-action {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---- Landlord + tenant: shared small parts ------------------------------------------------ */
+/* A plain count beside a section heading: a neutral pill, no status dot (a count is not a state). */
+.ws-ll-count,
+.ws-tn-count {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 32px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* A second, quieter line inside a table cell (a reference under a name, a place under a code). */
+.ws-ll-sub,
+.ws-tn-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+/* ---- Landlord dashboard: move-ins above move-outs, one scale ------------------------------ */
+.ws-ll-moves-pair {
+    display: grid;
+    gap: var(--s-5);
+}
+
+.ws-ll-moves-pair > .chart + .chart {
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+/* ---- Ratings: the summary band, score dots, rating cards ---------------------------------- */
+.ws-rate-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-5) var(--s-7);
+    align-items: start;
+}
+
+@container block (max-width: 760px) {
+    .ws-rate-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-rate-hero {
+    margin: 0 0 var(--s-3);
+}
+
+.ws-rate-summary-text {
+    max-width: 52ch;
+    margin: 0 0 var(--s-4);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-rate-summary-lead > .actions {
+    margin: 0;
+}
+
+.ws-rate-summary-title {
+    margin: 0 0 var(--s-3);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+}
+
+.ws-rate-summary-scores {
+    padding-left: var(--s-7);
+    border-left: 1px solid var(--line);
+}
+
+@container block (max-width: 760px) {
+    .ws-rate-summary-scores {
+        padding: var(--s-5) 0 0;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+}
+
+.ws-rate-list .section-head {
+    align-items: center;
+}
+
+/* A 1–5 score as five dots: ink for the score, the neutral chart track for the rest. */
+.ws-rate-pip-stack {
+    display: grid;
+    gap: 4px;
+}
+
+.ws-rate-pips {
+    display: inline-grid;
+    grid-template-columns: 40px auto 12px;
+    gap: var(--s-2);
+    align-items: center;
+    white-space: nowrap;
+}
+
+.ws-rate-pips-label {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-rate-pips-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.ws-rate-pip {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-circle);
+    background: var(--chart-track);
+}
+
+.ws-rate-pip.is-on {
+    background: var(--ink);
+}
+
+.ws-rate-pips-value {
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Documents: the upload form with its drop zone, then one row per document --------------- */
+.ws-doc-form {
+    max-width: none;
+}
+
+.ws-doc-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 0 var(--s-6);
+    align-items: start;
+}
+
+@container block (max-width: 760px) {
+    .ws-doc-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-doc-head {
+    align-items: center;
+}
+
+.ws-doc-list {
+    margin: 0 calc(-1 * var(--s-5));
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+
+.ws-doc-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto 44px;
+    gap: var(--s-2) var(--s-4);
+    align-items: center;
+    padding: var(--s-4) var(--s-5);
+    border-bottom: 1px solid var(--line);
+}
+
+.ws-doc-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--chip);
+    color: var(--ink);
+}
+
+.ws-doc-name {
+    margin: 0;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.ws-doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--s-3);
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-doc-type {
+    color: var(--text-body);
+    font-weight: var(--fw-medium);
+}
+
+.ws-doc-facts {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@container block (max-width: 640px) {
+    .ws-doc-list {
+        margin-inline: calc(-1 * var(--s-4));
+    }
+
+    .ws-doc-row {
+        grid-template-columns: 40px minmax(0, 1fr) 44px;
+        padding-inline: var(--s-4);
+    }
+
+    .ws-doc-facts {
+        grid-column: 2;
+        grid-row: 2;
+        justify-items: start;
+        white-space: normal;
+    }
+
+    .ws-doc-download {
+        grid-column: 3;
+        grid-row: 1;
+    }
+}
+
+/* ---- Ratings: one card per rating (tenant), the rating record, the quote ------------------- */
+.ws-rate-cards {
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-rate-card {
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+}
+
+.ws-rate-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+}
+
+.ws-rate-card-title {
+    margin: 0 0 4px;
+    font-size: var(--fs-h4);
+}
+
+.ws-rate-card-where {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-rate-card-avg {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-rate-card-avg strong {
+    color: var(--ink);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heavy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.ws-rate-card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--s-5) var(--s-7);
+    align-items: start;
+}
+
+@container block (max-width: 720px) {
+    .ws-rate-card-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-rate-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.ws-rate-card-state {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+}
+
+/* A comment, reply or dispute reason is someone's own words: set as a quote on the canvas plane,
+   with a neutral ink rule (the words carry no status). */
+.ws-rate-quote {
+    margin: 0;
+    padding: var(--s-4) var(--s-5);
+    border-left: 3px solid var(--ink);
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+    background: var(--canvas);
+}
+
+.ws-rate-quote blockquote {
+    margin: 0;
+}
+
+.ws-rate-quote blockquote p {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.ws-rate-quote figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-3);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-rate-record .record-head {
+    margin-bottom: var(--s-5);
+}
+
+.ws-rate-record-average {
+    justify-content: flex-start;
+    padding-left: var(--s-6);
+    border-left: 1px solid var(--line);
+}
+
+.ws-rate-record-average .chart-hero {
+    margin: 0;
+}
+
+@container block (max-width: 540px) {
+    .ws-rate-record-average {
+        order: 0;
+        padding: var(--s-4) 0 0;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+}
+
+.ws-rate-lookup {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-regular);
+}
+
+.ws-rate-outcome {
+    margin-top: var(--s-4);
+}
+
+/* The older rows of a long ratings table open on request (details.details-flush, the shared rule). */
+.ws-rate-fold {
+    margin-top: var(--s-4);
+}
+
+/* ---- Ratings: the 1–5 scale of the rating form (native radios, drawn as five tiles) ------- */
+.ws-rate-form {
+    max-width: 760px;
+}
+
+.ws-rate-field {
+    margin: 0 0 var(--s-5);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+.card .ws-rate-field {
+    padding: 0;
+    border: 0;
+}
+
+.ws-rate-field > legend {
+    margin-bottom: 2px;
+}
+
+.ws-rate-field > .hint {
+    display: block;
+    margin-bottom: var(--s-3);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-rate-scale {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s-2);
+}
+
+/* The radio stays in the page (focusable, announced); only its box is hidden: the tile is its label. */
+.ws-rate-scale > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.ws-rate-scale > label {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: 64px;
+    padding: var(--s-3) var(--s-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--paper);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.ws-rate-scale > label strong {
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-heavy);
+    line-height: 1.1;
+}
+
+.ws-rate-scale > label:hover {
+    border-color: var(--ink);
+}
+
+.ws-rate-scale > input:checked + label {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.ws-rate-scale > input:checked + label strong {
+    color: var(--paper);
+}
+
+.ws-rate-scale > input:focus-visible + label {
+    box-shadow: var(--focus-ring);
+}
+
+.ws-rate-field.has-error .ws-rate-scale > label {
+    border-color: var(--zw-red);
+}
+
+/* On a phone the five tiles keep only their numbers (the form's lead says 1 is very poor and 5
+   excellent); the words stay in the label for assistive technology, clipped rather than removed. */
+@container block (max-width: 460px) {
+    .ws-rate-scale > label {
+        align-content: center;
+        min-height: 48px;
+        padding-inline: 2px;
+    }
+
+    .ws-rate-scale > label span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* ---- Tenant tenancies: invitations waiting for the tenant --------------------------------- */
+.ws-tn-invites .ws-tn-homes > li {
+    flex-wrap: nowrap;
+}
+
+.ws-tn-invite-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--zw-gold);
+    color: var(--ink);
+}
+
+.ws-tn-invites .btn {
+    flex: none;
+}
+
+/* ---- Tenant certificates: the valid one as the record, the rest as a compact history ------ */
+.ws-tn-cert-history-title {
+    margin: var(--s-6) 0 var(--s-4);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+}
+
+.ws-tn-cert-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-tn-cert-history > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-5);
+    align-items: center;
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--line);
+}
+
+.ws-tn-cert-history > li:first-child {
+    border-top: 0;
+}
+
+.ws-tn-cert-history-ref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: 0;
+}
+
+.ws-tn-cert-history-dates {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@container block (max-width: 600px) {
+    .ws-tn-cert-history > li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ws-tn-cert-history-dates {
+        grid-column: 1;
+        grid-row: 2;
+        justify-items: start;
+    }
+}
+
+/* ---- Landlord units: one row per unit ---------------------------------------------------- */
+.ws-ll-unit-list {
+    margin: 0 calc(-1 * var(--s-5));
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+
+.ws-ll-unit {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-4);
+    align-items: center;
+    padding: var(--s-4) var(--s-5);
+    border-bottom: 1px solid var(--line);
+}
+
+.ws-ll-unit:last-child {
+    border-bottom: 0;
+}
+
+.ws-ll-unit-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--chip);
+    color: var(--ink);
+}
+
+.ws-ll-unit.is-inactive .ws-ll-unit-icon {
+    background: var(--canvas);
+    color: var(--text-muted);
+}
+
+.ws-ll-unit-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: 0;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-ll-unit-meta {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-ll-unit-action {
+    justify-self: end;
+    text-align: right;
+}
+
+@container block (max-width: 560px) {
+    .ws-ll-unit-list {
+        margin-inline: calc(-1 * var(--s-4));
+    }
+
+    .ws-ll-unit {
+        grid-template-columns: 40px minmax(0, 1fr);
+        padding-inline: var(--s-4);
+    }
+
+    .ws-ll-unit-action {
+        grid-column: 2;
+        justify-self: start;
+        text-align: left;
+    }
+}
+
+/* ---- Landlord forms: the aside that says what saving does --------------------------------- */
+.ws-ll-howto-status {
+    margin: 0 0 var(--s-3);
+}
+
+.ws-ll-howto-list {
+    display: grid;
+    gap: var(--s-3);
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-ll-howto-list > li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.ws-ll-howto-list > li > .icon {
+    margin-top: 1px;
+    color: var(--ink);
+}
+
+/* ---- Tenant notice: what was viewed ---------------------------------------------------------- */
+.ws-tn-notice-lead {
+    max-width: 64ch;
+    margin: calc(-1 * var(--s-2)) 0 var(--s-5);
+    color: var(--text-body);
+}
+
+.ws-tn-notice-list {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-tn-notice-list > li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-tn-notice-list > li:first-child {
+    border-top: 0;
+}
+
+.ws-tn-notice-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--chip);
+}
+
+/* ---- Tenant notices: document-style rows with a "Read" button ----------------------------- */
+.ws-tn-notice-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto auto;
+}
+
+.ws-tn-notice-row .ws-doc-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+@container block (max-width: 640px) {
+    .ws-tn-notice-row {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+    }
+
+    .ws-tn-notice-row > .btn {
+        grid-column: 3;
+        grid-row: 1;
+    }
+}
+
+/* ==== end §B ========================================================================== */
+
+/* ==== §C Institution + ZRP (ws-inst-*, ws-zrp-*) ======================================= */
+
+/* ---- Verifier dashboard: the inline check on the ink focus panel ------------------------- */
+/* The form takes the wider column on wide blocks; below 860px it has the panel to itself (the
+   drawing follows it, and is dropped on phones so the check stays one screen tall). */
+@container block (min-width: 860px) {
+    .ws-inst-focus {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+}
+
+@container block (max-width: 859px) {
+    .ws-inst-focus {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ws-inst-focus > .focus-media > .il {
+        max-width: 280px;
+    }
+}
+
+@container block (max-width: 599px) {
+    .ws-inst-focus > .focus-media {
+        display: none;
+    }
+}
+
+.ws-inst-focus .focus-lead {
+    margin-bottom: var(--s-5);
+}
+
+.ws-inst-check .field > label {
+    color: var(--paper);
+}
+
+.ws-inst-check .field .hint,
+.ws-inst-check-note {
+    color: var(--text-on-ink-muted);
+}
+
+.ws-inst-check .req {
+    color: var(--zw-gold);
+}
+
+.ws-inst-check :is(input[type="text"], select) {
+    border-color: var(--paper);
+}
+
+.ws-inst-check-ref input[type="text"] {
+    min-height: 56px;
+    padding-inline: 18px;
+    font-size: 1.125rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: 0.01em;
+}
+
+.ws-inst-check .actions {
+    margin: var(--s-2) 0 0;
+}
+
+.ws-inst-check-note {
+    max-width: 52ch;
+    margin: var(--s-4) 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+/* The optional Level 2 fields: a flush disclosure (details-flush) on the ink plane; the check button keeps
+   its distance below it. */
+.ws-inst-consent > p {
+    color: var(--text-on-ink-muted);
+}
+
+.ws-inst-consent + .actions {
+    margin-top: var(--s-5);
+}
+
+.ws-inst-consent .field {
+    margin-bottom: var(--s-3);
+}
+
+/* ---- Verifier dashboard: every check, day by day (the signature band) ----------------------- */
+/* One full-width card: the 26-week calendar with its takeaway, and beside it the last 30 days against the
+   30 before (the headline drawn as the two periods it compares). Side by side from 1000px of content,
+   a hairline between them; stacked below that, the comparison under a hairline. */
+.ws-inst-days {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+}
+
+.ws-inst-days-cal,
+.ws-inst-days-compare {
+    min-width: 0;
+}
+
+@container block (min-width: 1000px) {
+    .ws-inst-days {
+        /* The calendar's column keeps 700px+ of chart body at 1440, so its takeaway sits beside the grid. */
+        grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .ws-inst-days-cal {
+        padding-right: var(--s-6);
+    }
+
+    .ws-inst-days-compare {
+        padding-left: var(--s-6);
+        border-left: 1px solid var(--line);
+    }
+}
+
+@container block (max-width: 999.98px) {
+    .ws-inst-days-compare {
+        padding-top: var(--s-6);
+        border-top: 1px solid var(--line);
+    }
+}
+
+/* ---- Verifier dashboard: recent checks and the purpose / method card ----------------------- */
+.ws-inst-recent .activity-feed .feed-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--s-2);
+    padding-top: 4px;
+}
+
+.ws-inst-feed-meta {
+    flex-basis: 100%;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.ws-inst-feed-meta .ref {
+    color: var(--text-body);
+}
+
+/* ---- Verify page aside --------------------------------------------------------------------- */
+.ws-inst-aside-art {
+    max-width: 320px;
+    margin: 0 auto var(--s-5);
+}
+
+.ws-inst-aside h2 {
+    font-size: var(--fs-h4);
+}
+
+.ws-inst-aside .list-check {
+    margin-bottom: var(--s-4);
+}
+
+.ws-inst-mix > .chart + .chart {
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+/* ---- ZRP dashboards ---------------------------------------------------------------------- */
+/* The officer's requests by status: each status as its own pill (never one colour for every
+   status), the count as a plain ink bar on one scale, the row a link to that status's list. */
+.ws-zrp-status-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-zrp-status-list > li + li {
+    border-top: 1px solid var(--line);
+}
+
+.ws-zrp-status-list a {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr) 3ch;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 48px;
+    padding: 8px var(--s-2);
+    margin-inline: calc(-1 * var(--s-2));
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease);
+}
+
+.ws-zrp-status-list a:hover {
+    background: var(--canvas);
+}
+
+.ws-zrp-status-bar {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.ws-zrp-status-bar rect {
+    fill: var(--ink);
+}
+
+.ws-zrp-status-count {
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.ws-zrp-status-list > li.is-zero .ws-zrp-status-count {
+    color: var(--text-muted);
+    font-weight: var(--fw-regular);
+}
+
+@container block (max-width: 399px) {
+    .ws-zrp-status-list a {
+        grid-template-columns: 124px minmax(0, 1fr) 3ch;
+        gap: var(--s-3);
+    }
+}
+
+@container block (max-width: 599px) {
+    .ws-zrp-focus > .focus-media > .il {
+        max-width: 200px;
+    }
+}
+
+/* The officer's focus panel: the headline beside the access windows it describes. The timeline takes the
+   wider column from 1000px of content (it needs the width for its date axis); below that the panel
+   stacks, the words first. */
+.ws-zrp-focus-timeline {
+    align-self: stretch;
+    align-items: flex-start;
+}
+
+@container block (min-width: 1000px) {
+    .ws-zrp-focus:has(> .ws-zrp-focus-timeline) {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    }
+}
+
+@container block (max-width: 999.98px) {
+    .ws-zrp-focus:has(> .ws-zrp-focus-timeline) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ws-zrp-focus-timeline {
+        padding-top: var(--s-5);
+        border-top: 1px solid var(--line);
+    }
+}
+
+/* Recent activity as a full-width band: newest first, down the first column and on into the second
+   (the view sets .ws-zrp-feed-rows-N, N = half the items rounded up). Each column starts and ends like a
+   whole list: no rule above its first item, no padding under its last. */
+@container block (min-width: 760px) {
+    .ws-zrp-feed .activity-feed {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--s-7);
+    }
+
+    .ws-zrp-feed .ws-zrp-feed-rows-2 {
+        grid-template-rows: repeat(2, auto);
+    }
+
+    .ws-zrp-feed .ws-zrp-feed-rows-3 {
+        grid-template-rows: repeat(3, auto);
+    }
+
+    .ws-zrp-feed .ws-zrp-feed-rows-1 > li:nth-child(2),
+    .ws-zrp-feed .ws-zrp-feed-rows-2 > li:nth-child(3),
+    .ws-zrp-feed .ws-zrp-feed-rows-3 > li:nth-child(4) {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .ws-zrp-feed .ws-zrp-feed-rows-2 > li:nth-child(2),
+    .ws-zrp-feed .ws-zrp-feed-rows-3 > li:nth-child(3) {
+        padding-bottom: 0;
+    }
+}
+
+/* ---- ZRP grant cards (active cases, active grants) --------------------------------------- */
+/* Each card is a compact record (.record-hero-compact, the request page's document made small, with the
+   green edge of an active grant); only the heading that holds its reference and the meter's spacing are
+   the area's own. */
+.ws-zrp-summary {
+    margin: 0 0 var(--s-4);
+}
+
+.ws-zrp-grant .record-head > h2 {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.ws-zrp-grant-meter {
+    margin-top: var(--s-5);
+}
+
+/* Cards in one row share its height, so their actions sit on one line at the foot of the row. */
+.dash > .ws-zrp-grant {
+    align-self: stretch;
+}
+
+.ws-zrp-grant > .record-main {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+.ws-zrp-grant > .record-main > .actions {
+    margin-top: auto;
+    padding-top: var(--s-4);
+}
+
+.ws-zrp-facts dd .badge {
+    margin: 2px 4px 2px 0;
+}
+
+/* Revoking is a secondary, deliberate step: closed, a flush text disclosure ("Revoke…", details-flush)
+   after the other actions (visual order = DOM order), so it never outweighs the time left on the grant;
+   open, it takes its own row and the red belongs to the confirm button inside it alone. */
+.ws-zrp-revoke {
+    flex: 0 0 auto;
+}
+
+.ws-zrp-revoke[open] {
+    flex-basis: 100%;
+}
+
+/* The hero's revoke and the case's flag form: flush disclosures, spaced from what comes before. */
+.ws-zrp-hero-revoke {
+    max-width: 560px;
+    margin-top: var(--s-5);
+}
+
+.ws-zrp-flag-form {
+    margin-top: var(--s-4);
+}
+
+/* Three short facts (officer, docket, subjects) share one row while the card is wide enough. */
+@container block (min-width: 480px) {
+    .ws-zrp-facts-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* The request and review pages set the details and subjects cards inside .dash cells: a card's own bottom
+   margin must not add to the space before the next block (the cell already sits on the grid's gap). */
+.dash > * > :is(.ws-zrp-detail, .ws-zrp-subjects) {
+    margin-bottom: 0;
+}
+
+/* ---- ZRP request head: facts, then the lifecycle rail ------------------------------------ */
+.ws-zrp-hero .record-facts {
+    margin-bottom: var(--s-5);
+}
+
+.ws-zrp-rail {
+    margin-bottom: 0;
+}
+
+.ws-zrp-hero .record-main > .actions {
+    margin-top: var(--s-5);
+}
+
+.ws-zrp-hero-meter {
+    max-width: 560px;
+    margin-top: var(--s-5);
+}
+
+.ws-zrp-hero .record-media > .il {
+    max-width: 260px;
+}
+
+/* ---- ZRP lists inside a card (subjects, extensions, flags) ------------------------------- */
+.ws-zrp-list {
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+}
+
+.ws-zrp-list:last-child {
+    margin-bottom: 0;
+}
+
+.ws-zrp-list > li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: var(--s-3) 0;
+}
+
+.ws-zrp-list > li:first-child {
+    padding-top: 0;
+}
+
+.ws-zrp-list > li + li {
+    border-top: 1px solid var(--line);
+}
+
+.ws-zrp-list-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--chip);
+    color: var(--ink);
+}
+
+.ws-zrp-list-icon .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.ws-zrp-list-main {
+    min-width: 0;
+}
+
+.ws-zrp-list-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--s-2);
+    margin: 4px 0 2px;
+    color: var(--ink);
+    font-size: var(--fs-small);
+}
+
+.ws-zrp-list-body {
+    margin: 4px 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.ws-zrp-list-meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.ws-zrp-list .record-facts {
+    margin: var(--s-3) 0;
+}
+
+.ws-zrp-decide {
+    margin-top: var(--s-3);
+}
+
+.ws-zrp-subhead {
+    margin: 0 0 var(--s-3);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0;
+}
+
+.ws-zrp-list + .ws-zrp-subhead,
+p + .ws-zrp-subhead {
+    margin-top: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+/* ---- ZRP case notes --------------------------------------------------------------------- */
+.ws-zrp-note-form {
+    margin-bottom: var(--s-5);
+    padding-bottom: var(--s-5);
+    border-bottom: 1px solid var(--line);
+}
+
+.ws-zrp-note {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-body);
+    overflow-wrap: anywhere;
+}
+
+/* ---- ZRP case view ---------------------------------------------------------------------- */
+.ws-zrp-subject h3 {
+    font-size: var(--fs-ui);
+}
+
+.ws-zrp-record {
+    margin-bottom: var(--s-4);
+}
+
+.ws-zrp-record:last-child {
+    margin-bottom: 0;
+}
+
+.ws-zrp-actions-head {
+    margin-top: var(--s-6);
+}
+
+/* ---- ZRP jump list (approvals): a queue list that points into the page ------------------- */
+.ws-zrp-jump {
+    margin-bottom: var(--s-6);
+}
+
+/* ---- ZRP new request: the form and what happens next -------------------------------------- */
+.ws-zrp-aside {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+    align-self: start;
+}
+
+.ws-zrp-aside-art {
+    max-width: 240px;
+    margin: 0 auto var(--s-4);
+}
+
+.ws-zrp-aside h2 {
+    font-size: var(--fs-h4);
+}
+
+.ws-zrp-steps {
+    margin: var(--s-4) 0 var(--s-5);
+}
+
+/* ---- ZRP tenant notices: the policy panel ------------------------------------------------ */
+/* Tenant notices: the policy as a canvas card, copy beside the drawing (the drawing drops on phones). */
+.ws-zrp-policy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 240px);
+    align-items: center;
+    gap: var(--s-5) var(--s-6);
+}
+
+.ws-zrp-policy-copy > h2 {
+    margin: 0 0 var(--s-3);
+    font-size: var(--fs-h3);
+}
+
+.ws-zrp-policy-copy > p:not(.eyebrow):not(.kv-inline) {
+    max-width: 68ch;
+    color: var(--text-body);
+}
+
+.ws-zrp-policy-art > .il {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    margin-inline: auto;
+}
+
+@container block (max-width: 599px) {
+    .ws-zrp-policy {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ws-zrp-policy-art {
+        display: none;
+    }
+}
+
+/* ==== end §C ========================================================================== */
+
+/* ==== §D Reports + audit (ws-rpt-*, ws-audit-*) ======================================== */
+
+/* ---- Period bar: preset chips + custom dates on one canvas plane (report_bar.php) ---------- */
+.ws-rpt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-5);
+    margin-bottom: var(--s-3);
+    padding: var(--s-4) 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+}
+
+/* The preset chips and the "Include today so far" switch share one wrapping row. */
+.ws-rpt-bar > .ws-rpt-periods {
+    display: flex;
+    flex: 1 1 320px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+}
+
+.ws-rpt-periods > .ws-rpt-presets {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+}
+
+/* Chip grey vanishes on the canvas plane: presets are paper pills with a hairline; the active one is ink. */
+.ws-rpt-presets > .chip {
+    min-height: 44px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    text-decoration: none;
+}
+
+.ws-rpt-presets > .chip:hover {
+    background: var(--hover-light);
+}
+
+.ws-rpt-presets > .chip.is-active {
+    border-color: var(--ink);
+    background: var(--ink);
+}
+
+/* "Include today so far": a checkbox-like link (a plain GET link, so it works without JavaScript). */
+.ws-rpt-today {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-1);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+}
+
+.ws-rpt-today-box {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--paper);
+    color: var(--paper);
+    transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.ws-rpt-today-box > .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.ws-rpt-today:hover .ws-rpt-today-box {
+    border-color: var(--ink);
+}
+
+.ws-rpt-today.is-on .ws-rpt-today-box {
+    border-color: var(--ink);
+    background: var(--ink);
+}
+
+/* The date form sits inside the bar's plane: it keeps the .filters field styling, not a second plane.
+   One row on wide blocks (fields keep their width, the button stays beside them). */
+.ws-rpt-bar > .ws-rpt-dates {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.ws-rpt-dates > .field {
+    flex: 0 1 168px;
+    min-width: 140px;
+}
+
+.ws-rpt-dates > .field:has(select) {
+    flex-basis: 200px;
+}
+
+.ws-rpt-dates > .btn {
+    flex: 0 0 auto;
+}
+
+/* With extra filters (outcome, purpose) the form takes its own full row under the presets. */
+.ws-rpt-bar-wide > .ws-rpt-dates {
+    flex: 1 1 100%;
+    margin-left: 0;
+}
+
+.ws-rpt-bar-wide .ws-rpt-dates > .field,
+.ws-rpt-bar-wide .ws-rpt-dates > .field:has(select) {
+    flex: 1 1 140px;
+    max-width: none;
+}
+
+@container block (max-width: 720px) {
+    .ws-rpt-bar {
+        padding: var(--s-4);
+    }
+
+    .ws-rpt-bar > .ws-rpt-dates {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        margin-left: 0;
+    }
+
+    .ws-rpt-dates > .field,
+    .ws-rpt-dates > .field:has(select) {
+        flex: 1 1 140px;
+        max-width: none;
+    }
+
+    .ws-rpt-dates > .btn {
+        flex: 1 1 100%;
+    }
+}
+
+.ws-rpt-meta {
+    margin: 0 0 var(--s-5);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+/* ---- A focus panel whose media is a chart: the chart gets the wider column ------------------ */
+@media (min-width: 768px) {
+    .ws-rpt-focus-chart {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+}
+
+.ws-rpt-focus-art > .il {
+    max-width: min(100%, 320px);
+}
+
+.ws-rpt-focus-empty {
+    max-width: min(100%, 280px);
+}
+
+/* A hero figure with its sentence underneath (occupancy, certificates issued). */
+.ws-rpt-figure {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.ws-rpt-figure-unit {
+    font-size: 0.5em;
+    font-weight: var(--fw-bold);
+}
+
+.focus-title.ws-rpt-focus-sub {
+    font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+    letter-spacing: -0.01em;
+}
+
+/* ---- A panel that is not a single chart (meters, a list, small multiples) ------------------- */
+/* Dressed exactly like a Chart panel (charts.css .chart--panel / .chart-head), so a row of panels
+   reads as one family whichever builder drew each. */
+.card.ws-rpt-panel {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--chart-surface);
+}
+
+.ws-rpt-panel-head {
+    margin-bottom: var(--s-4);
+}
+
+.ws-rpt-panel-head > h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    line-height: 1.35;
+    letter-spacing: 0;
+}
+
+.ws-rpt-panel-head > p {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+}
+
+.ws-rpt-panel > .meter-list {
+    margin-bottom: 0;
+}
+
+.ws-rpt-panel > .empty-state-compact {
+    flex: 1 0 auto;
+    margin: 0;
+}
+
+/* Every panel of a report row shares the row's height, whichever builder drew it (horizontal bars,
+   meters and lists too, not only column and line charts): two panels side by side end level. */
+.dash.ws-rpt > section:has(> :only-child:is(.chart--panel, .ws-rpt-panel)) {
+    align-self: stretch;
+}
+
+.dash.ws-rpt > section > :only-child:is(.chart--panel, .ws-rpt-panel) {
+    height: 100%;
+}
+
+/* Two short panels stacked in one cell of a row; they share out the row's height between them. */
+.dash.ws-rpt > .ws-rpt-stack {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--s-5);
+}
+
+.ws-rpt-stack > :is(.chart--panel, .ws-rpt-panel) {
+    flex: 1 1 auto;
+}
+
+/* "Where this period's records stand": three open-share meters side by side in a full-width
+   panel (one column, with the list's hairlines, in a narrow block). */
+.meter-list.ws-rpt-standing {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-6);
+}
+
+.meter-list.ws-rpt-standing > * {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+@container block (max-width: 760px) {
+    .meter-list.ws-rpt-standing {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .meter-list.ws-rpt-standing > * + * {
+        margin-top: var(--s-4);
+        padding-top: var(--s-4);
+        border-top: 1px solid var(--line);
+    }
+}
+
+/* Rejection reasons with their full text: a ranked list, the count on the right. */
+.ws-rpt-reasons {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-rpt-reasons > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--line);
+}
+
+.ws-rpt-reasons > li:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.ws-rpt-reason-text {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.ws-rpt-reason-count {
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Per-property meters in two columns, in reading order (left to right, then down); one column in
+   a narrow block. Every meter after the first row gets the list's hairline above it. */
+.meter-list.ws-rpt-meters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-6);
+    margin: 0;
+}
+
+.meter-list.ws-rpt-meters > * {
+    margin-top: 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.meter-list.ws-rpt-meters > :nth-child(-n + 2) {
+    padding-top: 0;
+    border-top: 0;
+}
+
+@container block (max-width: 640px) {
+    .meter-list.ws-rpt-meters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .meter-list.ws-rpt-meters > :nth-child(2) {
+        padding-top: var(--s-4);
+        border-top: 1px solid var(--line);
+    }
+}
+
+/* ---- Day by day (oversight report): two calendar heatmaps in one panel ---------------------
+   Checks and audit events per day over the same weeks, each on its own scale: side by side in a wide
+   block (a hairline between them), one above the other in a narrower one or for a window longer than
+   26 weeks. The panel title is the block's title (the one panel title size); each calendar's takeaway
+   is a step below it. Both drawings keep one width and are right-anchored, so the same week sits in
+   the same column of each (26 weeks: 446px, 53 weeks: 878px; a narrower block drops both to the same
+   latest weeks). */
+.card.ws-rpt-cal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+}
+
+.ws-rpt-cal > .ws-rpt-panel-head {
+    margin-bottom: var(--s-5);
+}
+
+.ws-rpt-cal > .ws-rpt-panel-head > h2 {
+    font-size: 1.125rem;
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
+}
+
+.ws-rpt-cal .chart-title,
+.ws-rpt-cal-note-head > h3 {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0;
+}
+
+.ws-rpt-cal > :is(.chart, .ws-rpt-cal-note) + :is(.chart, .ws-rpt-cal-note) {
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+.ws-rpt-cal .chart-cal-main {
+    min-width: min(100%, 446px);
+}
+
+.ws-rpt-cal-long .chart-cal-main {
+    min-width: min(100%, 878px);
+}
+
+/* A long institution report range (8 weeks or more) as a calendar in its focus panel: beside the
+   headline up to 26 weeks, under it and across the panel for a longer range (a year is 878px of days). */
+@media (min-width: 768px) {
+    .focus-panel.ws-rpt-focus-cal-wide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-rpt-focus-cal-wide > .focus-media {
+    justify-content: flex-start;
+}
+
+/* A year's calendar fills the row, so its takeaway goes under it as one row of three (on a phone,
+   charts.css already lays it out that way). */
+@container chart-body (min-width: 500px) {
+    .ws-rpt-focus-cal-wide .chart-cal-facts,
+    .ws-rpt-cal-long .chart-cal-facts {
+        flex-basis: 100%;
+        grid-template-columns: repeat(3, minmax(0, 220px));
+        max-width: none;
+    }
+}
+
+@container block (min-width: 1000px) {
+    .card.ws-rpt-cal:not(.ws-rpt-cal-long) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ws-rpt-cal:not(.ws-rpt-cal-long) > .ws-rpt-panel-head {
+        grid-column: 1 / -1;
+    }
+
+    .ws-rpt-cal:not(.ws-rpt-cal-long) > :is(.chart, .ws-rpt-cal-note) + :is(.chart, .ws-rpt-cal-note) {
+        margin: 0 0 0 var(--s-6);
+        padding: 0 0 0 var(--s-6);
+        border-top: 0;
+        border-left: 1px solid var(--line);
+    }
+}
+
+/* The audit trail with too little history for a calendar: a caption like a calendar's, then what
+   there is so far (sparse), or the ledger and why there is nothing (empty). */
+.ws-rpt-cal-note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    min-width: 0;
+}
+
+.ws-rpt-cal-note-head > h3 {
+    margin: 0;
+    color: var(--ink);
+    line-height: 1.35;
+}
+
+.ws-rpt-cal-note-head > p {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+}
+
+.ws-rpt-cal-note > .empty-state-compact {
+    flex: 1 0 auto;
+    justify-content: center;
+    margin: 0;
+}
+
+.ws-rpt-cal-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-4) var(--s-6);
+    margin: var(--s-2) 0 0;
+    text-align: left;
+}
+
+.ws-rpt-cal-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--line);
+}
+
+.ws-rpt-cal-facts dt {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.ws-rpt-cal-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.ws-rpt-cal-facts dd > span {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+/* On phones a report leads with its figure: the decorative drawing beside it is left out. */
+@media (max-width: 767px) {
+    .ws-rpt-focus-art {
+        display: none;
+    }
+}
+
+/* ---- Landlord reports hub: whole-row links without a count column --------------------------- */
+.queue-list.ws-rpt-hub > li > a {
+    grid-template-columns: 40px minmax(0, 1fr) 20px;
+}
+
+.ws-rpt-hub-art {
+    margin: 0 0 var(--s-4);
+}
+
+.ws-rpt-hub-art > .il {
+    max-width: 160px;
+}
+
+/* The list keeps its own height beside the taller note (no stretched blank rows). */
+.dash > .ws-rpt-hub-cell {
+    align-self: start;
+}
+
+.ws-rpt-hub-note > h2 {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-h4);
+}
+
+/* ---- Occupancy record: one heading row per property, then its spaces ----------------------
+   Each property is a tbody led by a canvas heading row (its name, address, how many of its spaces are
+   occupied and a link to its history), so the name is said once, not on every unit row. Below 760px
+   of block width (where five columns would squeeze the dates onto three lines) each space is a compact
+   card: the space and its status on one line, the tenancy and since when on the next, anything pending
+   under them; empty cells are left out. */
+.table.ws-rpt-occ {
+    min-width: 640px;
+}
+
+.ws-rpt-occ-head > th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    border-top: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-weight: var(--fw-medium);
+    text-align: left;
+}
+
+.ws-rpt-occ-group:first-of-type .ws-rpt-occ-head > th {
+    border-top: 0;
+}
+
+.ws-rpt-occ-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px var(--s-5);
+}
+
+.ws-rpt-occ-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--s-3);
+    min-width: 0;
+}
+
+.ws-rpt-occ-name {
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+}
+
+.ws-rpt-occ-address {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-rpt-occ-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+}
+
+.ws-rpt-occ-count {
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ws-rpt-occ-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+}
+
+.ws-rpt-occ-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ws-rpt-occ-link > .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.ws-rpt-occ-row > .ws-rpt-occ-space {
+    width: 18%;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    text-align: left;
+}
+
+.ws-rpt-occ-coming {
+    display: table-cell;
+}
+
+.ws-rpt-occ-coming > .badge + .badge {
+    margin-left: 4px;
+}
+
+.ws-rpt-occ-since-word {
+    display: none;
+}
+
+@container block (max-width: 760px) {
+    .table.ws-rpt-occ {
+        display: block;
+        min-width: 0;
+    }
+
+    .table.ws-rpt-occ thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .ws-rpt-occ > tbody,
+    .ws-rpt-occ-head,
+    .ws-rpt-occ-head > th {
+        display: block;
+        width: 100%;
+    }
+
+    .ws-rpt-occ-head > th {
+        padding: 12px var(--card-pad);
+    }
+
+    .ws-rpt-occ-row {
+        display: grid;
+        grid-template-areas:
+            "space space status"
+            "tenancy since since"
+            "coming coming coming";
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px var(--s-3);
+        padding: 12px var(--card-pad);
+        border-top: 1px solid var(--line);
+    }
+
+    .table.ws-rpt-occ .ws-rpt-occ-row > :is(th, td) {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: 0;
+    }
+
+    .table.ws-rpt-occ .ws-rpt-occ-row > .is-none {
+        display: none;
+    }
+
+    .ws-rpt-occ-row > .ws-rpt-occ-space { grid-area: space; }
+    .ws-rpt-occ-row > .ws-rpt-occ-status { grid-area: status; justify-self: end; }
+    .ws-rpt-occ-row > .ws-rpt-occ-tenancy { grid-area: tenancy; }
+    .ws-rpt-occ-row > .ws-rpt-occ-coming { grid-area: coming; }
+
+    .ws-rpt-occ-row > .ws-rpt-occ-since {
+        grid-area: since;
+        color: var(--text-body);
+        font-size: var(--fs-small);
+    }
+
+    .ws-rpt-occ-since-word {
+        display: inline;
+    }
+}
+
+/* ---- Tenancy history: one card per tenancy with its milestone rail -------------------------- */
+.ws-rpt-tenancies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0 0 var(--s-6);
+    padding: 0;
+    list-style: none;
+}
+
+.ws-rpt-tenancies > li.card {
+    margin: 0;
+}
+
+.ws-rpt-tenancy-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-bottom: var(--s-5);
+}
+
+.ws-rpt-tenancy-who {
+    flex: 1 1 100%;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.timeline-rail.ws-rpt-rail {
+    margin-bottom: 0;
+}
+
+/* A record hero whose reference has an address line under it (a property). */
+.record-head.ws-rpt-record-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+}
+
+.ws-rpt-record-sub {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-body);
+}
+
+@container block (max-width: 760px) {
+    .ws-rpt-tenancies {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* A card that is only the record table (its heading sits above the card): no blank band on top. */
+.card.ws-rpt-record > .table-wrap:first-child {
+    margin-top: calc(-1 * var(--card-pad));
+    border-top: 0;
+}
+
+/* ---- The tables section that follows the charts ------------------------------------------- */
+/* A one-row record (turnaround: decided, average, median, longest) as figures that wrap. */
+.ws-rpt-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--s-4) var(--s-5);
+    margin: var(--s-4) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.ws-rpt-figures dt {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.ws-rpt-figures dd {
+    margin: 2px 0 0;
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-rpt-tables-head {
+    margin-top: var(--s-2);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+}
+
+/* Record tables keep their own height: a three-row table beside a seventeen-row one ends where its
+   rows end instead of stretching into an empty card. */
+.dash.ws-rpt-tables {
+    align-items: start;
+}
+
+/* A long per-day table folds away under its heading (closed past two weeks of rows). The card is
+   the plane: the disclosure adds no second border, and its summary reads as the card's heading. */
+.ws-rpt-long-card > details.ws-rpt-long {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.ws-rpt-long-card > details.ws-rpt-long > summary {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 2px var(--s-3);
+    min-height: 44px;
+    margin: calc(-1 * var(--s-2)) calc(-1 * var(--s-3));
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+}
+
+.ws-rpt-long-card > details.ws-rpt-long > summary::after {
+    margin-left: auto;
+}
+
+.ws-rpt-long-card > details.ws-rpt-long > summary > h3 {
+    margin: 0;
+}
+
+.ws-rpt-long-count {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.ws-rpt-long-card > details.ws-rpt-long > :not(summary) {
+    margin-right: calc(-1 * var(--card-pad));
+    margin-left: calc(-1 * var(--card-pad));
+}
+
+.ws-rpt-long-card > details.ws-rpt-long[open] {
+    padding-bottom: 0;
+}
+
+.ws-rpt-long-card > details.ws-rpt-long[open] > summary {
+    margin-bottom: var(--s-3);
+}
+
+.ws-rpt-long-card > details.ws-rpt-long > .table-wrap:last-child {
+    margin-bottom: calc(-1 * var(--card-pad) + 4px);
+}
+
+/* ---- Audit log (audit/index.php): overview, filters disclosure, outcome strip, results ------ */
+.focus-panel.ws-audit-focus {
+    margin-bottom: var(--s-5);
+}
+
+.ws-audit-focus .focus-lead {
+    margin-bottom: var(--s-4);
+}
+
+.ws-audit-outcomes.ws-audit-outcomes-focus {
+    margin-bottom: var(--s-4);
+}
+
+.ws-audit-focus .focus-copy > .actions {
+    margin-top: 0;
+}
+
+/* The disclosure IS the canvas filter toolbar (no second plane inside it); closed until a filter
+   is applied or needs correcting. */
+details.ws-audit-filters {
+    margin-bottom: var(--s-5);
+    background: var(--canvas);
+}
+
+details.ws-audit-filters[open] {
+    padding-bottom: 20px;
+}
+
+details.ws-audit-filters > summary {
+    min-height: 56px;
+    padding: 12px 20px;
+    font-size: var(--fs-ui);
+}
+
+details.ws-audit-filters > summary:hover {
+    background: var(--hover-light);
+}
+
+details.ws-audit-filters > form.filters-grid {
+    margin: var(--s-2) 20px 0;
+}
+
+.ws-audit-filters-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.ws-audit-filters-count {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.ws-audit-filters .field input,
+.ws-audit-filters .field select {
+    background-color: var(--paper);
+}
+
+.ws-audit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-5);
+    margin-bottom: var(--s-5);
+}
+
+.ws-audit-head h2 {
+    margin: 0 0 4px;
+    font-size: var(--fs-h4);
+}
+
+/* Entries by outcome: one outlined pill per outcome, each a filter link (status pill + count). */
+.ws-audit-outcomes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-audit-outcomes a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 6px 16px 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.ws-audit-outcomes a:hover {
+    border-color: var(--ink);
+    background: var(--hover-light);
+}
+
+.ws-audit-outcomes .is-active a {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.ws-audit-outcome-count {
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-audit-outcomes .is-zero .ws-audit-outcome-count {
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+/* Results: every cell stacks its lines; identifiers and codes wrap at their own separators only. */
+.ws-audit-table td {
+    vertical-align: top;
+}
+
+.ws-audit-table td > span,
+.ws-audit-table td > strong,
+.ws-audit-table td > code {
+    display: block;
+}
+
+.ws-audit-table td > .badge {
+    display: inline-flex;
+}
+
+.ws-audit-action,
+.ws-audit-actor {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-audit-login,
+.ws-audit-role,
+.ws-audit-record-type {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-audit-login {
+    overflow-wrap: anywhere;
+}
+
+.ws-audit-table code.ws-audit-code {
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 4px;
+    /* break-word, not anywhere: "anywhere" lets the table shrink the column to one character and split
+       "admin.dashboard.view" mid-word; a code now breaks only when it cannot fit its cell at all. */
+    overflow-wrap: break-word;
+}
+
+/* Context as key/value chips: a quiet canvas chip, the key muted, the value in ink. */
+.ws-audit-kv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+}
+
+.ws-audit-kv > div {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    max-width: 100%;
+    padding: 3px 10px;
+    border-radius: var(--r-sm);
+    background: var(--canvas);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.ws-audit-kv dt {
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.ws-audit-kv dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.ws-audit-kv code {
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+}
+
+/* "n more": the rest of the context, the query digest and the IP address, one click away. */
+.ws-audit-table details.ws-audit-more {
+    margin: 6px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.ws-audit-table details.ws-audit-more > summary {
+    display: inline-flex;
+    justify-content: flex-start;
+    gap: 4px;
+    min-height: 32px;
+    margin: 0 -8px;
+    padding: 4px 8px;
+    border-radius: var(--r-sm);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.ws-audit-table details.ws-audit-more > summary::after {
+    width: 14px;
+    height: 14px;
+}
+
+.ws-audit-table details.ws-audit-more > :not(summary) {
+    margin: 0;
+}
+
+.ws-audit-table details.ws-audit-more[open] {
+    padding-bottom: 0;
+}
+
+.ws-audit-table details.ws-audit-more[open] > summary {
+    margin-bottom: 4px;
+}
+
+.ws-audit-table td.ws-audit-details {
+    min-width: 240px;
+}
+
+/* Entries are grouped by the day they were recorded: one tbody per day, led by a canvas heading row
+   (never sticky) with the day and how many entries matching the search it holds; the When column then
+   needs only the time. */
+.ws-audit-day-head > th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-top: 1px solid var(--line);
+    background: var(--canvas);
+    font-weight: var(--fw-medium);
+    text-align: left;
+    white-space: normal;
+}
+
+.ws-audit-day:first-of-type .ws-audit-day-head > th {
+    border-top: 0;
+}
+
+.table tbody tr.ws-audit-day-head:hover {
+    background: transparent;
+}
+
+.ws-audit-day-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px var(--s-5);
+}
+
+.ws-audit-day-name {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s-2);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-audit-day-name > strong {
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+}
+
+.ws-audit-day-count {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-audit-table .ws-audit-time {
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* The phone card's own copy of the details (below) is never shown on a wide table. */
+.ws-audit-kv-lead,
+.ws-audit-more-narrow {
+    display: none;
+}
+
+/* Below 760px of width each entry is one card: what happened and when on the first line, who on the
+   next (a refused outcome's pill beside it; a success goes unsaid, like the quiet text of the wide
+   table), then the record and "Show n details", which opens every detail under the card. About 140px
+   an entry at 390px, so a page of 25 is one comfortable scroll. */
+@container block (max-width: 760px) {
+    .table.ws-audit-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .table.ws-audit-table,
+    .table.ws-audit-table > tbody,
+    .ws-audit-day-head,
+    .ws-audit-day-head > th {
+        display: block;
+        width: 100%;
+    }
+
+    .table.ws-audit-table .ws-audit-day-head > th {
+        padding: 10px var(--card-pad);
+    }
+
+    .table.ws-audit-table tbody tr:not(.ws-audit-day-head) {
+        position: relative;
+        display: grid;
+        grid-template-areas:
+            "what when"
+            "what outcome"
+            "who who";
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 4px var(--s-3);
+        padding: 12px var(--card-pad) 8px;
+        border-top: 1px solid var(--line);
+    }
+
+    .table.ws-audit-table tbody tr:not(.ws-audit-day-head) > td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .table.ws-audit-table tbody tr > td.ws-audit-what { grid-area: what; }
+    .table.ws-audit-table tbody tr > td.ws-audit-when { grid-area: when; justify-self: end; }
+    .table.ws-audit-table tbody tr > td.ws-audit-who { grid-area: who; }
+    .table.ws-audit-table tbody tr > td.ws-audit-outcome { grid-area: outcome; justify-self: end; }
+    /* The record and "Show n details" share the last line (the summary at the right, so it never widens
+       the time column); opened, the details take a full-width row of their own under the card. */
+    .table.ws-audit-table tbody tr > td.ws-audit-record {
+        grid-row: 4;
+        grid-column: 1 / -1;
+        padding-right: 132px;
+    }
+
+    .table.ws-audit-table tbody tr > td.ws-audit-details {
+        grid-row: 4;
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+
+    .table.ws-audit-table tbody tr > td.ws-audit-details:has(> details[open]) {
+        grid-row: 5;
+        justify-self: stretch;
+    }
+
+    /* One line each where it fits: the action beside its code, the actor's name with login and role
+       beside it, the record type beside its reference. */
+    .ws-audit-table .ws-audit-what > :is(span, code),
+    .ws-audit-table .ws-audit-who > :is(strong, span),
+    .ws-audit-table .ws-audit-record > span {
+        display: inline;
+    }
+
+    .ws-audit-table .ws-audit-what > code.ws-audit-code {
+        margin: 0 0 0 6px;
+    }
+
+    .ws-audit-table .ws-audit-who > span::before,
+    .ws-audit-table .ws-audit-record > .ref::before {
+        content: " · ";
+        color: var(--text-muted);
+    }
+
+    .table.ws-audit-table tbody tr > td.ws-audit-record:has(> .ws-audit-none) {
+        display: none;
+    }
+
+    /* A success goes unsaid on a card (a refused outcome's pill is what stands out); it is still read
+       to assistive technology. */
+    .table.ws-audit-table tbody tr > td.ws-audit-outcome:has(> .muted) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .ws-audit-table .ws-audit-kv-shown,
+    .ws-audit-table .ws-audit-more-wide {
+        display: none;
+    }
+
+    .ws-audit-table .ws-audit-more-narrow {
+        display: inline;
+    }
+
+    .ws-audit-table details.ws-audit-more {
+        margin: 0;
+    }
+
+    .ws-audit-table details.ws-audit-more > summary {
+        min-height: 32px;
+        margin: 0 -8px 0 0;
+    }
+
+    .ws-audit-table details.ws-audit-more[open] > summary {
+        margin: 0 0 4px -8px;
+    }
+
+    .ws-audit-table details.ws-audit-more > .ws-audit-kv-lead {
+        display: flex;
+        margin-bottom: 6px;
+    }
+}
+
+/* Compact on phones: short fields (match, outcome, record type, dates) pair up two to a row. */
+@media (max-width: 767px) {
+    details.ws-audit-filters > form.filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    details.ws-audit-filters > form.filters-grid > .field:not(.span-2) {
+        grid-column: auto;
+    }
+}
+
+@container block (max-width: 600px) {
+    details.ws-audit-filters > summary {
+        padding-inline: var(--s-4);
+    }
+
+    details.ws-audit-filters > form.filters-grid {
+        margin-inline: var(--s-4);
+    }
+
+    .ws-audit-outcomes {
+        width: 100%;
+    }
+
+    .ws-audit-outcomes a {
+        padding-right: 12px;
+    }
+}
+
+/* ---- Print: charts print in their final state, two to a row; tables break between rows ------ */
+@media print {
+    .ws-rpt-bar,
+    .ws-audit-filters,
+    .ws-audit-outcomes,
+    .ws-audit-focus .actions {
+        display: none;
+    }
+
+    .ws-rpt .chart.is-pending .chart-reveal,
+    .ws-rpt .chart.is-pending .chart-rise,
+    .ws-rpt .chart.is-pending .chart-grow,
+    .ws-rpt .chart-meter.is-pending .chart-meter-fill {
+        clip-path: none;
+        transform: none;
+    }
+
+    .ws-rpt .chart.is-pending :is(.chart-dots, .chart-ends) {
+        opacity: 1;
+    }
+
+    .ws-rpt .chart-table {
+        display: none;
+    }
+
+    /* Two panels to a row on paper (the focus panel and the KPI row keep the full width), so a page
+       holds four charts instead of one or two with a quarter of the sheet left blank. */
+    .dash.ws-rpt,
+    .dash.ws-rpt-tables {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 16px;
+    }
+
+    .dash.ws-rpt > :is(.focus-panel, .kpi-row, .span-12),
+    .dash.ws-rpt-tables > .span-12 {
+        grid-column: 1 / -1;
+    }
+
+    .dash.ws-rpt > :not(.focus-panel, .kpi-row, .span-12),
+    .dash.ws-rpt-tables > :not(.span-12) {
+        grid-column: auto;
+    }
+
+    /* A page is about 720px wide: the focus panel keeps its chart beside the sentence, and the
+       figures of the KPI row share one line, so the first page holds the headline and its figures. */
+    .focus-panel.ws-rpt-focus-chart {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    .dash.ws-rpt > .kpi-row {
+        display: flex;
+        gap: 12px;
+    }
+
+    .dash.ws-rpt > .kpi-row > .stat {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    /* Compact table rows on paper. */
+    .ws-rpt-tables .table :is(th, td) {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .ws-rpt-tables-head {
+        break-after: avoid;
+    }
+
+    /* A long per-day table flows on over the page break. app.css keeps every card and table wrap
+       whole, and a scroll container would not break at all, so both are released here. */
+    .ws-rpt-tables > .card.ws-rpt-long-card,
+    .ws-rpt-long-card .table-wrap {
+        overflow: visible;
+        break-inside: auto;
+    }
+
+    /* Small blocks stay whole; long tables break between rows and repeat their header row. */
+    .ws-rpt .chart--panel,
+    .ws-rpt .ws-rpt-panel,
+    .ws-rpt .focus-panel,
+    .ws-rpt .kpi-row,
+    .ws-rpt-tables > .card:not(.ws-rpt-long-card) {
+        break-inside: avoid;
+    }
+
+    .ws-rpt-tables .table thead,
+    .ws-audit-table thead {
+        display: table-header-group;
+    }
+
+    .ws-rpt-tables .table tr,
+    .ws-audit-table tr {
+        break-inside: avoid;
+    }
+
+    /* A folded per-day table prints unfolded: the paper copy is the record. */
+    .ws-rpt-long::details-content {
+        content-visibility: visible;
+        display: contents;
+    }
+
+    .ws-rpt-long > summary::after {
+        display: none;
+    }
+}
+
+/* ==== end §D ========================================================================== */
+
+/* ==== §E Households (ws-hh-*) ========================================================== */
+
+/* ---- Choosing the tenancy a household lives in: one radio card per current tenancy --------- */
+.ws-hh-tenancy-form {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 640px;
+}
+
+.ws-hh-tenancies {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ws-hh-tenancy {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+    cursor: pointer;
+}
+
+.ws-hh-tenancy:has(input:checked) {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-1);
+}
+
+.ws-hh-tenancy input {
+    margin-top: 3px;
+    accent-color: var(--ink);
+}
+
+.ws-hh-tenancy > span {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ws-hh-tenancy strong {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+/* ---- Members: one row per person, initials in an ink or canvas disc ------------------------ */
+.ws-hh-members {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+.ws-hh-member {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: var(--s-4);
+    align-items: start;
+    padding: var(--s-4) var(--s-5);
+}
+
+.ws-hh-member + .ws-hh-member {
+    border-top: 1px solid var(--line);
+}
+
+.ws-hh-avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-circle);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.02em;
+}
+
+.ws-hh-member.is-head .ws-hh-avatar {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.ws-hh-member-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 2px 0 var(--s-1);
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+    overflow-wrap: anywhere;
+}
+
+.ws-hh-member-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-hh-you {
+    align-self: center;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hh-delist {
+    align-self: start;
+    justify-self: end;
+    max-width: 320px;
+}
+
+.ws-hh-delist > summary {
+    justify-content: flex-end;
+    color: var(--zw-red-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hh-delist[open] {
+    grid-column: 2 / -1;
+    justify-self: stretch;
+    max-width: none;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+}
+
+.ws-hh-delist[open] > summary {
+    justify-content: flex-start;
+}
+
+.ws-hh-delist form {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+}
+
+.ws-hh-outcome {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ws-hh-outcome legend {
+    width: 100%;
+    margin-bottom: var(--s-1);
+    padding: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hh-outcome label {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    font-size: var(--fs-small);
+}
+
+@container block (max-width: 560px) {
+    .ws-hh-member {
+        grid-template-columns: 40px minmax(0, 1fr);
+        padding: var(--s-4);
+    }
+
+    .ws-hh-avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .ws-hh-delist,
+    .ws-hh-you {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .ws-hh-delist > summary {
+        justify-content: flex-start;
+    }
+
+    .ws-hh-delist[open] {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---- The rules beside the member list ------------------------------------------------------ */
+.ws-hh-rules h2 {
+    margin: 0 0 var(--s-4);
+    font-size: 1.125rem;
+}
+
+.ws-hh-rule-list {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-hh-rule-list li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-hh-rule-list strong {
+    color: var(--ink);
+}
+
+.ws-hh-rule-mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+/* ---- Add a member: the closing row carries a note beside the button ----------------------- */
+.ws-hh-add .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+    align-items: center;
+}
+
+/* ---- Proofs: compact records in a responsive grid ----------------------------------------- */
+.ws-hh-proofs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: var(--s-4);
+}
+
+/* ---- Individual proof of residence: a hairline strip under each member (status + actions) -- */
+.ws-hh-por {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px dashed var(--line);
+}
+
+.ws-hh-por-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-2);
+    align-items: center;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-hh-por-label .icon {
+    color: var(--zw-green);
+}
+
+.ws-hh-por-label .ref {
+    color: var(--ink);
+}
+
+.ws-hh-por-until {
+    white-space: nowrap;
+}
+
+.ws-hh-por-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    align-items: center;
+}
+
+.ws-hh-por-actions form {
+    margin: 0;
+}
+
+.ws-hh-por-generate {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    align-items: center;
+}
+
+.ws-hh-por-generate select {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* ---- Dissolving: a quiet card with the action on the right -------------------------------- */
+.ws-hh-danger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4) var(--s-6);
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ws-hh-danger h2 {
+    margin: 0 0 var(--s-1);
+    font-size: 1.125rem;
+}
+
+.ws-hh-danger > div {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+/* ---- No household yet: the four steps --------------------------------------------------- */
+.ws-hh-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@container block (max-width: 900px) {
+    .ws-hh-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container block (max-width: 520px) {
+    .ws-hh-steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-hh-steps > li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+}
+
+.ws-hh-steps strong {
+    display: block;
+    margin: 4px 0 var(--s-1);
+    color: var(--ink);
+}
+
+.ws-hh-steps p {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-hh-step-no {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+}
+
+/* ---- Admin: the two search forms ------------------------------------------------------ */
+.ws-hh-search-form {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+}
+
+.ws-hh-search-title {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    margin: 0;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hh-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+}
+
+.ws-hh-search-row select {
+    flex: 0 1 180px;
+    min-width: 0;
+}
+
+.ws-hh-search-row input {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+/* ---- Admin: the verification checklist in the record ---------------------------------- */
+.ws-hh-checklist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: var(--s-5) 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+}
+
+.ws-hh-checklist li {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    color: var(--text-body);
+}
+
+.ws-hh-checklist li.is-ok .icon {
+    color: var(--zw-green);
+}
+
+.ws-hh-checklist li.is-bad {
+    color: var(--zw-red-ink);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---- Admin: the memberships of one person as a vertical history ------------------------- */
+.ws-hh-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-hh-history > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: var(--s-3);
+    padding-bottom: var(--s-5);
+}
+
+.ws-hh-history > li:not(:last-child)::before {
+    position: absolute;
+    top: 18px;
+    bottom: 0;
+    left: 6px;
+    width: 1px;
+    background: var(--line-strong);
+    content: "";
+}
+
+.ws-hh-history-dot {
+    width: 13px;
+    height: 13px;
+    margin-top: 4px;
+    border: 2px solid var(--ink);
+    border-radius: var(--r-circle);
+    background: var(--paper);
+}
+
+.ws-hh-history > li.is-current .ws-hh-history-dot {
+    background: var(--zw-gold);
+}
+
+.ws-hh-history-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    align-items: center;
+    margin: 0 0 var(--s-1);
+}
+
+.ws-hh-history-line {
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+.ws-hh-history-reason {
+    max-width: 72ch;
+    margin: var(--s-2) 0 0;
+    padding-left: var(--s-3);
+    border-left: 2px solid var(--line-strong);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+/* ==== end §E ========================================================================== */
+
+/* ==== §F Analytics and insights (ws-an-*) ============================================== */
+/* The insight dashboards (/landlord/insights, /institution/insights, /council/insights, /zrp/insights,
+   /admin/analytics). De-identified area figures: the page reads black and white, the ordinal ramp lives only
+   in the heat tables' swatches and the charts. */
+
+.ws-an-toolbar {
+    margin-bottom: var(--s-5);
+}
+
+/* The headline index or count with its unit, on one baseline: "57 / 100". */
+.ws-an-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2);
+}
+
+.ws-an-figure-unit {
+    color: var(--text-muted);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0;
+}
+
+.ws-an-focus-title {
+    font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+}
+
+/* A chart beside the headline starts at the top of the copy, not centred in the panel's height. */
+.ws-an-focus {
+    align-items: start;
+}
+
+.ws-an-focus-media {
+    align-self: stretch;
+    align-items: flex-start;
+}
+
+/* ---- Facts with an icon bubble (privacy card, gaps) ------------------------------------------ */
+.ws-an-facts,
+.ws-an-gap-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-an-facts {
+    gap: var(--s-4);
+}
+
+.ws-an-facts li,
+.ws-an-gap-list li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.ws-an-facts strong {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-an-fact-icon,
+.ws-an-gap-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+.ws-an-fact-icon .icon,
+.ws-an-gap-icon .icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---- The stability index formula --------------------------------------------------------------- */
+.ws-an-formula-text {
+    margin: 0 0 var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+.ws-an-terms {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-4);
+}
+
+.ws-an-terms > div {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
+}
+
+.ws-an-terms dt {
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-heavy);
+    line-height: 1.1;
+}
+
+.ws-an-weight {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-an-terms dd {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+/* ---- Not captured by POTVMS (category B) and declined (category C) ------------------------------ */
+.ws-an-gaps-body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: start;
+}
+
+.ws-an-gap-list {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--s-5);
+}
+
+.ws-an-gap-list p {
+    margin: 0;
+}
+
+.ws-an-gap-topic {
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-an-gap-needs {
+    margin-top: 2px;
+}
+
+.ws-an-gap-source {
+    margin-top: var(--s-2);
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+.ws-an-gap-source span {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-an-declined {
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-an-declined p {
+    margin: 0 0 var(--s-3);
+}
+
+.ws-an-declined > :last-child {
+    margin-bottom: 0;
+}
+
+.ws-an-declined .eyebrow {
+    margin-bottom: var(--s-2);
+}
+
+.ws-an-declined-what {
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+    line-height: 1.35;
+}
+
+.ws-an-declined-instead {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+    color: var(--ink);
+}
+
+.ws-an-declined-instead .icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--zw-green);
+}
+
+@container block (max-width: 760px) {
+    .ws-an-gaps-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---- Small notes under a chart, inline forms, the completeness meters --------------------------- */
+.ws-an-note {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+    margin: var(--s-3) 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-an-note .icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+}
+
+.ws-an-inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.ws-an-completeness {
+    width: 100%;
+}
+
+.ws-an-completeness-title {
+    margin: 0 0 var(--s-3);
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+}
+
+/* ---- Three small charts in one card (the landlord's tenant households) ------------------------- */
+.ws-an-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+}
+
+@container block (max-width: 900px) {
+    .ws-an-trio {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-5);
+    }
+}
+
+.ws-an-count {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heavy);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.ws-an-count span {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.ws-an-compare-table .ws-an-city {
+    color: var(--text-body);
+}
+
+.ws-an-declined-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+    color: var(--text-body);
+}
+
+.ws-an-declined-list p {
+    margin: 0;
+}
+
+/* ---- Location: the breadcrumb and filter above the page, and the "By location" section ----------- */
+.ws-an-loc {
+    margin-bottom: var(--s-5);
+}
+
+.ws-an-crumbs {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    margin-bottom: var(--s-3);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-an-crumbs-icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--ink);
+}
+
+.ws-an-crumbs-icon .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.ws-an-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-an-crumbs li {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+}
+
+.ws-an-crumbs li + li::before {
+    content: "/";
+    color: var(--line-strong);
+}
+
+.ws-an-crumbs a {
+    color: var(--text-body);
+    text-underline-offset: 3px;
+}
+
+.ws-an-crumbs [aria-current] {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-an-loc-form {
+    margin-bottom: 0;
+}
+
+.ws-an-loc-actions {
+    display: flex;
+    gap: var(--s-2);
+}
+
+.ws-an-locs-head {
+    align-items: flex-start;
+}
+
+.ws-an-locs-head .chip-group {
+    margin: 0;
+}
+
+.ws-an-locs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-6);
+    align-items: start;
+}
+
+/* A comparison with many columns takes the full width under the bars instead of scrolling beside them. */
+.ws-an-locs-grid.is-stacked {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@container block (max-width: 900px) {
+    .ws-an-locs-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ws-an-locs-chips {
+    margin-bottom: var(--s-3);
+}
+
+.ws-an-locs-chips .chip {
+    min-height: 32px;
+    padding: 4px 12px;
+    font-size: var(--fs-micro);
+}
+
+.ws-an-locs-sub {
+    margin: 0 0 var(--s-3);
+    font-size: var(--fs-ui);
+}
+
+.ws-an-loc-table th[scope="row"] a {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    text-underline-offset: 3px;
+}
+
+.ws-an-loc-table td {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-an-loc-parent th,
+.ws-an-loc-parent td {
+    background: var(--canvas);
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+.ws-an-loc-table tr.is-current th {
+    box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.ws-an-loc-value {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+/* The difference from the area above: muted ink, never a red/green verdict (higher is not always better). */
+.ws-an-loc-delta {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.ws-an-loc-none {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-an-locs-trend .chip-group {
+    margin-bottom: var(--s-3);
+}
+
+/* ==== end §F ========================================================================== */
+
+/* ==== §G Stakeholder lookups (ws-lk-*) ================================================== */
+/* The lookup pages (/zrp/lookup, /institution/lookup, /council/lookup, /admin/lookup, /audit/lookups, the
+   landlord's history summary) and the reusable history timeline (app/Views/partials/history-timeline.php), also
+   used in the ZRP case view. Black and white first: the rail is a hairline, the node an ink ring, the current
+   event a gold-filled node; colour only in the status pills. */
+
+/* ---- The lookup form beside "what this lookup shows" ------------------------------------------ */
+.ws-lk-gate {
+    display: flex;
+    gap: var(--s-3);
+    align-items: flex-start;
+    margin: 0 0 var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-lk-gate > .icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--ink);
+}
+
+.ws-lk-gate p {
+    margin: 0;
+}
+
+.ws-lk-gate strong {
+    color: var(--ink);
+}
+
+.ws-lk-aside h2 {
+    margin-top: 0;
+}
+
+.ws-lk-aside .list-check {
+    margin-bottom: var(--s-4);
+}
+
+.ws-lk-never {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+    margin: 0;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-lk-never > .icon {
+    flex: none;
+    margin-top: 2px;
+}
+
+.ws-lk-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+}
+
+.ws-lk-choice label {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.ws-lk-choice label:has(input:checked) {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.ws-lk-choice input {
+    accent-color: var(--ink);
+}
+
+/* ---- The result: the receipt line under a result hero ------------------------------------------ */
+.ws-lk-receipt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin: var(--s-3) 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-lk-receipt > span {
+    display: inline-flex;
+    gap: var(--s-1);
+    align-items: center;
+}
+
+.ws-lk-result-head {
+    margin-top: var(--s-7);
+}
+
+.ws-lk-none {
+    display: flex;
+    gap: var(--s-4);
+    align-items: flex-start;
+}
+
+.ws-lk-none > .icon {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    color: var(--ink);
+}
+
+.ws-lk-none h2 {
+    margin: 0 0 var(--s-1);
+}
+
+.ws-lk-none p {
+    margin: 0;
+}
+
+/* ---- The history timeline ----------------------------------------------------------------------- */
+.ws-lk-timeline {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-lk-event {
+    position: relative;
+    display: grid;
+    grid-template-columns: 148px 36px minmax(0, 1fr);
+    gap: 0 var(--s-4);
+    padding-bottom: var(--s-6);
+}
+
+.ws-lk-event:last-child {
+    padding-bottom: 0;
+}
+
+/* The rail: a hairline through the node column, stopping at the last event's node. */
+.ws-lk-event::before {
+    position: absolute;
+    top: 36px;
+    bottom: 0;
+    left: calc(148px + var(--s-4) + 17px);
+    width: 1px;
+    background: var(--line-strong);
+    content: "";
+}
+
+.ws-lk-event:last-child::before {
+    display: none;
+}
+
+.ws-lk-when {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding-top: 6px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-lk-from {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+}
+
+.ws-lk-to {
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-lk-span {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.ws-lk-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--ink);
+    border-radius: var(--r-circle);
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.ws-lk-node .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.ws-lk-event.is-current .ws-lk-node {
+    background: var(--zw-gold);
+}
+
+.ws-lk-event.is-upcoming .ws-lk-node {
+    border-style: dashed;
+}
+
+.ws-lk-event.is-past .ws-lk-node {
+    border-color: var(--line-strong);
+    color: var(--text-body);
+}
+
+.ws-lk-body {
+    min-width: 0;
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+}
+
+.ws-lk-event.is-current .ws-lk-body {
+    border-color: var(--ink);
+}
+
+.ws-lk-kind {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-lk-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+    align-items: center;
+}
+
+.ws-lk-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-heading);
+    overflow-wrap: anywhere;
+}
+
+.ws-lk-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--s-2) var(--s-5);
+    margin: var(--s-3) 0 0;
+}
+
+.ws-lk-facts > div {
+    min-width: 0;
+}
+
+.ws-lk-facts dt {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-lk-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.ws-lk-people {
+    display: grid;
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+
+.ws-lk-people > li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--s-3);
+    align-items: baseline;
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-small);
+}
+
+.ws-lk-people > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.ws-lk-person {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-lk-role {
+    color: var(--text-body);
+}
+
+.ws-lk-period {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-lk-people > li.is-past .ws-lk-person {
+    color: var(--text-body);
+    font-weight: var(--fw-medium);
+}
+
+.ws-lk-empty {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    margin: 0;
+    color: var(--text-body);
+}
+
+/* A narrow block (a phone, a half-width cell): the period moves above the event, the rail runs beside the nodes. */
+@container block (max-width: 620px) {
+    .ws-lk-event {
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 0 var(--s-3);
+        padding-bottom: var(--s-5);
+    }
+
+    .ws-lk-event::before {
+        left: 17px;
+    }
+
+    .ws-lk-when {
+        grid-row: 1;
+        grid-column: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0 var(--s-2);
+        align-items: baseline;
+        padding: 8px 0 var(--s-2);
+        text-align: left;
+    }
+
+    .ws-lk-node {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .ws-lk-body {
+        grid-row: 2;
+        grid-column: 2;
+    }
+
+    .ws-lk-to::before,
+    .ws-lk-span::before {
+        content: "· ";
+        color: var(--text-muted);
+    }
+}
+
+/* ---- Per-year tables: a small ink bar beside a share ------------------------------------------ */
+.ws-lk-share {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-lk-share svg {
+    flex: none;
+}
+
+.ws-lk-bar-track {
+    fill: var(--chart-track);
+}
+
+.ws-lk-bar-fill {
+    fill: var(--ink);
+}
+
+/* ---- The auditor's lookup activity ------------------------------------------------------------ */
+.ws-lk-purpose-note {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+/* Several households on one tenancy page (the landlord's "Household living here"). */
+.ws-lk-people + .ws-lk-head {
+    margin-top: var(--s-5);
+}
+
+/* ==== end §G ========================================================================== */
+
+/* ==== §H Household panel (ws-hp-*) ===================================================== */
+/* app/Views/partials/household-panel.php (HouseholdPanelService): the tenant's household on every stakeholder's view of
+   a tenant or tenancy. A card with the state as its heading, a strip of facts, the members as the §E member rows
+   (ws-hh-member) and former members in a flush fold. The state shows as a hairline accent on the card's left edge. */
+.ws-hp {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+}
+
+.card.ws-hp {
+    border-left: 3px solid var(--line-strong);
+}
+
+.card.ws-hp.is-here,
+.card.ws-hp.is-registered {
+    border-left-color: var(--zw-green);
+}
+
+.card.ws-hp.is-pending {
+    border-left-color: var(--zw-gold);
+}
+
+.card.ws-hp.is-elsewhere {
+    border-left-color: var(--ink);
+}
+
+.ws-hp-embedded {
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+.ws-hp-head {
+    align-items: flex-start;
+    margin-bottom: 0;
+}
+
+.ws-hp-eyebrow {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    margin: 0 0 var(--s-1);
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ws-hp-eyebrow .ref {
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+.ws-hp-title {
+    margin: 0;
+}
+
+.ws-hp-lede {
+    max-width: 68ch;
+    margin: var(--s-1) 0 0;
+}
+
+.ws-hp-head-side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* The facts: a hairline-ruled strip of short label/value pairs. */
+.ws-hp-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.ws-hp-facts > div {
+    min-width: 0;
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+}
+
+.ws-hp-facts > .ws-hp-fact-wide {
+    grid-column: span 2;
+}
+
+.ws-hp-facts dt {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hp-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.ws-hp-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.ws-hp-member .ws-hh-member-name {
+    margin-top: 0;
+}
+
+.ws-hp-member .ws-hh-avatar .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.ws-hp-member.is-past .ws-hh-avatar {
+    border-style: dashed;
+    color: var(--text-muted);
+}
+
+.ws-hp-member.is-past .ws-hh-member-name {
+    color: var(--text-body);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hp-member .mono {
+    color: var(--text-body);
+    letter-spacing: 0.04em;
+}
+
+.ws-hp-ended {
+    margin: var(--s-2) 0 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-hp-former > summary {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hp-former > .ws-hp-members {
+    margin-top: var(--s-2);
+}
+
+.ws-hp-status-note,
+.ws-hp-note {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-hp-status-note {
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+}
+
+.ws-hp-note {
+    color: var(--text-muted);
+}
+
+.ws-hp-status-note > .icon,
+.ws-hp-note > .icon {
+    flex: none;
+    margin-top: 3px;
+}
+
+.ws-hp-empty {
+    margin: 0;
+}
+
+/* None: a small drawing beside one line, no box of its own. */
+.ws-hp-none {
+    display: flex;
+    gap: var(--s-5);
+    align-items: center;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    color: var(--text-body);
+}
+
+.ws-hp-none-art {
+    flex: none;
+    width: 112px;
+}
+
+.ws-hp-none-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Composition: the size as a large figure, then relationship and age chips with their counts. */
+.ws-hp-mix {
+    display: grid;
+    grid-template-columns: minmax(200px, 1.1fr) repeat(2, minmax(0, 1fr));
+    gap: var(--s-5);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.ws-hp-size {
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+}
+
+.ws-hp-size-n {
+    color: var(--ink);
+    font-size: var(--fs-display);
+    font-weight: var(--fw-bold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.ws-hp-size-l {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.ws-hp-size-sub {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.ws-hp-group-title {
+    margin: 0 0 var(--s-2);
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ws-hp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ws-hp-chips li {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    padding: 6px 6px 6px var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.ws-hp-chips strong {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums;
+}
+
+@container block (max-width: 760px) {
+    .ws-hp-mix {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-4);
+    }
+}
+
+@container block (max-width: 560px) {
+    .ws-hp-facts {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .ws-hp-facts > .ws-hp-fact-wide {
+        grid-column: 1 / -1;
+    }
+
+    .ws-hp-head-side {
+        justify-content: flex-start;
+    }
+
+    .ws-hp-none {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--s-3);
+    }
+
+    .ws-hp-none-art {
+        width: 88px;
+    }
+}
+
+/* The tenant dashboard's one-line link to their household (under "Where you've lived"). */
+.ws-hp-link {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: var(--s-3);
+    align-items: center;
+    margin-top: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    color: var(--text-body);
+    text-decoration: none;
+}
+
+.ws-hp-link:hover {
+    border-color: var(--ink);
+    background: var(--hover-light);
+}
+
+.ws-hp-link-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+.ws-hp-link-text {
+    display: grid;
+    min-width: 0;
+    font-size: var(--fs-small);
+}
+
+.ws-hp-link-text strong {
+    color: var(--ink);
+}
+
+/* ==== end §H ========================================================================== */

@@ -1,0 +1,6677 @@
+/*
+ * POTVMS chain layer UI (docs/CHAIN-ARCHITECTURE.md): the dev-chain banner, wallet and
+ * transaction lifecycle components, provenance, integrity and explorer views. Layered after
+ * workspace.css; tokens only, no gradients, no literal colours. Each owner edits only its section.
+ */
+
+/* ==== §1 Core: banner, wallet binding, transaction lifecycle (chain-core) ============= */
+/*
+ * Classes (docs/CHAIN-ARCHITECTURE.md §16):
+ *   .chain-banner (> .chain-banner-inner > .chain-banner-tag, -text, -detail, -state.is-up|is-down|is-unknown
+ *     > .chain-dot, -demo; .is-refused)                     the dev-chain strip under the top bar
+ *   .chain-steps > li.is-done|is-current|is-failed|is-busy > .chain-step-label + .chain-step-note
+ *     (.chain-steps-compact)                                 the lifecycle rail (wallet.js moves the states)
+ *   .chain-message (.is-good, .is-bad) > .icon + span  .chain-code   one live status line
+ *   .chain-action (.is-good, .is-bad) > .chain-action-head (.chain-action-icon, .chain-action-copy >
+ *     .chain-action-title + .chain-action-lead, .badge) + .chain-steps + .chain-message + .actions
+ *     + details.chain-manual (.chain-tx-details, .chain-calldata, .chain-manual-form)   one Path A step
+ *   .chain-wallet > .chain-wallet-main + .chain-wallet-side   the wallet page (7 + 5; stacked in narrow blocks)
+ *   .chain-kicker .chain-wallet-state .chain-wallet-big .chain-wallet-head .chain-wallet-ref .chain-subtitle
+ *   .chain-wallet-art .chain-list .chain-network .chain-demo-hint .chain-message-box .chain-hash
+ */
+
+/* ---- the development-chain banner: calm canvas strip, one ink pill, a status dot ------------ */
+.chain-banner {
+    border-bottom: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.chain-banner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    padding: 10px var(--s-5);
+}
+
+.chain-banner-tag {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 3px 12px 3px 10px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.78125rem;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.chain-banner-tag .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--zw-gold);
+}
+
+.chain-banner-text {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+}
+
+.chain-banner-detail {
+    color: var(--text-muted);
+}
+
+.chain-banner-state {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-circle);
+    background: var(--text-muted);
+}
+
+.chain-banner-state.is-up .chain-dot { background: var(--zw-green); }
+.chain-banner-state.is-down .chain-dot { background: var(--zw-red); }
+
+.chain-banner-demo {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-banner.is-refused .chain-banner-tag {
+    background: var(--zw-gold);
+    color: var(--ink);
+}
+
+.chain-banner.is-refused .chain-banner-tag .icon {
+    color: var(--ink);
+}
+
+/* ---- the lifecycle rail: four milestones on a hairline --------------------------------------- */
+.chain-steps {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+    counter-reset: chain-step;
+}
+
+.chain-steps > li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+    padding: 30px var(--s-3) 0 0;
+    counter-increment: chain-step;
+}
+
+.chain-steps > li::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--r-circle);
+    background: var(--paper);
+}
+
+.chain-steps > li::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    right: 0;
+    left: 16px;
+    height: 2px;
+    background: var(--line);
+}
+
+.chain-steps > li:last-child::after {
+    display: none;
+}
+
+.chain-steps > li.is-done::before {
+    border-color: var(--ink);
+    background: var(--ink);
+}
+
+.chain-steps > li.is-done::after {
+    background: var(--ink);
+}
+
+.chain-steps > li.is-current::before {
+    top: 0;
+    left: -2px;
+    width: 20px;
+    height: 20px;
+    border: 5px solid var(--zw-gold);
+    box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink);
+}
+
+.chain-steps > li.is-failed::before {
+    border-color: var(--zw-red);
+    background: var(--zw-red);
+}
+
+.chain-step-label {
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    line-height: 1.35;
+}
+
+.chain-steps > li:is(.is-done, .is-current, .is-failed) .chain-step-label {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-steps > li.is-failed .chain-step-label {
+    color: var(--zw-red-ink);
+}
+
+.chain-step-note {
+    min-height: 1.35em;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.chain-steps-compact > li {
+    padding-top: 26px;
+}
+
+/* A step that is waiting on the chain breathes (never under reduced motion, never in print). */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .chain-steps > li.is-busy::before {
+        animation: chain-pulse 1.6s var(--ease) infinite;
+    }
+}
+
+@keyframes chain-pulse {
+    0%,
+    100% { box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink), 0 0 0 0 var(--zw-gold-soft); }
+    50% { box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink), 0 0 0 6px var(--zw-gold-soft); }
+}
+
+/* ---- one live status line ------------------------------------------------------------------ */
+.chain-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 var(--s-4);
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.chain-message .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.chain-message.is-good {
+    background: var(--zw-green-soft);
+    color: var(--zw-green-ink);
+}
+
+.chain-message.is-bad {
+    background: var(--zw-red-soft);
+    color: var(--zw-red-ink);
+}
+
+.chain-code {
+    display: inline-block;
+    margin-left: 2px;
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.chain-hash {
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* ---- one Path A step (partials/chain-action.php) ------------------------------------------- */
+.chain-action {
+    --chain-accent: var(--ink);
+    position: relative;
+    margin: 0 0 var(--s-6);
+    padding: var(--s-5) var(--s-5) var(--s-5) 28px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+.chain-action::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--chain-accent);
+}
+
+.chain-action.is-good { --chain-accent: var(--zw-green); }
+.chain-action.is-bad { --chain-accent: var(--zw-red); }
+
+.chain-action-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+}
+
+.chain-action-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.chain-action-icon .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.chain-action-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.chain-action-title {
+    margin: 0 0 2px;
+    font-size: 1.125rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+}
+
+.chain-action-lead {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.chain-action > .actions {
+    margin-top: 0;
+}
+
+.chain-action > .actions:empty {
+    display: none;
+}
+
+.chain-action [aria-busy="true"] {
+    cursor: progress;
+}
+
+.chain-manual {
+    margin-top: var(--s-4);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
+}
+
+.chain-manual > p {
+    max-width: 68ch;
+}
+
+.chain-tx-details {
+    margin-bottom: var(--s-4);
+}
+
+.chain-calldata {
+    max-height: 7.5em;
+    overflow-y: auto;
+    font-size: 0.8125rem;
+}
+
+.chain-manual-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-3);
+    max-width: none;
+}
+
+.chain-manual-form > .field {
+    flex: 1 1 320px;
+    margin-bottom: 0;
+}
+
+.chain-message-box {
+    margin: 0 0 var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.chain-noscript {
+    margin-top: var(--s-3);
+}
+
+/* ---- the wallet page (/account/wallet) ------------------------------------------------------ */
+.chain-wallet {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--s-5);
+}
+
+.chain-wallet > .card {
+    margin-bottom: 0;
+}
+
+.chain-kicker {
+    margin: 0 0 var(--s-3);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-wallet-state {
+    margin: 0 0 var(--s-2);
+}
+
+.chain-wallet-big {
+    max-width: 34ch;
+    margin: 0 0 var(--s-5);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.chain-wallet-head {
+    margin-bottom: var(--s-4);
+}
+
+.chain-wallet-ref {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+}
+
+.chain-wallet-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: var(--s-5);
+}
+
+.chain-subtitle {
+    margin: var(--s-5) 0 var(--s-4);
+    font-size: 1rem;
+    font-weight: var(--fw-bold);
+}
+
+.chain-bind {
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+.chain-wallet-main > .chain-bind:first-child,
+.chain-wallet-big + .chain-bind {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.chain-bind > .actions {
+    margin-top: 0;
+}
+
+.chain-bind-title {
+    margin-top: 0;
+}
+
+.chain-demo-hint {
+    margin-top: var(--s-4);
+}
+
+.chain-wallet-side h2 {
+    font-size: var(--fs-h4);
+}
+
+.chain-wallet-art {
+    --il-ground: var(--canvas);
+    margin: calc(-1 * var(--s-3)) 0 var(--s-3);
+}
+
+.chain-wallet-art .il {
+    max-width: 280px;
+    margin-inline: 0;
+}
+
+.chain-list {
+    font-size: var(--fs-small);
+}
+
+.chain-network {
+    margin-bottom: var(--s-4);
+}
+
+.chain-wallet-side .pub-note + .pub-note {
+    margin-top: var(--s-3);
+}
+
+@container block (max-width: 760px) {
+    .chain-wallet {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chain-wallet-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container block (max-width: 480px) {
+    .chain-steps {
+        grid-auto-flow: row;
+    }
+
+    .chain-steps > li {
+        padding: 0 0 var(--s-3) 30px;
+    }
+
+    .chain-steps > li:last-child {
+        padding-bottom: 0;
+    }
+
+    .chain-steps > li::after {
+        top: 18px;
+        right: auto;
+        bottom: 0;
+        left: 7px;
+        width: 2px;
+        height: auto;
+    }
+
+    .chain-action {
+        padding: var(--s-4) var(--s-4) var(--s-4) 20px;
+    }
+
+    .chain-action-head {
+        flex-wrap: wrap;
+        gap: var(--s-3) var(--s-4);
+    }
+
+    /* The copy takes the row beside the icon; the status pill drops under it, aligned with the text. */
+    .chain-action-copy {
+        flex: 1 1 calc(100% - 56px);
+    }
+
+    .chain-action-head > .badge {
+        margin-left: 56px;
+    }
+
+    .chain-wallet-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .chain-banner-inner {
+        padding: var(--s-2) var(--gutter);
+    }
+
+    .chain-banner-text {
+        flex-basis: 100%;
+    }
+}
+
+@media print {
+    .chain-banner-state,
+    .chain-action .actions,
+    .chain-manual,
+    [data-wallet-bind] .actions {
+        display: none;
+    }
+}
+
+/* ==== end §1 ========================================================================== */
+
+/* ==== §2 Property, council endorsement and tenancy attestation (chain-tenancy) ========= */
+/*
+ * Classes (docs/CHAIN-ARCHITECTURE.md §16; views landlord/properties/_chain.php, landlord/tenancies/_chain.php,
+ * tenant/tenancies/_chain.php, council/dashboard.php, council/property.php, admin/properties/show.php and
+ * admin/properties/_chain.php, the administrator's re-commit and management transfer, §18.4):
+ *   .chain-att (.is-moment) > .chain-att-head (> .chain-att-seal, .chain-att-copy > .chain-att-kicker
+ *     + .chain-att-title + .chain-att-lead, .badge) + .chain-shake + .chain-att-body
+ *     > .chain-att-main + .chain-att-side                           one record on chain: what, who, the next step
+ *   .chain-shake > li.chain-party (.is-done, .is-current, .is-ended) > .chain-party-dot
+ *     + .chain-party-role + .chain-party-name + .chain-party-note   the two parties and the outcome, as a rail
+ *   .chain-att-subtitle                                             a heading inside the body
+ *   .record-facts.chain-terms                                       what the signer attests (2 columns)
+ *   .chain-pins > div (.is-lead) > dt + dd (.chain-hash)            the hashes, keys and wallets a signature pins
+ *   .chain-offer (> .chain-offer-title, .chain-fine) .chain-offer-form   the next step when it is not prepared
+ *   .chain-endform (.chain-codes > label.checkbox)                  an end on chain with its reason code
+ *   .council-ready .council-queue .council-stand .council-where    the endorser's queue
+ * A chain-action (§1) inside .chain-att-side sits flush in the column: the panel is the box.
+ */
+
+.chain-att {
+    --chain-att-pad: var(--s-6);
+    margin: 0 0 var(--s-6);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+.dash > .chain-att {
+    margin-bottom: 0;
+}
+
+.chain-att-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--chain-att-pad);
+    border-bottom: 1px solid var(--line);
+}
+
+.chain-att-seal {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.chain-att-seal .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.chain-att-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.chain-att-kicker {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.chain-att-title {
+    margin: 0 0 var(--s-1);
+    font-size: 1.25rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.chain-att-lead {
+    max-width: 68ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.chain-att-head > .badge {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* The TC29 moment: an ink head band with the one gold seal on the page. */
+.chain-att.is-moment {
+    border-color: var(--ink);
+}
+
+.chain-att.is-moment .chain-att-head {
+    padding-block: var(--s-6);
+    border-bottom-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.chain-att.is-moment .chain-att-seal {
+    width: 52px;
+    height: 52px;
+    background: var(--zw-gold);
+    color: var(--ink);
+}
+
+.chain-att.is-moment .chain-att-seal .icon {
+    width: 26px;
+    height: 26px;
+}
+
+.chain-att.is-moment .chain-att-kicker,
+.chain-att.is-moment .chain-att-lead {
+    color: var(--text-on-ink-muted);
+}
+
+.chain-att.is-moment .chain-att-title {
+    color: var(--paper);
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1.12;
+    letter-spacing: var(--tracking-display);
+}
+
+.chain-att.is-moment .chain-att-lead {
+    font-size: var(--fs-body);
+}
+
+/* ---- the handshake: landlord, tenant (or council), outcome ---------------------------------- */
+.chain-shake {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: var(--s-5) var(--chain-att-pad);
+    border-bottom: 1px solid var(--line);
+    background: var(--canvas);
+    list-style: none;
+}
+
+.chain-party {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+    padding: 52px var(--s-4) 0 0;
+}
+
+.chain-party-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--r-circle);
+    background: var(--paper);
+    color: var(--text-muted);
+}
+
+.chain-party-dot .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.chain-party::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    right: 0;
+    left: 40px;
+    height: 2px;
+    background: var(--line-strong);
+}
+
+.chain-party:last-child::after {
+    display: none;
+}
+
+.chain-party.is-done .chain-party-dot {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.chain-party.is-done::after {
+    background: var(--ink);
+}
+
+.chain-party.is-current .chain-party-dot {
+    border: 4px solid var(--zw-gold);
+    box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink);
+    color: var(--ink);
+}
+
+.chain-party.is-ended .chain-party-dot {
+    border-color: var(--text-muted);
+    background: var(--text-muted);
+    color: var(--paper);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .chain-party.is-current.is-busy .chain-party-dot {
+        animation: chain-att-pulse 1.6s var(--ease) infinite;
+    }
+}
+
+@keyframes chain-att-pulse {
+    0%,
+    100% { box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink), 0 0 0 0 var(--zw-gold-soft); }
+    50% { box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink), 0 0 0 8px var(--zw-gold-soft); }
+}
+
+.chain-party-role {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.chain-party-name {
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.chain-party-note {
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums slashed-zero;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* ---- the body: what is attested, and the next step ------------------------------------------- */
+.chain-att-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--s-6);
+    padding: var(--chain-att-pad);
+}
+
+.chain-att-body.is-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.chain-att-main,
+.chain-att-side {
+    min-width: 0;
+}
+
+.chain-att-main > :last-child,
+.chain-att-side > :last-child {
+    margin-bottom: 0;
+}
+
+/* The side column is a layout container of its own (design-system §8 "block"): the chain-action inside it
+   lays out by the column's width, so its lifecycle rail stacks when the column is narrow. */
+.chain-att-side {
+    container: block / inline-size;
+    padding-left: var(--s-6);
+    border-left: 1px solid var(--line);
+}
+
+.chain-att-subtitle {
+    margin: 0 0 var(--s-3);
+    font-size: 1rem;
+    font-weight: var(--fw-bold);
+}
+
+* + .chain-att-subtitle {
+    margin-top: var(--s-6);
+}
+
+.chain-att-note {
+    max-width: 64ch;
+    margin: 0 0 var(--s-4);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.record-facts.chain-terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--s-2);
+}
+
+/* The chain-action (§1) flush in the side column. */
+.chain-att-side > .chain-action {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.chain-att-side > .chain-action::before {
+    display: none;
+}
+
+.chain-att-side > .chain-action .chain-action-head {
+    margin-bottom: var(--s-4);
+}
+
+/* ---- the pinned values: hashes, keys, wallets ------------------------------------------------ */
+.chain-pins {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3) var(--s-5);
+    margin: 0;
+}
+
+.chain-pins > div {
+    min-width: 0;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+}
+
+.chain-pins > .is-lead {
+    grid-column: 1 / -1;
+}
+
+.chain-pins dt {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.chain-pins dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.chain-pins > .is-lead dd {
+    font-size: var(--fs-small);
+}
+
+.chain-pins dd > .muted {
+    display: block;
+    font-weight: var(--fw-regular);
+    letter-spacing: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+.chain-pins dd > .muted.chain-hash {
+    word-break: break-all;
+}
+
+/* ---- the next step when nothing is prepared yet ---------------------------------------------- */
+.chain-offer-title {
+    margin: 0 0 var(--s-1);
+    font-size: 1rem;
+    font-weight: var(--fw-bold);
+}
+
+.chain-offer > p:not(.chain-offer-title, .chain-fine, .chain-message) {
+    max-width: 60ch;
+    margin: 0 0 var(--s-4);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.chain-offer-form {
+    max-width: none;
+    margin: 0 0 var(--s-3);
+}
+
+.chain-offer-form .btn-primary {
+    min-width: min(100%, 240px);
+}
+
+.chain-fine {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.chain-offer + .chain-offer {
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+}
+
+.chain-endform .chain-codes {
+    display: grid;
+    gap: var(--s-1);
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    border: 0;
+}
+
+.chain-endform .chain-codes > legend {
+    margin-bottom: var(--s-2);
+    padding: 0;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---- the council's queue --------------------------------------------------------------------- */
+.council-ready {
+    white-space: nowrap;
+}
+
+.council-stand {
+    display: block;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.council-where {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.council-queue td {
+    vertical-align: middle;
+}
+
+/* ---- narrow blocks ----------------------------------------------------------------------------- */
+@container block (max-width: 860px) {
+    .chain-att-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chain-att-side {
+        padding-top: var(--s-5);
+        padding-left: 0;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+}
+
+@container block (max-width: 560px) {
+    .chain-att {
+        --chain-att-pad: var(--s-4);
+    }
+
+    .chain-att-head {
+        flex-wrap: wrap;
+        gap: var(--s-3);
+    }
+
+    .chain-att-copy {
+        flex: 1 1 calc(100% - 60px);
+    }
+
+    .chain-att-head > .badge {
+        margin-left: 60px;
+    }
+
+    /* The moment's gold seal leads on its own row; the words and the pill take the full width under it. */
+    .chain-att.is-moment .chain-att-copy {
+        flex-basis: 100%;
+    }
+
+    .chain-att.is-moment .chain-att-head > .badge {
+        margin-left: 0;
+    }
+
+    .chain-shake {
+        grid-auto-flow: row;
+        gap: var(--s-4);
+    }
+
+    .chain-party {
+        min-height: 40px;
+        padding: 0 0 0 52px;
+    }
+
+    .chain-party::after {
+        top: 40px;
+        right: auto;
+        bottom: calc(-1 * var(--s-4));
+        left: 19px;
+        width: 2px;
+        height: auto;
+    }
+
+    .record-facts.chain-terms,
+    .chain-pins {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media print {
+    .chain-att-side form,
+    .chain-offer-form {
+        display: none;
+    }
+}
+
+/* ==== end §2 ========================================================================== */
+
+/* ==== §3 Certificates, audit batches, integrity (chain-integrity) ===================== */
+/*
+ * Classes:
+ *   .chain-proof-band > .chain-proof (.is-unavailable)      the public verify page's on-chain proof (verify/_chain-proof.php):
+ *     .chain-proof-head (.chain-proof-icon, .chain-proof-copy > .chain-proof-title + .chain-proof-lead, .chain-proof-badge)
+ *     dl.chain-proof-facts > div (.chain-proof-wide) > dt + dd   details.chain-proof-verify > ol.chain-proof-steps
+ *   .chain-integrity-focus.is-bad                            the red focal panel of the integrity page (a 4px red edge)
+ *   .chain-integrity-table (.chain-integrity-row.is-{state}, .chain-integrity-ref, -type, -why)   the anchored records
+ *   .chain-integrity-hero .chain-integrity-verdict .chain-hash-bad   one record against the chain
+ *   .chain-integrity-findings .chain-integrity-diff > table.chain-diff (.chain-diff-was, .chain-diff-now) .chain-integrity-note
+ *   .chain-demo-panel .chain-demo-copy .chain-demo-note     the demo-only "Simulate tampering" control
+ */
+
+/* ---- public: the on-chain proof under a certificate check ------------------------------------ */
+.chain-proof-band {
+    width: 100%;
+    max-width: calc(880px + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--s-6) var(--gutter) 0;
+}
+
+.chain-proof {
+    position: relative;
+    padding: var(--s-5) var(--s-5) var(--s-4) 28px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    text-align: left;
+}
+
+.chain-proof::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--ink);
+}
+
+.chain-proof.is-unavailable::before {
+    background: var(--line-strong);
+}
+
+.chain-proof-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    margin-bottom: var(--s-4);
+}
+
+.chain-proof-icon {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.chain-proof-icon .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.chain-proof-copy {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.chain-proof-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-tight);
+}
+
+.chain-proof-lead {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.chain-proof-badge {
+    flex-shrink: 0;
+}
+
+.chain-proof-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-5);
+    margin: 0 0 var(--s-4);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.chain-proof-facts > div {
+    min-width: 0;
+}
+
+.chain-proof-facts > .chain-proof-wide {
+    grid-column: span 2;
+}
+
+.chain-proof-facts dt {
+    margin: 0 0 4px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.chain-proof-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.chain-proof .chain-message:last-child,
+.chain-proof .chain-message + .chain-proof-verify {
+    margin-bottom: 0;
+}
+
+.chain-proof-verify {
+    margin-top: var(--s-2);
+    border-top: 1px solid var(--line);
+}
+
+.chain-proof-steps {
+    display: grid;
+    gap: var(--s-4);
+    margin: var(--s-2) 0 var(--s-3);
+    padding-left: 1.25rem;
+    font-size: var(--fs-small);
+}
+
+.chain-proof-steps > li::marker {
+    font-weight: var(--fw-bold);
+}
+
+.chain-proof-steps p {
+    margin: 0 0 var(--s-2);
+    max-width: 72ch;
+}
+
+.chain-proof-steps .chain-message-box {
+    margin-bottom: var(--s-2);
+}
+
+.chain-proof-note {
+    color: var(--text-muted);
+}
+
+@container block (max-width: 760px) {
+    .chain-proof-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .chain-proof-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .chain-proof {
+        padding: var(--s-4) var(--s-4) var(--s-3) 20px;
+    }
+
+    .chain-proof-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chain-proof-facts > .chain-proof-wide {
+        grid-column: auto;
+    }
+}
+
+/* ---- admin: the integrity panel --------------------------------------------------------------- */
+.chain-integrity-focus.is-bad::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--zw-red);
+}
+
+.chain-integrity-focus.is-bad .eyebrow {
+    color: var(--zw-red-ink);
+}
+
+.chain-demo-note {
+    margin: 0;
+}
+
+.chain-integrity-chips {
+    margin-bottom: var(--s-4);
+}
+
+.chain-integrity-ref {
+    display: inline-block;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.chain-integrity-ref:hover .ref {
+    text-decoration: underline;
+}
+
+.chain-integrity-type {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.chain-integrity-why {
+    display: block;
+    max-width: 44ch;
+    margin-top: 4px;
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.chain-integrity-row.is-mismatch .chain-integrity-why {
+    color: var(--zw-red-ink);
+}
+
+.chain-integrity-last .chain-message {
+    margin-top: var(--s-3);
+    margin-bottom: 0;
+}
+
+.chain-integrity-verdict {
+    max-width: 72ch;
+    margin: 0 0 var(--s-5);
+    color: var(--text-body);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+}
+
+.chain-integrity-hero.is-revoked .chain-integrity-verdict {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+@container block (max-width: 540px) {
+    .chain-integrity-verdict {
+        margin-bottom: var(--s-4);
+        font-size: var(--fs-body);
+    }
+}
+
+.chain-hash-bad,
+.record-facts dd.chain-hash-bad {
+    color: var(--zw-red-ink);
+}
+
+.chain-integrity-findings .chain-message:last-child {
+    margin-bottom: 0;
+}
+
+.chain-diff th[scope="row"] {
+    font-weight: var(--fw-regular);
+    white-space: nowrap;
+}
+
+.chain-diff-was {
+    color: var(--text-body);
+}
+
+.chain-diff-now {
+    color: var(--zw-red-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-integrity-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin: var(--s-4) 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.chain-integrity-note .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+.chain-demo-panel {
+    border-color: var(--line-strong);
+    background: var(--canvas);
+}
+
+.chain-demo-copy {
+    max-width: 72ch;
+    margin: 0 0 var(--s-4);
+}
+
+@media print {
+    .chain-proof-verify,
+    .chain-demo-panel {
+        display: none;
+    }
+}
+
+/* ==== end §3 ========================================================================== */
+
+/* ==== §4 ZRP investigative access on chain (chain-zrp) ================================ */
+/*
+ * Classes (docs/CHAIN-ZRP.md; views: zrp/partials/chain_record.php, chain_step.php, chain_strip.php,
+ * chain_mask.php, zrp/cases/withheld.php, and the ZRP review, request and grants pages):
+ *   .zrp-chain (.is-off, .zrp-chain-<state>) > .zrp-chain-head (.zrp-chain-icon, .zrp-chain-copy > .zrp-chain-kicker
+ *     + .zrp-chain-title + .zrp-chain-summary, .badge) + .zrp-chain-mismatch + .zrp-chain-facts (.zrp-chain-note,
+ *     .zrp-chain-num) + .zrp-chain-subtitle + ol.zrp-chain-history > li.is-done|is-busy|is-waiting|is-failed
+ *     (.zrp-chain-history-label, -meta, .zrp-chain-tx) + .zrp-chain-foot      a request's on-chain record
+ *   .zrp-mask > .zrp-mask-bits > .zrp-mask-bit(.is-on) + .zrp-mask-value     the scope as a bitmask badge
+ *   .zrp-chain-strip (.is-compact) > .zrp-ring-slot[data-zrp-ring] + .zrp-chain-strip-label + .badge + .zrp-mask
+ *     + .zrp-chain-strip-until + .zrp-chain-strip-warn(.is-bad)              a grant's chain state on its card
+ *   .zrp-chain-awaiting  .zrp-chain-redo  .zrp-chain-refused  .zrp-chain-note-block   page furniture
+ *   .zrp-withheld (.is-unreachable)  .zrp-withheld-call (.zrp-chain-call)  .zrp-withheld-why   the withheld case page
+ */
+
+/* ---- a request's on-chain record: a ledger card with an ink seal ------------------------------ */
+.zrp-chain {
+    position: relative;
+    margin-bottom: var(--s-6);
+    padding: var(--s-5) var(--s-5) var(--s-5) 28px;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+}
+
+.zrp-chain::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--ink);
+}
+
+.zrp-chain.zrp-chain-active::before { background: var(--zw-green); }
+.zrp-chain.zrp-chain-pending::before { background: var(--zw-gold-deep); }
+.zrp-chain:is(.zrp-chain-denied, .zrp-chain-revoked, .zrp-chain-suspended)::before { background: var(--zw-red); }
+.zrp-chain:is(.zrp-chain-expired, .zrp-chain-not_on_chain, .is-off)::before { background: var(--line-strong); }
+
+.zrp-chain-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+}
+
+.zrp-chain-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.zrp-chain-icon .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.zrp-chain-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.zrp-chain-kicker {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.card .zrp-chain-title,
+.zrp-chain-title {
+    margin: 0 0 var(--s-1);
+    font-size: 1.125rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+}
+
+.zrp-chain-summary {
+    max-width: 68ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.zrp-chain-head > .badge {
+    flex-shrink: 0;
+}
+
+.zrp-chain-mismatch {
+    margin-bottom: var(--s-5);
+}
+
+.zrp-chain-mismatch:not(.is-bad) {
+    background: var(--zw-gold-soft);
+}
+
+.zrp-chain-facts {
+    margin-bottom: var(--s-5);
+}
+
+.zrp-chain-facts .chain-hash {
+    font-size: var(--fs-small);
+}
+
+.zrp-chain-note {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.zrp-chain-num {
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.zrp-chain-subtitle {
+    margin: 0 0 var(--s-3);
+    font-size: 1rem;
+    font-weight: var(--fw-bold);
+}
+
+/* The on-chain steps, newest first, on a hairline rail: ink for what the chain holds, a gold ring for a step
+   on its way (it breathes on screen), a hollow dot for one waiting on a signature, red for one refused. */
+.zrp-chain-history {
+    margin: 0 0 var(--s-2);
+    padding: 0;
+    list-style: none;
+}
+
+.zrp-chain-history > li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 0 0 var(--s-4) 28px;
+}
+
+.zrp-chain-history > li::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--r-circle);
+    background: var(--paper);
+}
+
+.zrp-chain-history > li::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    bottom: 2px;
+    left: 6px;
+    width: 2px;
+    background: var(--line);
+}
+
+.zrp-chain-history > li:last-child {
+    padding-bottom: 0;
+}
+
+.zrp-chain-history > li:last-child::after {
+    display: none;
+}
+
+.zrp-chain-history > li.is-done::before {
+    border-color: var(--ink);
+    background: var(--ink);
+}
+
+.zrp-chain-history > li.is-busy::before {
+    border: 4px solid var(--zw-gold);
+    box-shadow: 0 0 0 1px var(--ink);
+}
+
+.zrp-chain-history > li.is-failed::before {
+    border-color: var(--zw-red);
+    background: var(--zw-red);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .zrp-chain-history > li.is-busy::before {
+        animation: zrp-chain-breathe 1.6s var(--ease) infinite;
+    }
+}
+
+@keyframes zrp-chain-breathe {
+    0%,
+    100% { box-shadow: 0 0 0 1px var(--ink), 0 0 0 0 var(--zw-gold-soft); }
+    50% { box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px var(--zw-gold-soft); }
+}
+
+.zrp-chain-history-label {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    line-height: 1.4;
+}
+
+.zrp-chain-history > li.is-failed .zrp-chain-history-label {
+    color: var(--zw-red-ink);
+}
+
+.zrp-chain-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--s-2);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.zrp-chain-tx {
+    color: var(--text-body);
+    font-size: 0.8125rem;
+}
+
+.zrp-chain-foot {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.zrp-chain-foot > .actions {
+    margin-top: 0;
+}
+
+.zrp-chain.is-off .zrp-chain-head {
+    margin-bottom: 0;
+}
+
+.zrp-chain.is-off .zrp-chain-icon {
+    background: var(--chip);
+    color: var(--text-body);
+}
+
+/* ---- the scope bitmask badge: three cells, highest bit first, then the value -------------------- */
+.zrp-mask {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px 2px 3px;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.zrp-mask-bits {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.zrp-mask-bit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--r-circle);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.zrp-mask-bit.is-on {
+    box-shadow: none;
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.zrp-mask-value::before {
+    content: "=";
+    margin-right: 4px;
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+/* ---- a grant's chain state on its card ------------------------------------------------------------ */
+.zrp-chain-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-top: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+}
+
+.zrp-chain-strip.is-compact {
+    gap: 6px var(--s-2);
+    margin-top: 6px;
+    padding-top: 0;
+    border-top: 0;
+    white-space: normal;
+}
+
+.zrp-ring-slot:empty {
+    display: none;
+}
+
+.zrp-chain-strip-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.zrp-chain-strip-label .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.zrp-chain-strip.is-compact .zrp-chain-strip-label {
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.zrp-chain-strip-until {
+    color: var(--text-body);
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.zrp-chain-strip-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.zrp-chain-strip-warn .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--zw-gold-deep);
+}
+
+.zrp-chain-strip-warn.is-bad {
+    color: var(--zw-red-ink);
+}
+
+.zrp-chain-strip-warn.is-bad .icon {
+    color: var(--zw-red);
+}
+
+/* ---- page furniture ----------------------------------------------------------------------------- */
+.zrp-chain-awaiting {
+    margin-bottom: var(--s-6);
+}
+
+.zrp-chain-awaiting .queue-list {
+    margin-bottom: 0;
+}
+
+.zrp-chain-redo {
+    margin-bottom: var(--s-6);
+}
+
+.zrp-chain-redo > summary {
+    margin-bottom: var(--s-4);
+    font-weight: var(--fw-semibold);
+}
+
+.zrp-chain-refused {
+    margin-bottom: var(--s-5);
+}
+
+.zrp-chain-note-block {
+    margin-bottom: var(--s-4);
+}
+
+/* ---- the withheld case page ------------------------------------------------------------------------ */
+.zrp-withheld .focus-title {
+    max-width: 22ch;
+}
+
+.zrp-withheld .focus-lead {
+    max-width: 58ch;
+}
+
+.zrp-withheld-call .zrp-chain-facts {
+    margin-bottom: 0;
+}
+
+.zrp-chain-call {
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.zrp-withheld-why p {
+    max-width: 60ch;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+}
+
+.zrp-withheld-why p:first-of-type {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+@container block (max-width: 480px) {
+    .zrp-chain {
+        padding: var(--s-4) var(--s-4) var(--s-4) 20px;
+    }
+
+    .zrp-chain-head {
+        flex-wrap: wrap;
+        gap: var(--s-3) var(--s-4);
+    }
+
+    .zrp-chain-copy {
+        flex: 1 1 calc(100% - 56px);
+    }
+
+    .zrp-chain-head > .badge {
+        margin-left: 56px;
+    }
+}
+
+@media print {
+    .zrp-chain-foot,
+    .zrp-chain-redo,
+    .zrp-ring-slot {
+        display: none;
+    }
+}
+
+/* ==== end §4 ========================================================================== */
+
+/* ==== §5a Provenance timeline + public verify-independently (stage 7, 'provenance') ==== */
+/*
+ * Classes (views chain/provenance/_timeline.php, _timeline-live.php, _compact.php and verify/_chain-proof.php;
+ * ProvenanceService, PublicChainVerification; scripts public/assets/js/chain/provenance.js):
+ *
+ *   section.pv (#provenance)                      the Certificate Provenance Timeline, a panel (a .dash cell or a
+ *                                                 stacked section)
+ *     .pv-head > .pv-seal + .pv-head-copy (.pv-kicker, .pv-title, .pv-lead) + .pv-badges
+ *     .pv-live[data-pv-live]                      the part provenance.js swaps when the chain moves
+ *       dl.pv-sum > div > dt + dd (.pv-sum-sub, .pv-sum-arrow)          four facts on a canvas band
+ *       .pv-notice (a .chain-message)             the node is down / nothing deployed
+ *       .pv-empty > .pv-dot + p                   nothing on chain yet
+ *       ol.pv-list > li.pv-node                   one step: .pv-when (h3.pv-step + .pv-rec), .pv-rail (svg.pv-dot +
+ *                                                 svg.pv-line), .pv-body (.pv-actor, .pv-meta, .pv-note,
+ *                                                 details.pv-details > dl.pv-dl > div(.is-hash) > dt + dd)
+ *         states   .is-confirmed .is-imported .is-pending .is-failed .is-derived .is-verified .is-mismatch
+ *                  .is-unchecked; .is-both (the tenant's confirmation: both parties signed); .pv-line-faint (the
+ *                  segment towards a step on its way); .is-last; .pv-d1…12 (draw-in order); provenance.js adds
+ *                  .is-kept (no second rise), .is-new and .is-settled (a pending step confirmed in place)
+ *         .pv-both                                the one flag-gold pill: both parties signed
+ *       ul.pv-key > li.is-{state} > svg.pv-dot + span    the key, only for the states shown
+ *     .pv-foot > p                                what two-party / imported / a demo re-enactment mean
+ *   .pv-mini (> .pv-mini-head, ol.pv-mini-rail > li.is-{state} > svg.pv-dot + .pv-mini-word, a.pv-mini-link)
+ *                                                 the compact rail on the tenant's ink certificate hero
+ *   SVG node: circle.pv-halo (the two-party ring; the pending pulse), circle.pv-disc, .pv-glyph (stroke only)
+ *
+ *   section.vi-band > .vi (.is-unavailable)       public "Verify independently" (feature 8)
+ *     .vi-head > .vi-seal + .vi-head-copy (.vi-kicker, .vi-title, .vi-lead) + .vi-badge
+ *     .vi-answers (.is-agree, .is-disagree) > .vi-answer (.vi-answer-who, .vi-answer-word.is-{tone}) + .vi-link svg
+ *     dl.vi-facts > div (.vi-fact-wide) > dt + dd (.vi-figure, .vi-hash)
+ *     .vi-attest (.is-two-party, .is-imported, .is-none) > .vi-attest-mark + .vi-attest-title + .vi-attest-text
+ *     .vi-kit > .vi-kit-title + .vi-kit-lead + ol.vi-steps > li > h4.vi-step-title, p, .vi-formula,
+ *              .vi-code > pre + button.vi-copy[data-copy] (hidden until provenance.js), table.vi-words, .vi-raw
+ *     .vi-disclose > .vi-disclose-title + ul + p  what the public chain still shows (§18.3)
+ *
+ * Colour: ink first. A signed step is an ink node; status colours only where a step MEANS something (on its way:
+ * warning, not anchored or a mismatch: critical, integrity verified: good), always with a pill or a word; the one
+ * flag accent is the gold "both parties signed". Motion is screen-only under prefers-reduced-motion: no-preference;
+ * print and reduced motion show the final state.
+ */
+
+/* ---- the panel ------------------------------------------------------------------------------ */
+.pv {
+    --pv-pad: var(--s-6);
+    --pv-when: 13.5rem;
+    margin: var(--s-6) 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    scroll-margin-top: calc(var(--header-h) + var(--s-4));
+}
+
+.dash > .pv {
+    margin: 0;
+}
+
+.pv-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--pv-pad);
+}
+
+.pv-seal {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.pv-seal .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.pv-head-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.pv-kicker {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.pv-title {
+    margin: 0 0 var(--s-1);
+    font-size: 1.25rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.pv-lead {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.pv-badges {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-2);
+    margin-top: 2px;
+}
+
+.pv-live {
+    padding: 0 var(--pv-pad);
+}
+
+/* ---- four facts on a canvas band ------------------------------------------------------------- */
+.pv-sum {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3) var(--s-5);
+    margin: 0 calc(-1 * var(--pv-pad));
+    padding: var(--s-4) var(--pv-pad);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--canvas);
+}
+
+.pv-sum > div {
+    min-width: 0;
+}
+
+.pv-sum dt {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.pv-sum dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.pv-sum-sub,
+.pv-sum-arrow {
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+}
+
+.pv-notice {
+    margin: var(--s-4) 0 0;
+}
+
+.pv-empty {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.pv-empty p {
+    max-width: 68ch;
+    margin: 4px 0 0;
+}
+
+.pv-empty strong {
+    color: var(--ink);
+}
+
+/* ---- the timeline: step and record | rail | what the chain recorded -------------------------- */
+.pv-list {
+    margin: 0;
+    padding: var(--s-6) 0 var(--s-2);
+    list-style: none;
+}
+
+.pv-node {
+    display: grid;
+    grid-template-areas: "head rail body";
+    grid-template-columns: minmax(0, var(--pv-when)) 32px minmax(0, 1fr);
+    column-gap: var(--s-4);
+}
+
+.pv-when {
+    grid-area: head;
+    min-width: 0;
+    padding: 5px 0 var(--s-5);
+    text-align: right;
+}
+
+.pv-step {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.pv-rec {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.pv-rail {
+    display: flex;
+    grid-area: rail;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pv-dot {
+    display: block;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    overflow: visible;
+}
+
+.pv-line {
+    display: block;
+    flex: 1 1 0;
+    width: 2px;
+    min-height: 16px;
+    margin: 3px 0;
+    overflow: visible;
+}
+
+.pv-line line {
+    stroke: var(--ink);
+    stroke-width: 2;
+}
+
+.pv-line-faint .pv-line line {
+    stroke: var(--line-strong);
+}
+
+.pv-body {
+    grid-area: body;
+    min-width: 0;
+    padding: 4px 0 var(--s-5);
+}
+
+.pv-node.is-last .pv-when,
+.pv-node.is-last .pv-body {
+    padding-bottom: var(--s-4);
+}
+
+.pv-actor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: var(--fw-semibold);
+    line-height: 1.35;
+}
+
+.pv-actor > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.pv-meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 3px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.pv-meta > span + span::before {
+    content: "\00b7";
+    margin: 0 7px;
+    color: var(--line-strong);
+}
+
+.pv-tx {
+    color: var(--text-body);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.01em;
+}
+
+.pv-note {
+    max-width: 68ch;
+    margin: 6px 0 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+/* The one flag accent of the timeline: both parties signed (flag gold, black type). */
+.pv-both {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
+    background: var(--zw-gold);
+    color: var(--ink);
+    font-size: 0.78125rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.pv-details {
+    margin-top: 2px;
+}
+
+.pv-details > summary {
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.pv-dl {
+    display: grid;
+    margin: 0 0 var(--s-2);
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+}
+
+.pv-dl > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.pv-dl dt {
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.pv-dl dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.pv-dl > .is-hash dd {
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* The exact hash the step committed leads the list, in ink on canvas. */
+.pv-dl > .is-lead {
+    margin: 0 -10px 2px;
+    padding: 8px 10px;
+    border-bottom: 0;
+    border-radius: var(--r-sm);
+    background: var(--canvas);
+}
+
+.pv-dl > .is-lead dt {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.pv-dl:has(> .is-lead:first-child) {
+    padding-top: var(--s-2);
+}
+
+.pv-dl-links dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+}
+
+/* ---- the nodes: ink for a signed step; a word and a status colour for anything else ---------- */
+.pv-halo {
+    fill: none;
+    stroke: none;
+}
+
+.pv-disc {
+    fill: var(--ink);
+    stroke: var(--ink);
+    stroke-width: 2;
+}
+
+.pv-glyph {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.is-both .pv-halo {
+    stroke: var(--zw-gold-deep);
+    stroke-width: 2.5;
+}
+
+.is-both .pv-glyph {
+    stroke-width: 1.75;
+}
+
+.is-imported .pv-disc,
+.is-derived .pv-disc,
+.is-unchecked .pv-disc {
+    fill: var(--paper);
+}
+
+.is-imported .pv-glyph {
+    stroke: var(--ink);
+}
+
+.is-derived .pv-disc,
+.is-unchecked .pv-disc {
+    stroke: var(--text-muted);
+}
+
+.is-derived .pv-glyph,
+.is-unchecked .pv-glyph {
+    stroke: var(--text-muted);
+}
+
+.is-pending .pv-disc {
+    fill: var(--status-warning);
+    stroke: var(--status-warning);
+}
+
+.is-pending .pv-glyph {
+    stroke: var(--ink);
+}
+
+.is-pending .pv-halo {
+    stroke: var(--zw-gold-deep);
+    stroke-width: 2;
+}
+
+.is-failed .pv-disc,
+.is-mismatch .pv-disc {
+    fill: var(--status-critical);
+    stroke: var(--status-critical);
+}
+
+.is-verified .pv-disc {
+    fill: var(--status-good);
+    stroke: var(--status-good);
+}
+
+.pv-empty-dot .pv-disc {
+    fill: var(--paper);
+    stroke: var(--line-strong);
+}
+
+.pv-empty-dot .pv-glyph {
+    stroke: var(--text-muted);
+}
+
+/* ---- the key and the foot ------------------------------------------------------------------- */
+.pv-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: 0;
+    padding: var(--s-4) 0 var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    list-style: none;
+}
+
+.pv-key > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pv-key-dot {
+    width: 20px;
+    height: 20px;
+}
+
+.pv-foot {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--pv-pad) var(--s-5);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+}
+
+.pv-foot:not(:has(p)) {
+    display: none;
+}
+
+.pv-foot p {
+    max-width: 96ch;
+    margin: 0;
+}
+
+.pv-foot strong {
+    color: var(--ink);
+}
+
+/* ---- narrow blocks: the rail on the left, the step above what the chain recorded ---------- */
+@container block (max-width: 760px) {
+    .pv {
+        --pv-pad: var(--s-5);
+    }
+
+    .pv-node {
+        grid-template-areas: "rail head" "rail body";
+        grid-template-columns: 32px minmax(0, 1fr);
+        column-gap: var(--s-3);
+    }
+
+    .pv-rail {
+        grid-row: 1 / span 2;
+    }
+
+    .pv-when {
+        padding: 5px 0 0;
+        text-align: left;
+    }
+
+    .pv-body {
+        padding-top: 6px;
+    }
+
+    .pv-node.is-last .pv-when {
+        padding-bottom: 0;
+    }
+
+    /* The time takes its own line rather than wrapping behind a separator. */
+    .pv-meta > .pv-at {
+        flex-basis: 100%;
+    }
+
+    .pv-meta > .pv-at::before {
+        content: none;
+    }
+
+    .pv-sum {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container block (max-width: 520px) {
+    .pv {
+        --pv-pad: var(--s-4);
+    }
+
+    .pv-head {
+        flex-wrap: wrap;
+    }
+
+    .pv-seal {
+        width: 36px;
+        height: 36px;
+    }
+
+    .pv-seal .icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .pv-head-copy {
+        flex-basis: calc(100% - 52px);
+    }
+
+    .pv-badges {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+        margin-top: 0;
+    }
+
+    .pv-dl > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+}
+
+/* ---- motion: the steps draw in once; a step on its way pulses; a settled one lands ---------- */
+@keyframes pv-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes pv-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes pv-pulse {
+    0% {
+        opacity: 0.9;
+        transform: scale(0.78);
+    }
+
+    70%,
+    100% {
+        opacity: 0;
+        transform: scale(1.18);
+    }
+}
+
+@keyframes pv-land {
+    0% {
+        transform: scale(1.3);
+    }
+
+    60% {
+        transform: scale(0.94);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+@keyframes pv-ring {
+    from {
+        opacity: 1;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .pv-list > .pv-node {
+        animation: pv-rise var(--dur-slow) var(--ease-out) both;
+    }
+
+    .pv-list > .pv-node .pv-line line {
+        animation: pv-draw 560ms var(--ease) both;
+        stroke-dasharray: 1;
+    }
+
+    .pv-list > .pv-d2 { animation-delay: 90ms; }
+    .pv-list > .pv-d3 { animation-delay: 180ms; }
+    .pv-list > .pv-d4 { animation-delay: 270ms; }
+    .pv-list > .pv-d5 { animation-delay: 360ms; }
+    .pv-list > .pv-d6 { animation-delay: 450ms; }
+    .pv-list > .pv-d7 { animation-delay: 540ms; }
+    .pv-list > .pv-d8 { animation-delay: 630ms; }
+    .pv-list > .pv-d9 { animation-delay: 720ms; }
+    .pv-list > .pv-d10 { animation-delay: 810ms; }
+    .pv-list > .pv-d11 { animation-delay: 900ms; }
+    .pv-list > .pv-d12 { animation-delay: 990ms; }
+    .pv-list > .pv-d1 .pv-line line { animation-delay: 200ms; }
+    .pv-list > .pv-d2 .pv-line line { animation-delay: 290ms; }
+    .pv-list > .pv-d3 .pv-line line { animation-delay: 380ms; }
+    .pv-list > .pv-d4 .pv-line line { animation-delay: 470ms; }
+    .pv-list > .pv-d5 .pv-line line { animation-delay: 560ms; }
+    .pv-list > .pv-d6 .pv-line line { animation-delay: 650ms; }
+    .pv-list > .pv-d7 .pv-line line { animation-delay: 740ms; }
+    .pv-list > .pv-d8 .pv-line line { animation-delay: 830ms; }
+    .pv-list > .pv-d9 .pv-line line { animation-delay: 920ms; }
+    .pv-list > .pv-d10 .pv-line line { animation-delay: 1010ms; }
+    .pv-list > .pv-d11 .pv-line line { animation-delay: 1100ms; }
+    .pv-list > .pv-d12 .pv-line line { animation-delay: 1190ms; }
+
+    /* After a live update, only what changed moves. */
+    .pv-list > .pv-node.is-kept,
+    .pv-list > .pv-node.is-kept .pv-line line {
+        animation: none;
+    }
+
+    .pv-list > .pv-node.is-new {
+        animation: pv-rise var(--dur-slow) var(--ease-out) both;
+    }
+
+    .is-pending .pv-halo,
+    .pv-mini .is-pending .pv-halo {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pv-pulse 1.8s var(--ease) infinite;
+    }
+
+    .pv-node.is-settled .pv-disc,
+    .pv-node.is-settled .pv-glyph {
+        transform-box: view-box;
+        transform-origin: 16px 16px;
+        animation: pv-land 700ms var(--ease-out) both;
+    }
+
+    .pv-node.is-settled .pv-halo {
+        stroke: var(--status-good);
+        stroke-width: 2;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pv-ring 900ms var(--ease-out) both;
+    }
+
+    .pv-node.is-settled.is-both .pv-halo {
+        stroke: var(--zw-gold-deep);
+        animation: none;
+    }
+}
+
+/* ---- compact: the tenant's certificate hero (an ink panel) ----------------------------------- */
+.pv-mini {
+    container: pv-mini / inline-size;
+    margin: var(--s-5) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--on-ink-line);
+}
+
+.pv-mini-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    margin: 0 0 var(--s-3);
+    color: var(--text-on-ink-muted);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+}
+
+.pv-mini-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--paper);
+    font-weight: var(--fw-semibold);
+}
+
+.pv-mini-rail {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0 0 var(--s-3);
+    padding: 0;
+    list-style: none;
+}
+
+.pv-mini-rail > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* The segment to the next node: from this node's centre to the next one's. */
+.pv-mini-rail > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 11px;
+    left: calc(50% + 14px);
+    width: calc(100% - 28px);
+    height: 2px;
+    background: var(--ink-lift);
+}
+
+.pv-mini-rail .pv-dot {
+    width: 24px;
+    height: 24px;
+}
+
+.pv-mini .pv-disc {
+    fill: var(--paper);
+    stroke: var(--paper);
+}
+
+.pv-mini .pv-glyph {
+    stroke: var(--ink);
+}
+
+.pv-mini .is-imported .pv-disc,
+.pv-mini .is-derived .pv-disc,
+.pv-mini .is-unchecked .pv-disc {
+    fill: var(--ink);
+    stroke: var(--text-on-ink-muted);
+}
+
+.pv-mini .is-imported .pv-glyph,
+.pv-mini .is-derived .pv-glyph,
+.pv-mini .is-unchecked .pv-glyph {
+    stroke: var(--paper);
+}
+
+.pv-mini .is-pending .pv-disc {
+    fill: var(--zw-gold);
+    stroke: var(--zw-gold);
+}
+
+.pv-mini .is-pending .pv-halo {
+    stroke: var(--zw-gold);
+}
+
+.pv-mini .is-verified .pv-disc {
+    fill: var(--status-good);
+    stroke: var(--status-good);
+}
+
+.pv-mini .is-verified .pv-glyph,
+.pv-mini .is-failed .pv-glyph,
+.pv-mini .is-mismatch .pv-glyph {
+    stroke: var(--paper);
+}
+
+.pv-mini .is-failed .pv-disc,
+.pv-mini .is-mismatch .pv-disc {
+    fill: var(--zw-red);
+    stroke: var(--zw-red);
+}
+
+.pv-mini-word {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text-on-ink-muted);
+    font-size: 0.65rem;
+    font-weight: var(--fw-semibold);
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pv-mini-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--paper);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    text-decoration: underline;
+    text-decoration-color: var(--ink-lift);
+    text-underline-offset: 4px;
+}
+
+.pv-mini-link:hover {
+    text-decoration-color: var(--paper);
+}
+
+@container pv-mini (max-width: 339px) {
+    .pv-mini-word {
+        display: none;
+    }
+}
+
+/* More than six steps: the words need more room. */
+@container pv-mini (max-width: 440px) {
+    .pv-mini.is-dense .pv-mini-word {
+        display: none;
+    }
+}
+
+/* ---- public: Verify independently -------------------------------------------------------- */
+.vi-band {
+    width: 100%;
+    max-width: calc(920px + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--s-7) var(--gutter) 0;
+    scroll-margin-top: var(--header-h);
+}
+
+.vi {
+    --vi-pad: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    background: var(--paper);
+    text-align: left;
+}
+
+.vi-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s-3) var(--s-4);
+    padding: var(--s-6) var(--vi-pad) var(--s-5);
+}
+
+.vi-seal {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.vi-seal .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.vi-head-copy {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.vi-kicker {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.vi-title {
+    margin: 0 0 var(--s-2);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1.12;
+    letter-spacing: var(--tracking-tight);
+}
+
+.vi-lead {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-body);
+    line-height: 1.55;
+}
+
+.vi-badge {
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+/* The two answers side by side: the register and the contract, with what joins them. */
+.vi-answers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
+    margin: 0 var(--vi-pad) var(--s-4);
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+}
+
+.vi-answer {
+    min-width: 0;
+    text-align: center;
+}
+
+.vi-answer-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 var(--s-1);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.vi-answer-word {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+}
+
+.vi-answer-word.is-success {
+    color: var(--zw-green);
+}
+
+.vi-answer-word.is-danger {
+    color: var(--zw-red);
+}
+
+.vi-answer-word.is-muted {
+    color: var(--text-muted);
+}
+
+.vi-link svg {
+    display: block;
+    width: 48px;
+    height: 48px;
+}
+
+.vi-link-disc {
+    fill: var(--paper);
+    stroke: var(--line-strong);
+    stroke-width: 2;
+}
+
+.vi-link-glyph {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.is-agree .vi-link-disc {
+    fill: var(--status-good);
+    stroke: var(--status-good);
+}
+
+.is-agree .vi-link-glyph,
+.is-disagree .vi-link-glyph {
+    stroke: var(--paper);
+}
+
+.is-disagree .vi-link-disc {
+    fill: var(--status-critical);
+    stroke: var(--status-critical);
+}
+
+.vi > .chain-message {
+    margin: 0 var(--vi-pad) var(--s-5);
+}
+
+.vi-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-5);
+    margin: 0 var(--vi-pad) var(--s-5);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.vi-facts > div {
+    min-width: 0;
+}
+
+.vi-facts > .vi-fact-wide {
+    grid-column: 1 / -1;
+}
+
+.vi-facts dt {
+    margin: 0 0 4px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.vi-facts dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.vi-facts .vi-figure {
+    font-size: 1.5rem;
+    font-weight: var(--fw-heavy);
+    line-height: 1.1;
+}
+
+.vi-hash {
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.01em;
+    word-break: break-all;
+}
+
+.vi-hash > span {
+    min-width: 0;
+}
+
+.vi-hash-sm {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+/* How it was attested. */
+.vi-attest {
+    display: flex;
+    gap: var(--s-4);
+    margin: 0 var(--vi-pad) var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+}
+
+.vi-attest.is-two-party {
+    border-color: var(--ink);
+}
+
+.vi-attest-mark {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-circle);
+    background: var(--chip);
+    color: var(--ink);
+}
+
+.is-two-party .vi-attest-mark {
+    background: var(--zw-gold);
+}
+
+.vi-attest-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 2px 0 var(--s-1);
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+}
+
+.vi-attest-text {
+    max-width: 72ch;
+    margin: 0 0 var(--s-2);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.vi-attest-text:last-child {
+    margin-bottom: 0;
+}
+
+/* The kit: four steps anyone can repeat. */
+.vi-kit {
+    margin: 0 var(--vi-pad);
+    padding: var(--s-5) 0 var(--s-2);
+    border-top: 1px solid var(--line);
+}
+
+.vi-kit-title {
+    margin: 0 0 var(--s-1);
+    font-size: 1.25rem;
+    font-weight: var(--fw-bold);
+}
+
+.vi-kit-lead {
+    max-width: 68ch;
+    margin: 0 0 var(--s-5);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.vi-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: vi-step;
+}
+
+.vi-steps > li {
+    position: relative;
+    padding: 0 0 var(--s-5) 48px;
+    counter-increment: vi-step;
+}
+
+.vi-steps > li::before {
+    content: counter(vi-step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.875rem;
+    font-weight: var(--fw-bold);
+}
+
+.vi-steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 36px;
+    bottom: 6px;
+    left: 14px;
+    width: 2px;
+    background: var(--line);
+}
+
+.vi-step-title {
+    margin: 4px 0 var(--s-2);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+}
+
+.vi-steps p {
+    max-width: 72ch;
+    margin: 0 0 var(--s-2);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.vi-formula {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: var(--r-sm);
+    background: var(--canvas);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.vi-code {
+    position: relative;
+    margin: 0 0 var(--s-3);
+}
+
+.vi-code pre {
+    margin: 0;
+    padding: var(--s-3) var(--s-4);
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.vi-code:has(> .vi-copy:not([hidden])) pre {
+    padding-right: 104px;
+}
+
+.vi-copy {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 4px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.vi-copy:hover {
+    background: var(--hover-light);
+}
+
+.vi-copy:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.vi-copy.is-copied {
+    border-color: var(--zw-green);
+    color: var(--zw-green-ink);
+}
+
+.vi-copy[hidden] {
+    display: none;
+}
+
+/* Touch screens get 44px targets (design-system §1). */
+@media (pointer: coarse) {
+    .vi-copy {
+        min-height: 44px;
+        padding-inline: 16px;
+    }
+
+    .vi-code:has(> .vi-copy:not([hidden])) pre {
+        min-height: 60px;
+    }
+}
+
+@media (pointer: coarse) and (max-width: 520px) {
+    .vi .vi-code:has(> .vi-copy:not([hidden])) pre {
+        padding-top: 60px;
+    }
+}
+
+.vi-facts .vi-copy {
+    position: static;
+}
+
+.vi-steps .vi-fine {
+    color: var(--text-muted);
+}
+
+.vi-words-wrap {
+    margin: 0 0 var(--s-2);
+}
+
+.vi-words {
+    font-size: 0.8125rem;
+}
+
+.vi-raw {
+    margin: 0 0 var(--s-2);
+}
+
+/* What the public chain still shows (§18.3): said plainly, on canvas. */
+.vi-disclose {
+    padding: var(--s-5) var(--vi-pad) var(--s-6);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+}
+
+.vi-disclose-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 var(--s-3);
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+}
+
+.vi-disclose ul {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 78ch;
+    margin: 0 0 var(--s-3);
+    padding-left: 1.2rem;
+}
+
+.vi-disclose p {
+    max-width: 78ch;
+    margin: 0;
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+@media (max-width: 760px) {
+    .vi {
+        --vi-pad: var(--s-5);
+    }
+
+    .vi-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Phones: the panel is the page (no card inside the gutter), so code blocks get the whole width. */
+@media (max-width: 520px) {
+    .vi-band {
+        padding: var(--s-6) 0 0;
+    }
+
+    .vi {
+        --vi-pad: var(--gutter);
+        border-right: 0;
+        border-left: 0;
+        border-radius: 0;
+    }
+
+    .vi-head {
+        padding-top: var(--s-5);
+    }
+
+    .vi-answers {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-2);
+        padding: var(--s-4);
+    }
+
+    .vi-link {
+        display: flex;
+        justify-content: center;
+    }
+
+    .vi-link svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .vi-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vi-attest {
+        padding: var(--s-4);
+    }
+
+    .vi-steps > li {
+        padding-left: 40px;
+    }
+
+    .vi-code:has(> .vi-copy:not([hidden])) pre {
+        padding-top: 46px;
+        padding-right: var(--s-4);
+    }
+
+    .vi-disclose {
+        border-radius: 0;
+    }
+}
+
+/* ==== end §5a ========================================================================= */
+
+/* ==== §5b Chain health, integrity heartbeat, block explorer (stage 7, 'ops') ========== */
+/*
+ * Classes (views chain/health/index.php, chain/_heartbeat.php, chain/explorer/*, admin/dashboard/index.php and the
+ * sidebar group in layouts/app.php):
+ *   .sidebar-group                                   a labelled group of menu items (the admin's "Blockchain")
+ *   .chain-ops-focus.is-good|is-warning|is-bad (on .focus-panel-ink) > .chain-ops-verdict > .chain-ops-pulse
+ *     + .chain-ops-tiers > li.chain-ops-tier.is-good|is-warning|is-bad|is-unknown > .chain-ops-tier-mark
+ *     + .chain-ops-tier-copy (-name, -state, -meta)  the one answer, and the fourth tier part by part
+ *   .chain-ops-pulse (.is-live)                      a status dot that breathes while it follows the chain
+ *   .chain-ops-queue (.chain-ops-clear, .chain-ops-actions, .chain-ops-codes, .chain-ops-all)   the anchor queue
+ *   .chain-ops-cost (.chain-ops-cost-facts, .chain-ops-scenarios tr.is-current, .chain-ops-fine)   indicative cost
+ *   .chain-ops-table .chain-ops-note .chain-ops-block .chain-heartbeat   tables, notes, heartbeat
+ *   .chain-ops-glance > .chain-ops-glance-list > li.is-good|is-warning|is-bad   the admin dashboard's glance
+ *   .chain-explorer-toolbar .chain-explorer-live (.is-index) > .chain-explorer-status (.is-paused, .is-error)
+ *     + .chain-explorer-controls                     the explorer's live line
+ *   .explorer-blocks > li.explorer-block (.is-new, .is-empty) > details.explorer-block-details >
+ *     summary.explorer-block-summary (-cube, -number, -main > -line + -meta, -flags, -chevron) + .explorer-block-body
+ *     (.explorer-block-facts, .explorer-block-empty, .explorer-txs)    one block, opening to its transactions
+ *   .explorer-tx.is-success|is-reverted|is-failed|is-unknown > .explorer-tx-head (-icon, -sentence, -badges)
+ *     + .explorer-tx-facts + .explorer-events > .explorer-event (.is-good|is-bad|is-warning) (-head, -name, -text,
+ *     -args)                                           one transaction and its decoded events
+ *   .chain-explorer-result(s) .chain-explorer-records .explorer-wallet (-role, -who, -meta; .is-unlinked)
+ */
+
+/* ---- the sidebar's labelled groups ------------------------------------------------------------ */
+.sidebar-group {
+    margin: var(--s-4) 0 var(--s-1);
+    padding: var(--s-3) 12px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.01em;
+}
+
+/* ---- a status dot that breathes while the page follows the chain ------------------------------- */
+.chain-ops-pulse {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-circle);
+    background: var(--text-muted);
+}
+
+.chain-ops-pulse.is-live,
+.is-good > .chain-ops-pulse {
+    background: var(--status-good);
+}
+
+.is-warning > .chain-ops-pulse {
+    background: var(--zw-gold);
+}
+
+.is-bad > .chain-ops-pulse {
+    background: var(--zw-red);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .chain-ops-pulse.is-live::after,
+    .chain-ops-verdict.is-good > .chain-ops-pulse::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border: 2px solid var(--status-good);
+        border-radius: var(--r-circle);
+        opacity: 0;
+        animation: chain-ops-breathe 2.4s var(--ease-out) infinite;
+    }
+}
+
+@keyframes chain-ops-breathe {
+    0% { opacity: 0.7; transform: scale(0.6); }
+    70%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* ---- the focal answer: an ink panel with the tier beside it ----------------------------------- */
+.chain-ops-focus {
+    align-items: stretch;
+}
+
+.chain-ops-focus .focus-copy {
+    align-self: center;
+}
+
+.chain-ops-verdict {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 var(--s-4);
+    padding: 6px 14px 6px 12px;
+    border: 1px solid var(--on-ink-line);
+    border-radius: var(--r-pill);
+    background: var(--ink-raised);
+    color: var(--paper);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-ops-focus .kv-inline .chain-hash {
+    font-weight: var(--fw-semibold);
+}
+
+.chain-ops-tiers {
+    display: grid;
+    align-content: center;
+    gap: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chain-ops-tier {
+    --tier-pad: 16px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: 14px var(--tier-pad);
+    border: 1px solid var(--on-ink-line);
+    background: var(--ink-raised);
+}
+
+.chain-ops-tier + .chain-ops-tier {
+    border-top: 0;
+}
+
+.chain-ops-tier:first-child {
+    border-radius: var(--r-md) var(--r-md) 0 0;
+}
+
+.chain-ops-tier:last-child {
+    border-radius: 0 0 var(--r-md) var(--r-md);
+}
+
+/* The thread that joins the parts: from under one mark to the next, down the marks' column. */
+.chain-ops-tier:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 48px;
+    bottom: -10px;
+    left: calc(var(--tier-pad) + 13px);
+    z-index: 1;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--ink-lift);
+}
+
+.chain-ops-tier-mark {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--text-on-ink-muted);
+}
+
+.chain-ops-tier-mark .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.chain-ops-tier.is-good .chain-ops-tier-mark { color: var(--status-good); }
+.chain-ops-tier.is-warning .chain-ops-tier-mark { color: var(--zw-gold); }
+.chain-ops-tier.is-bad .chain-ops-tier-mark { color: var(--zw-red); }
+
+.chain-ops-tier-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.chain-ops-tier-name {
+    color: var(--text-on-ink-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.01em;
+}
+
+.chain-ops-tier-state {
+    color: var(--paper);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-bold);
+    line-height: 1.3;
+}
+
+.chain-ops-tier-meta {
+    color: var(--text-on-ink-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.chain-ops-tier.is-bad .chain-ops-tier-state {
+    color: var(--zw-gold);
+}
+
+/* ---- notes, blocks, tables ---------------------------------------------------------------------- */
+.chain-ops-block > .chart + .chain-ops-note {
+    margin-top: var(--s-3);
+}
+
+.chain-ops-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    max-width: 96ch;
+    margin: var(--s-3) 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.chain-ops-note .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.chain-ops-note a {
+    color: var(--ink);
+}
+
+.chain-ops-table {
+    font-variant-numeric: tabular-nums;
+}
+
+.chain-ops-table tfoot th,
+.chain-ops-table tfoot td {
+    border-top: 1px solid var(--line-strong);
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+:is(.chain-ops-table, .chain-ops-codes, .chain-ops-note, .explorer-tx-facts) .chain-code {
+    margin-left: 0;
+    background: var(--chip);
+}
+
+/* ---- the anchor queue ----------------------------------------------------------------------------- */
+.chain-ops-queue .meter-list {
+    margin-bottom: var(--s-4);
+}
+
+.chain-ops-clear {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin: 0 0 var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.chain-ops-clear .icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: var(--status-good);
+}
+
+.chain-ops-clear strong {
+    color: var(--ink);
+}
+
+.chain-ops-actions {
+    display: grid;
+    gap: 0;
+    margin: 0 0 var(--s-3);
+    padding: 0;
+    list-style: none;
+}
+
+.chain-ops-actions li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-3);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.chain-ops-action-name {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-ops-action-name span {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.chain-ops-action-counts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.chain-ops-codes {
+    margin: 0 0 var(--s-3);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.chain-ops-all {
+    margin-top: var(--s-2);
+}
+
+/* ---- the register's indicative cost ---------------------------------------------------------------- */
+.chain-ops-cost .chart-hero {
+    margin-bottom: var(--s-4);
+}
+
+.chain-ops-cost-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: 0 0 var(--s-4);
+}
+
+.chain-ops-cost-facts > div {
+    padding-left: var(--s-3);
+    border-left: 1px solid var(--line);
+}
+
+.chain-ops-cost-facts dt {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.chain-ops-cost-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.chain-ops-cost-facts dd span {
+    display: block;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.chain-ops-scenarios tr.is-current :is(th, td) {
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+.chain-ops-scenarios tr.is-current th::after {
+    content: " (assumed)";
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.chain-ops-fine {
+    margin: var(--s-3) 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+/* ---- the admin dashboard's glance ------------------------------------------------------------------ */
+.chain-ops-glance-list {
+    display: grid;
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+}
+
+.chain-ops-glance-list li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: var(--s-3);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.chain-ops-glance-list li:first-child {
+    padding-top: 0;
+}
+
+.chain-ops-glance-list .icon {
+    grid-row: span 2;
+    width: 20px;
+    height: 20px;
+    color: var(--text-muted);
+}
+
+.chain-ops-glance-list li.is-good .icon { color: var(--status-good); }
+.chain-ops-glance-list li.is-warning .icon { color: var(--zw-gold-deep); }
+.chain-ops-glance-list li.is-bad .icon { color: var(--zw-red); }
+
+.chain-ops-glance-label {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.chain-ops-glance-value {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---- the explorer's toolbar and live line ------------------------------------------------------------ */
+.chain-explorer-toolbar {
+    margin-bottom: var(--s-5);
+}
+
+.chain-explorer-live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-3);
+    padding: 12px 16px;
+    border-radius: var(--r-lg);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.chain-explorer-status {
+    display: flex;
+    flex: 1 1 20rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+.chain-explorer-status > span:not(.chain-ops-pulse) {
+    color: var(--text-on-ink-muted);
+}
+
+.chain-explorer-status [data-explorer-head] {
+    color: var(--paper);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.chain-explorer-status.is-error .chain-explorer-updated {
+    color: var(--zw-gold);
+}
+
+.chain-explorer-live.is-index .chain-ops-pulse {
+    background: var(--zw-gold);
+}
+
+.chain-explorer-controls {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-left: auto;
+}
+
+.chain-explorer-controls .btn {
+    border-color: var(--on-ink-line);
+    background: var(--ink-raised);
+    color: var(--paper);
+}
+
+.chain-explorer-controls .btn:hover {
+    background: var(--ink-lift);
+}
+
+.chain-explorer-controls .btn:focus-visible {
+    box-shadow: var(--focus-ring-on-dark);
+}
+
+.chain-explorer-controls .btn[aria-pressed="true"] {
+    background: var(--zw-gold);
+    color: var(--ink);
+}
+
+/* ---- blocks ------------------------------------------------------------------------------------------ */
+.explorer-blocks {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.explorer-block {
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.explorer-block:hover {
+    border-color: var(--line-strong);
+}
+
+.explorer-block:has(> details[open]) {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-1);
+}
+
+/* A block the poll brought: a gold edge that fades once (never under reduced motion; the edge alone then). */
+.explorer-block.is-new {
+    border-color: var(--zw-gold-deep);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .explorer-block.is-new {
+        animation: explorer-arrive var(--dur-slow) var(--ease-out) both, explorer-settle 4s 1.2s var(--ease) forwards;
+    }
+}
+
+@keyframes explorer-arrive {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes explorer-settle {
+    to { border-color: var(--line); }
+}
+
+/* The generic <details> box (app.css §20) is reset: the block card is the box. */
+details.explorer-block-details {
+    margin: 0;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: none;
+}
+
+details.explorer-block-details[open] {
+    padding-bottom: 0;
+}
+
+details.explorer-block-details > .explorer-block-body {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+details.explorer-block-details > summary.explorer-block-summary {
+    display: grid;
+    grid-template-columns: 40px 64px minmax(0, 1fr) auto 20px;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 64px;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--r-lg);
+    font-size: inherit;
+    font-weight: inherit;
+    list-style: none;
+    cursor: pointer;
+}
+
+details.explorer-block-details > summary.explorer-block-summary::after {
+    content: none;
+    display: none;
+}
+
+details.explorer-block-details > summary.explorer-block-summary::-webkit-details-marker {
+    display: none;
+}
+
+details.explorer-block-details > summary.explorer-block-summary:hover {
+    background: var(--hover-light);
+}
+
+details.explorer-block-details[open] > summary.explorer-block-summary {
+    margin-bottom: 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+details.explorer-block-details > summary.explorer-block-summary:focus-visible {
+    outline: 0;
+    box-shadow: var(--focus-ring);
+}
+
+.explorer-block-cube {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-md);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.explorer-block-cube .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.explorer-block.is-empty .explorer-block-cube {
+    background: var(--canvas);
+    color: var(--text-muted);
+}
+
+.explorer-block-number {
+    color: var(--ink);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-heavy);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+.explorer-block-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.explorer-block-line {
+    overflow: hidden;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.explorer-block-line strong {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.explorer-block.is-empty .explorer-block-line {
+    color: var(--text-muted);
+}
+
+.explorer-block-more {
+    margin-left: 6px;
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+}
+
+.explorer-block-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums;
+}
+
+.explorer-block-flags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.explorer-block-chevron {
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    transition: transform var(--dur) var(--ease);
+}
+
+.explorer-block-chevron .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.explorer-block-details[open] .explorer-block-chevron {
+    transform: rotate(180deg);
+}
+
+.explorer-block-body {
+    padding: 0 16px 16px;
+}
+
+.explorer-block-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: 0 0 var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+}
+
+.explorer-block-facts dt,
+.explorer-tx-facts dt,
+.chain-explorer-result-facts dt {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.explorer-block-facts dd,
+.explorer-tx-facts dd,
+.chain-explorer-result-facts dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.explorer-block-empty {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+/* ---- transactions ---------------------------------------------------------------------------------- */
+.explorer-txs {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.explorer-tx {
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+}
+
+.explorer-txs-list .explorer-tx {
+    border-radius: var(--r-lg);
+}
+
+.explorer-tx.is-reverted,
+.explorer-tx.is-failed {
+    border-left: 4px solid var(--zw-red);
+}
+
+.explorer-tx-head {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--s-3);
+    margin-bottom: var(--s-3);
+}
+
+.explorer-tx-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-circle);
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+.explorer-tx-icon .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.explorer-tx.is-reverted .explorer-tx-icon,
+.explorer-tx.is-failed .explorer-tx-icon {
+    background: var(--zw-red-soft);
+    color: var(--zw-red-ink);
+}
+
+.explorer-tx-sentence {
+    margin: 4px 0 0;
+    color: var(--text-body);
+    font-size: var(--fs-ui);
+    line-height: 1.45;
+}
+
+.explorer-tx-sentence strong {
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+.explorer-tx-more {
+    margin-left: 6px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.explorer-tx-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: 280px;
+}
+
+.explorer-tx-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3) var(--s-4);
+    margin: 0;
+    padding-left: 44px;
+}
+
+.explorer-tx-fact-wide {
+    grid-column: 1 / -1;
+}
+
+.explorer-tx-facts dd span {
+    display: block;
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.explorer-tx-facts dd a {
+    color: var(--ink);
+}
+
+.explorer-events {
+    display: grid;
+    gap: var(--s-2);
+    margin: var(--s-4) 0 0 44px;
+    padding: 0;
+    list-style: none;
+}
+
+.explorer-event {
+    padding: var(--s-3) var(--s-4);
+    border-left: 2px solid var(--line-strong);
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+    background: var(--canvas);
+}
+
+.explorer-event.is-good { border-left-color: var(--status-good); }
+.explorer-event.is-warning { border-left-color: var(--zw-gold-deep); }
+.explorer-event.is-bad { border-left-color: var(--zw-red); }
+
+.explorer-event-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--s-3);
+    margin: 0 0 var(--s-2);
+}
+
+.explorer-event-name {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.explorer-event-name strong {
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+.explorer-event-text {
+    color: var(--text-body);
+    font-size: 0.8125rem;
+}
+
+.explorer-event-args {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px var(--s-4);
+    margin: 0;
+}
+
+.explorer-event-args > div {
+    min-width: 0;
+}
+
+.explorer-event-args dt {
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+.explorer-event-args dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.explorer-event-who {
+    display: block;
+    color: var(--text-body);
+    font-weight: var(--fw-medium);
+}
+
+.explorer-tx-sentence .ref,
+.explorer-block-line .ref {
+    white-space: nowrap;
+}
+
+.chain-explorer-compare {
+    margin: var(--s-3) 0 0;
+}
+
+/* ---- search results and the wallet directory --------------------------------------------------------- */
+.chain-explorer-result {
+    margin-bottom: var(--s-4);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+.chain-explorer-result h2 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heavy);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-tight);
+    overflow-wrap: anywhere;
+}
+
+.chain-explorer-result.is-none {
+    background: var(--canvas);
+    border-color: transparent;
+}
+
+.chain-explorer-result-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: var(--s-4) 0 0;
+}
+
+.chain-explorer-result-facts dd span {
+    display: block;
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.chain-explorer-records {
+    display: grid;
+    gap: 0;
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chain-explorer-records li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.chain-explorer-back {
+    margin: var(--s-4) 0 0;
+    font-size: var(--fs-small);
+}
+
+.chain-explorer-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+}
+
+.chain-explorer-count {
+    margin: 0 0 var(--s-3);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.chain-explorer-older {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: var(--s-4) 0 0;
+}
+
+.explorer-wallet {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.explorer-wallet a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--s-3);
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    color: var(--text-body);
+    text-decoration: none;
+}
+
+.explorer-wallet li:last-child a {
+    border-bottom: 0;
+}
+
+.explorer-wallet a:hover {
+    background: var(--hover-light);
+}
+
+.explorer-wallet-who {
+    min-width: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.explorer-wallet-who strong {
+    color: var(--ink);
+    font-weight: var(--fw-bold);
+}
+
+.explorer-wallet-role {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    padding: 1px 8px;
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--ink);
+    font-size: 0.6875rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.02em;
+}
+
+.explorer-wallet-meta {
+    grid-column: 1 / -1;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+}
+
+.explorer-wallet li.is-unlinked .explorer-wallet-role {
+    background: var(--zw-red-soft);
+    color: var(--zw-red-ink);
+}
+
+/* ---- narrow blocks: a phone, or a narrow dashboard cell ------------------------------------------------- */
+@container block (max-width: 760px) {
+    .explorer-tx-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-left: 0;
+    }
+
+    .explorer-events {
+        margin-left: 0;
+    }
+
+    .chain-explorer-result-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chain-explorer-result-facts > div:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@container block (max-width: 600px) {
+    details.explorer-block-details > summary.explorer-block-summary {
+        grid-template-columns: 56px minmax(0, 1fr) 20px;
+        gap: 4px var(--s-3);
+        padding: 12px;
+    }
+
+    .explorer-block-cube {
+        display: none;
+    }
+
+    .explorer-block-number {
+        grid-row: span 2;
+        align-self: start;
+        font-size: var(--fs-body);
+    }
+
+    .explorer-block-main {
+        grid-column: 2;
+    }
+
+    .explorer-block-flags {
+        grid-column: 2;
+        grid-row: 2;
+        justify-content: flex-start;
+    }
+
+    .explorer-block-chevron {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .explorer-block-line {
+        white-space: normal;
+    }
+
+    .explorer-block-body {
+        padding: 0 12px 12px;
+    }
+
+    .explorer-block-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .explorer-block-fact-wide {
+        grid-column: 1 / -1;
+    }
+
+    .explorer-tx {
+        padding: var(--s-3);
+    }
+
+    .explorer-tx-head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .explorer-tx-icon {
+        display: none;
+    }
+
+    .explorer-tx-badges {
+        justify-content: flex-start;
+        max-width: none;
+    }
+
+    .explorer-event-args {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chain-ops-tier {
+        --tier-pad: 12px;
+        padding: 14px var(--tier-pad);
+    }
+}
+
+@media print {
+    .chain-explorer-live,
+    .chain-explorer-toolbar,
+    .chain-explorer-older {
+        display: none;
+    }
+}
+
+/* ==== end §5b ========================================================================= */
+
+/* ==== §5c Tamper-detection panel + Merkle visualiser (stage 7, 'integrity-viz') ======= */
+/*
+ * Classes (docs/CHAIN-INTEGRITY.md §7):
+ *   svg.iv-seal.iv-seal-{md|lg}.is-{match|pending|mismatch|failed|empty}   the integrity seal (chain/integrity/_seal.php):
+ *     .iv-seal-shade .iv-seal-shield .iv-seal-disc .iv-seal-glyph
+ *   .iv-verdict.is-{state} (on .focus-panel-ink)   the integrity page's verdict: .iv-verdict-facts, .iv-run.is-{tone},
+ *     .iv-verdict-note, .iv-verdict-media
+ *   .iv-spotlight (.iv-spotlight-copy, .iv-spotlight-kicker)   demo mode: the live demonstration's way in; .iv-demo-tag
+ *   .iv-grid (the unit matrix of records), .iv-lastrun (.iv-lastrun-list > li.is-{good|bad|muted}, .iv-runs-title,
+ *     ol.iv-runs > li.is-{tone} > .iv-runs-mark .iv-runs-when .iv-runs-kind .iv-runs-result)
+ *   .iv-panel.is-{state}.iv-panel-{full|embed}   the tamper-detection panel (chain/integrity/_panel.php):
+ *     .iv-panel-head (.iv-panel-copy > .iv-panel-kicker .iv-panel-title .iv-panel-lead, .iv-panel-badge)
+ *     ol.iv-ladder > li.iv-ladder-row(.is-bad|.is-anchor|.is-chain|.is-unread) (.iv-ladder-label, .iv-ladder-when,
+ *       .iv-hash > span, .iv-hash-none) and li.iv-ladder-link.is-{equal|differ} (.iv-link-glyph, .iv-link-text)
+ *     .iv-diff (.iv-diff-title, table.iv-diff-table, .iv-diff-when)   ul.iv-findings > li(.is-bad)
+ *     dl.iv-panel-meta   .iv-demo(.is-restore) (.iv-demo-copy, .iv-demo-title)   .iv-panel-more
+ *   .iv-live (.iv-live-bar.is-paused, .iv-live-dot, .iv-live-text, .iv-live-toggle, .iv-live-panel, ol.iv-log >
+ *     li.is-{good|bad|info} > time + span)   the record page's live wrapper (public/assets/js/chain/integrity-live.js)
+ *   a.iv-audit-proof.is-{anchored|batched|pending}   the audit log's "Proof" link
+ *   the Merkle visualiser (chain/proofs/audit.php): see the block "the Merkle visualiser" below.
+ */
+
+/* ---- the seal ------------------------------------------------------------------------------------ */
+.iv-seal {
+    display: block;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.iv-seal-md {
+    width: 56px;
+    height: 56px;
+}
+
+.iv-seal-xl {
+    width: 72px;
+    height: 72px;
+}
+
+.iv-seal-lg {
+    width: 184px;
+    height: 184px;
+}
+
+.iv-seal-shield {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.iv-seal-shade {
+    fill: var(--canvas);
+}
+
+.iv-seal-disc {
+    fill: var(--zw-green);
+}
+
+.iv-seal-glyph {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.iv-seal-lg .iv-seal-glyph {
+    stroke-width: 2.5;
+}
+
+.iv-seal.is-pending .iv-seal-disc {
+    fill: var(--zw-gold);
+}
+
+.iv-seal.is-pending .iv-seal-glyph {
+    stroke: var(--ink);
+    stroke-width: 2;
+}
+
+.iv-seal.is-mismatch .iv-seal-disc {
+    fill: var(--zw-red);
+}
+
+.iv-seal:is(.is-failed, .is-empty) .iv-seal-disc {
+    fill: var(--chip);
+}
+
+.iv-seal:is(.is-failed, .is-empty) .iv-seal-glyph {
+    stroke: var(--ink);
+}
+
+.focus-panel-ink .iv-seal-shield {
+    fill: var(--ink-raised);
+    stroke: var(--paper);
+}
+
+.focus-panel-ink .iv-seal-shade {
+    fill: var(--ink-lift);
+}
+
+.focus-panel-ink .iv-seal:is(.is-failed, .is-empty) .iv-seal-disc {
+    fill: var(--ink-lift);
+}
+
+.focus-panel-ink .iv-seal:is(.is-failed, .is-empty) .iv-seal-glyph {
+    stroke: var(--paper);
+}
+
+/* The seal arrives: the disc settles and the glyph draws (screen only, never under reduced motion). */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .iv-seal-disc {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: iv-disc 520ms var(--ease-out) both;
+    }
+
+    .iv-seal-glyph {
+        stroke-dasharray: 48;
+        animation: iv-draw 560ms var(--ease-out) 260ms both;
+    }
+}
+
+@keyframes iv-disc {
+    from { transform: scale(0.4); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+@keyframes iv-draw {
+    from { stroke-dashoffset: 48; }
+    to { stroke-dashoffset: 0; }
+}
+
+/* ---- the integrity page: the verdict -------------------------------------------------------------- */
+.iv-verdict {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
+}
+
+.iv-verdict::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--zw-green);
+}
+
+.iv-verdict.is-pending::before {
+    background: var(--zw-gold);
+}
+
+.iv-verdict:is(.is-mismatch, .is-drift)::before {
+    background: var(--zw-red);
+}
+
+.iv-verdict .focus-copy .actions form {
+    margin: 0;
+}
+
+.iv-verdict:is(.is-empty)::before {
+    background: var(--ink-lift);
+}
+
+.iv-verdict .focus-title {
+    max-width: 22ch;
+}
+
+.iv-verdict .focus-lead {
+    max-width: 60ch;
+}
+
+.iv-verdict .focus-lead strong {
+    color: var(--paper);
+}
+
+.iv-verdict-media {
+    position: relative;
+    justify-content: center;
+    min-height: 232px;
+}
+
+/* Two hairline rings behind the seal: a stamp's edge, solid, never a glow. */
+.iv-verdict-media::before,
+.iv-verdict-media::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1px solid var(--on-ink-line);
+    border-radius: var(--r-circle);
+    transform: translate(-50%, -50%);
+}
+
+.iv-verdict-media::before {
+    width: 232px;
+    height: 232px;
+}
+
+.iv-verdict-media::after {
+    width: 296px;
+    height: 296px;
+}
+
+.iv-verdict-media .iv-seal {
+    position: relative;
+    z-index: 1;
+}
+
+.iv-verdict-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-5);
+    margin: var(--s-6) 0 0;
+    padding: var(--s-5) 0 0;
+    border-top: 1px solid var(--on-ink-line);
+}
+
+.iv-verdict-facts > div {
+    min-width: 0;
+}
+
+.iv-verdict-facts dt {
+    margin: 0 0 6px;
+    color: var(--text-on-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.iv-verdict-facts dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin: 0;
+    color: var(--paper);
+    font-size: 1.0625rem;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.iv-verdict-facts dd span {
+    color: var(--text-on-ink-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.iv-verdict-facts dd .iv-run {
+    color: var(--paper);
+    font-weight: var(--fw-bold);
+}
+
+.iv-run {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iv-run::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-circle);
+    background: var(--text-on-ink-muted);
+}
+
+.iv-run.is-success::before {
+    background: var(--status-good);
+}
+
+.iv-run.is-warning::before {
+    background: var(--zw-gold);
+}
+
+.iv-run.is-danger::before {
+    background: var(--zw-red);
+}
+
+.iv-verdict-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin: var(--s-4) 0 0;
+    color: var(--text-on-ink-muted);
+    font-size: var(--fs-small);
+}
+
+.iv-verdict-note .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+@container block (max-width: 900px) {
+    .iv-verdict-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container block (max-width: 760px) {
+    .iv-verdict {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .iv-verdict-media {
+        order: 0;
+        justify-content: flex-start;
+        min-height: 0;
+    }
+
+    .iv-verdict-media::before,
+    .iv-verdict-media::after {
+        display: none;
+    }
+
+    .iv-verdict-media .iv-seal-lg {
+        width: 96px;
+        height: 96px;
+    }
+}
+
+/* ---- the demo spotlight ------------------------------------------------------------------------ */
+.iv-demo-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    margin-right: var(--s-2);
+    padding: 1px 10px;
+    border-radius: var(--r-pill);
+    background: var(--zw-gold);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.6;
+    vertical-align: 1px;
+}
+
+.iv-spotlight {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-6);
+    padding: var(--s-5) var(--s-6);
+    border: 1px solid var(--ink);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+.iv-spotlight-copy {
+    flex: 1 1 420px;
+    min-width: 0;
+}
+
+.iv-spotlight-kicker {
+    margin: 0 0 var(--s-2);
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.iv-spotlight h2 {
+    margin: 0 0 var(--s-2);
+    font-size: 1.25rem;
+    font-weight: var(--fw-heavy);
+    line-height: var(--lh-heading);
+}
+
+.iv-spotlight p:last-child {
+    max-width: 78ch;
+    margin: 0;
+    color: var(--text-body);
+}
+
+.iv-spotlight .actions {
+    margin: 0;
+}
+
+/* ---- the last full check and the recent runs ---------------------------------------------------- */
+.iv-lastrun-list {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+}
+
+.iv-lastrun-list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--text-body);
+}
+
+.iv-lastrun-list strong {
+    color: var(--ink);
+}
+
+.iv-lastrun-list .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.iv-lastrun-list > li.is-good .icon {
+    color: var(--zw-green);
+}
+
+.iv-lastrun-list > li.is-bad .icon {
+    color: var(--zw-red);
+}
+
+.iv-lastrun-list > li.is-muted .icon {
+    color: var(--text-muted);
+}
+
+.iv-lastrun .chain-message {
+    margin: 0 0 var(--s-2);
+}
+
+.iv-runs-title {
+    margin: var(--s-5) 0 var(--s-2);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+    font-weight: var(--fw-bold);
+}
+
+.iv-runs {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.iv-runs > li {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    grid-template-areas: "mark when result" "mark kind result";
+    align-items: center;
+    gap: 0 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.iv-runs > li:last-child {
+    border-bottom: 0;
+}
+
+.iv-runs-mark {
+    grid-area: mark;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-circle);
+    background: var(--series-other);
+}
+
+.iv-runs > li.is-success .iv-runs-mark {
+    background: var(--status-good);
+}
+
+.iv-runs > li.is-warning .iv-runs-mark {
+    background: var(--status-warning);
+}
+
+.iv-runs > li.is-danger .iv-runs-mark {
+    background: var(--status-critical);
+}
+
+.iv-runs-when {
+    grid-area: when;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.iv-runs-kind {
+    grid-area: kind;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.iv-runs-result {
+    grid-area: result;
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+    text-align: right;
+}
+
+.iv-runs > li.is-danger .iv-runs-result {
+    color: var(--zw-red-ink);
+}
+
+/* ---- the tamper-detection panel ---------------------------------------------------------------- */
+.iv-panel {
+    --iv-accent: var(--zw-green);
+    position: relative;
+    margin: 0 0 var(--s-6);
+    padding: var(--s-6) var(--s-6) var(--s-5) 36px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+}
+
+.iv-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--iv-accent);
+}
+
+.iv-panel.is-pending {
+    --iv-accent: var(--zw-gold);
+}
+
+.iv-panel.is-mismatch {
+    --iv-accent: var(--zw-red);
+    border-color: var(--zw-red);
+}
+
+.iv-panel.is-failed {
+    --iv-accent: var(--line-strong);
+}
+
+.iv-panel-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--s-2) var(--s-5);
+}
+
+/* The red panel says it before a word is read: its head is a solid red-tint band. */
+.iv-panel.is-mismatch .iv-panel-head {
+    margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-6)) 0 -36px;
+    padding: var(--s-6) var(--s-6) var(--s-5) 36px;
+    border-bottom: 1px solid var(--zw-red);
+    background: var(--zw-red-soft);
+}
+
+.iv-panel-copy {
+    min-width: 0;
+}
+
+.iv-panel-kicker {
+    margin: 0 0 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.iv-panel-kicker .ref {
+    color: var(--ink);
+}
+
+.iv-panel-title {
+    margin: 0 0 var(--s-2);
+    font-size: clamp(1.375rem, 1rem + 1vw, 1.875rem);
+    font-weight: var(--fw-heavy);
+    line-height: 1.12;
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: tabular-nums;
+}
+
+.iv-panel.is-mismatch .iv-panel-title {
+    color: var(--zw-red-ink);
+}
+
+.iv-panel-lead {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--text-body);
+    line-height: 1.5;
+}
+
+.iv-panel.is-mismatch .iv-panel-lead {
+    color: var(--ink);
+    font-weight: var(--fw-medium);
+}
+
+.iv-panel-badge {
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+.iv-panel.is-mismatch .iv-panel-badge {
+    background: var(--paper);
+}
+
+/* The commitment three ways: recomputed now, anchored, held on chain, joined by "=" or "≠". */
+.iv-ladder {
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.iv-ladder-row {
+    display: grid;
+    grid-template-columns: minmax(170px, 232px) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--canvas);
+}
+
+.iv-ladder-row.is-bad {
+    border-color: var(--zw-red);
+    background: var(--zw-red-soft);
+}
+
+.iv-ladder-row.is-pending {
+    border-color: var(--zw-gold-deep);
+    background: var(--zw-gold-soft);
+}
+
+.iv-ladder-label {
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    line-height: 1.35;
+}
+
+.iv-ladder-when {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-regular);
+}
+
+.iv-hash {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.55em;
+    min-width: 0;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+}
+
+.iv-hash > span {
+    white-space: nowrap;
+}
+
+.iv-ladder-row.is-bad .iv-hash {
+    color: var(--zw-red-ink);
+}
+
+.iv-hash-none {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.iv-ladder-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 16px;
+    padding: 6px 0 6px 12px;
+    border-left: 1px solid var(--line-strong);
+    color: var(--zw-green-ink);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.iv-link-glyph {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+    border: 1px solid currentColor;
+    border-radius: var(--r-circle);
+    background: var(--paper);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.iv-ladder-link.is-differ {
+    border-left-color: var(--zw-red);
+    color: var(--zw-red-ink);
+}
+
+.iv-ladder-link.is-pending {
+    border-left-color: var(--zw-gold-deep);
+    color: var(--ink);
+}
+
+.iv-diff {
+    margin-top: var(--s-5);
+}
+
+.iv-diff-title {
+    margin: 0 0 var(--s-3);
+    font-size: 1.0625rem;
+    font-weight: var(--fw-bold);
+}
+
+.iv-diff-when {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: var(--fw-regular);
+}
+
+.iv-diff-table td {
+    font-variant-numeric: tabular-nums;
+}
+
+.iv-findings {
+    display: grid;
+    gap: 8px;
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+}
+
+.iv-findings > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--text-body);
+}
+
+.iv-findings > li.is-bad {
+    color: var(--zw-red-ink);
+}
+
+.iv-findings .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.iv-panel-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3) var(--s-5);
+    margin: var(--s-5) 0 0;
+    padding: var(--s-4) 0 0;
+    border-top: 1px solid var(--line);
+}
+
+.iv-panel-meta > div {
+    min-width: 0;
+}
+
+.iv-panel-meta dt {
+    margin: 0 0 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.iv-panel-meta dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+/* Demo mode: the control sits in a canvas band across the panel's foot. */
+.iv-demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    margin: var(--s-5) calc(-1 * var(--s-6)) calc(-1 * var(--s-5)) -36px;
+    padding: var(--s-4) var(--s-6) var(--s-4) 36px;
+    border-top: 1px solid var(--line);
+    background: var(--canvas);
+}
+
+.iv-demo-copy {
+    flex: 1 1 380px;
+    min-width: 0;
+}
+
+.iv-demo-copy p {
+    max-width: 78ch;
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.iv-demo-copy .iv-demo-title {
+    margin-bottom: 4px;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+}
+
+.iv-demo form {
+    margin: 0;
+}
+
+.iv-demo .btn[aria-busy="true"] {
+    cursor: progress;
+}
+
+.iv-panel-more {
+    margin: var(--s-4) 0 0;
+}
+
+/* Embedded on a record's own admin page: the same panel, a size down. */
+.iv-panel-embed {
+    padding: var(--s-5) var(--s-5) var(--s-4) 28px;
+}
+
+.iv-panel-embed .iv-seal-md {
+    width: 48px;
+    height: 48px;
+}
+
+.iv-panel-embed .iv-panel-title {
+    font-size: 1.25rem;
+}
+
+.iv-panel-embed.is-mismatch .iv-panel-head {
+    margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-5)) 0 -28px;
+    padding: var(--s-5) var(--s-5) var(--s-4) 28px;
+}
+
+.iv-panel-embed .iv-hash {
+    font-size: var(--fs-small);
+}
+
+@container block (max-width: 760px) {
+    .iv-panel {
+        padding: var(--s-5) var(--s-4) var(--s-4) 24px;
+    }
+
+    .iv-panel.is-mismatch .iv-panel-head {
+        margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-4)) 0 -24px;
+        padding: var(--s-5) var(--s-4) var(--s-4) 24px;
+    }
+
+    .iv-panel-head {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .iv-panel-badge {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    .iv-seal-md,
+    .iv-seal-xl {
+        width: 48px;
+        height: 48px;
+    }
+
+    .iv-ladder-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .iv-hash {
+        font-size: var(--fs-small);
+    }
+
+    .iv-panel-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .iv-demo {
+        margin: var(--s-4) calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) -24px;
+        padding: var(--s-4) var(--s-4) var(--s-4) 24px;
+    }
+
+    .iv-demo form,
+    .iv-demo .btn {
+        width: 100%;
+    }
+}
+
+/* ---- the record page's live wrapper ------------------------------------------------------------ */
+.iv-live-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: 0 0 var(--s-3);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-medium);
+}
+
+.iv-live-bar[hidden] {
+    display: none;
+}
+
+.iv-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-circle);
+    background: var(--zw-green);
+    box-shadow: 0 0 0 3px var(--zw-green-soft);
+}
+
+.iv-live-bar.is-paused .iv-live-dot {
+    background: var(--series-other);
+    box-shadow: 0 0 0 3px var(--chip);
+}
+
+.iv-live-toggle {
+    margin-left: auto;
+}
+
+.iv-live-panel > .iv-panel {
+    margin-bottom: var(--s-4);
+}
+
+.iv-log {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 var(--s-6);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+    list-style: none;
+    font-size: 0.8125rem;
+}
+
+.iv-log[hidden] {
+    display: none;
+}
+
+.iv-log > li {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--s-3);
+    color: var(--text-body);
+}
+
+.iv-log time {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.iv-log > li.is-bad span {
+    color: var(--zw-red-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.iv-log > li.is-good span {
+    color: var(--zw-green-ink);
+    font-weight: var(--fw-semibold);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .iv-live-bar:not(.is-paused) .iv-live-dot {
+        animation: iv-breathe 2.4s var(--ease) infinite;
+    }
+
+    .iv-panel.is-arriving {
+        animation: iv-arrive 420ms var(--ease-out) both;
+    }
+
+    .iv-panel.is-mismatch.is-arriving {
+        animation: iv-arrive 420ms var(--ease-out) both, iv-alarm 1.2s var(--ease) 2;
+    }
+}
+
+@keyframes iv-breathe {
+    0%,
+    100% { box-shadow: 0 0 0 3px var(--zw-green-soft); }
+    50% { box-shadow: 0 0 0 6px var(--zw-green-soft); }
+}
+
+@keyframes iv-arrive {
+    from { opacity: 0.35; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes iv-alarm {
+    0%,
+    100% { box-shadow: 0 0 0 0 var(--zw-red-soft); }
+    50% { box-shadow: 0 0 0 8px var(--zw-red-soft); }
+}
+
+/* ---- the audit log's "Proof" link --------------------------------------------------------------- */
+.iv-audit-proof {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 2px 10px 2px 8px;
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: var(--fw-semibold);
+    line-height: 1.6;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.iv-audit-proof .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.iv-audit-proof:hover {
+    background: var(--hover);
+}
+
+.iv-audit-proof.is-anchored .icon {
+    color: var(--zw-green);
+}
+
+.iv-audit-proof.is-pending {
+    background: transparent;
+    color: var(--text-muted);
+    padding-left: 0;
+}
+
+/* ---- the Merkle visualiser (chain/proofs/audit.php, _tree.php; public/assets/js/chain/merkle-viz.js) ----------
+ *   .mv-hero (an .iv-panel) .mv-facts .mv-chain-answer(.is-good|.is-bad) .mv-contract
+ *   .mv-proof (.mv-controls[hidden] > .mv-tamper[aria-pressed], .mv-controls-note; .mv-result.is-{good|bad};
+ *     .mv-figure > svg.mv-tree: line.mv-edge.is-{spine|sibling|promoted}.is-{idle|drawn|done|bad},
+ *     g.mv-node.is-{leaf|path|root|sibling}.is-{idle|active|done|bad|given} > rect.mv-box, text.mv-label, text.mv-hash
+ *     (.mv-s short / .mv-l long forms), svg.mv-verdict.is-{good|bad|hidden|shown}; ul.mv-legend > .mv-key.is-{role})
+ *   .mv-steps-card > ol.mv-steps > li.mv-step.is-{leaf|pair|promote|compare}.is-{idle|active|done|bad}
+ *   .mv-entry > table.mv-fields td.mv-value.is-{text|id|null|number|bytes}(.is-tampered > mark), .mv-bytes
+ *   .mv-batch > figure.mv-position (svg.mv-position-svg: .mv-position-track, -mark, -dot; .mv-position-scale)
+ */
+.mv-hero .iv-panel-meta {
+    margin-top: var(--s-5);
+}
+
+.mv-chain-answer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: var(--s-4) 0 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+}
+
+.mv-chain-answer .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.mv-chain-answer.is-good {
+    color: var(--ink);
+}
+
+.mv-chain-answer.is-good .icon {
+    color: var(--zw-green);
+}
+
+.mv-chain-answer.is-bad {
+    color: var(--zw-red-ink);
+}
+
+.mv-contract {
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.mv-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: 0 0 var(--s-4);
+}
+
+.mv-controls[hidden],
+.mv-result[hidden] {
+    display: none;
+}
+
+.mv-controls-note {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.mv-tamper[aria-pressed="true"] {
+    border-color: var(--zw-red);
+    background: var(--zw-red);
+    color: var(--paper);
+}
+
+.mv-tamper[aria-pressed="true"]:hover {
+    background: var(--zw-red-ink);
+}
+
+.mv-result {
+    margin: 0 0 var(--s-4);
+    padding: 10px 14px;
+    border-radius: var(--r-md);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.mv-result.is-good {
+    background: var(--zw-green-soft);
+    color: var(--zw-green-ink);
+}
+
+.mv-result.is-bad {
+    background: var(--zw-red-soft);
+    color: var(--zw-red-ink);
+}
+
+.mv-figure {
+    container: mvtree / inline-size;
+    margin: 0 0 var(--s-4);
+}
+
+.mv-tree {
+    display: block;
+    overflow: visible;
+    font-family: var(--font);
+}
+
+.mv-tree .mv-l {
+    display: none;
+}
+
+@container mvtree (max-width: 420px) {
+    .mv-tree .mv-hash {
+        font-size: 11.5px;
+        letter-spacing: 0;
+    }
+
+    .mv-tree .mv-node.is-root .mv-hash {
+        font-size: 12px;
+    }
+}
+
+@container mvtree (min-width: 560px) {
+    .mv-tree .mv-s {
+        display: none;
+    }
+
+    .mv-tree .mv-l {
+        display: inline;
+    }
+}
+
+.mv-box {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+}
+
+.mv-label {
+    fill: var(--text-muted);
+    font-size: 11px;
+    font-weight: var(--fw-medium);
+}
+
+.mv-hash {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: 0.02em;
+}
+
+.mv-node.is-root .mv-box {
+    stroke-width: 2.5;
+}
+
+.mv-node.is-root .mv-hash {
+    font-size: 14px;
+    font-weight: var(--fw-bold);
+}
+
+.mv-node.is-root .mv-label {
+    fill: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.mv-node.is-leaf .mv-box {
+    fill: var(--ink);
+    stroke: var(--ink);
+}
+
+.mv-node.is-leaf .mv-hash {
+    fill: var(--paper);
+}
+
+.mv-node.is-leaf .mv-label {
+    fill: var(--text-on-ink-muted);
+}
+
+.mv-node.is-sibling .mv-box {
+    fill: var(--canvas);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+}
+
+.mv-node.is-sibling .mv-hash {
+    fill: var(--text-body);
+}
+
+.mv-node.is-idle .mv-box {
+    fill: var(--paper);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+}
+
+.mv-node.is-idle .mv-hash {
+    fill: var(--text-muted);
+}
+
+.mv-node.is-leaf.is-idle .mv-box {
+    fill: var(--canvas);
+}
+
+.mv-node.is-leaf.is-idle .mv-label {
+    fill: var(--text-muted);
+}
+
+.mv-node.is-active .mv-box {
+    fill: var(--zw-gold-soft);
+    stroke: var(--ink);
+    stroke-width: 2;
+}
+
+.mv-node.is-active .mv-hash,
+.mv-node.is-leaf.is-active .mv-hash {
+    fill: var(--ink);
+}
+
+.mv-node.is-leaf.is-active .mv-label {
+    fill: var(--text-muted);
+}
+
+.mv-node.is-bad .mv-box {
+    fill: var(--zw-red-soft);
+    stroke: var(--zw-red);
+    stroke-width: 2;
+}
+
+.mv-node.is-bad .mv-hash {
+    fill: var(--zw-red-ink);
+}
+
+.mv-node.is-leaf.is-bad .mv-box {
+    fill: var(--zw-red);
+    stroke: var(--zw-red);
+}
+
+.mv-node.is-leaf.is-bad .mv-hash,
+.mv-node.is-leaf.is-bad .mv-label {
+    fill: var(--paper);
+}
+
+.mv-edge {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.mv-edge.is-sibling {
+    stroke-width: 1.5;
+}
+
+.mv-edge.is-idle {
+    stroke: var(--line);
+}
+
+.mv-edge.is-bad {
+    stroke: var(--zw-red);
+}
+
+.mv-verdict-disc {
+    fill: var(--zw-green);
+}
+
+.mv-verdict.is-bad .mv-verdict-disc {
+    fill: var(--zw-red);
+}
+
+.mv-verdict-glyph {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mv-verdict.is-good .mv-when-bad,
+.mv-verdict.is-bad .mv-when-good {
+    display: none;
+}
+
+.mv-verdict.is-hidden {
+    opacity: 0;
+}
+
+.mv-verdict-text {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.mv-verdict-sub {
+    fill: var(--text-muted);
+    font-size: 11px;
+    font-weight: var(--fw-medium);
+}
+
+.mv-verdict.is-bad .mv-verdict-sub {
+    fill: var(--zw-red-ink);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .mv-box {
+        transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease);
+    }
+
+    .mv-edge.is-drawn {
+        stroke-dasharray: 1;
+        animation: mv-edge 360ms var(--ease-out) both;
+    }
+
+    .mv-node.is-active .mv-box {
+        animation: mv-pulse 900ms var(--ease) infinite;
+    }
+
+    .mv-verdict.is-shown {
+        transform-box: fill-box;
+        transform-origin: 16px 16px;
+        animation: mv-pop 420ms var(--ease-out) both;
+    }
+}
+
+@keyframes mv-edge {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes mv-pulse {
+    0%,
+    100% { stroke-width: 2; }
+    50% { stroke-width: 3.5; }
+}
+
+@keyframes mv-pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: none; }
+}
+
+.mv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: 0;
+    padding: var(--s-3) 0 0;
+    border-top: 1px solid var(--line);
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    list-style: none;
+}
+
+.mv-legend > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mv-key {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    background: var(--paper);
+}
+
+.mv-key.is-leaf {
+    background: var(--ink);
+}
+
+.mv-key.is-sibling {
+    border: 1px solid var(--line-strong);
+    background: var(--canvas);
+}
+
+.mv-key.is-root {
+    border-width: 2.5px;
+}
+
+/* The recomputation in words: numbered steps that fill in as the tree does. */
+.mv-steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: mv-step;
+}
+
+.mv-step {
+    position: relative;
+    padding: 10px 0 10px 36px;
+    border-bottom: 1px solid var(--line);
+    counter-increment: mv-step;
+}
+
+.mv-step:last-child {
+    border-bottom: 0;
+}
+
+.mv-step::before {
+    content: counter(mv-step);
+    position: absolute;
+    top: 10px;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-circle);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.75rem;
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.mv-step-text {
+    display: block;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+}
+
+.mv-step-hash {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.mv-step.is-idle {
+    opacity: 0.45;
+}
+
+.mv-step.is-idle::before {
+    background: var(--chip);
+    color: var(--text-muted);
+}
+
+.mv-step.is-active::before {
+    background: var(--zw-gold);
+    color: var(--ink);
+}
+
+.mv-step.is-bad::before {
+    background: var(--zw-red);
+}
+
+.mv-step.is-bad .mv-step-hash {
+    color: var(--zw-red-ink);
+}
+
+.mv-step.is-compare.is-done::before {
+    background: var(--zw-green);
+}
+
+/* The entry as hashed. */
+.mv-fields th[scope="row"] {
+    width: 1%;
+    font-weight: var(--fw-regular);
+    white-space: nowrap;
+}
+
+.mv-value {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums slashed-zero;
+    overflow-wrap: anywhere;
+}
+
+.mv-value.is-id,
+.mv-value.is-null {
+    color: var(--text-muted);
+}
+
+.mv-value.is-tampered {
+    color: var(--zw-red-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.mv-value mark {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--zw-red);
+    color: var(--paper);
+}
+
+.mv-bytes {
+    margin-top: var(--s-3);
+}
+
+.mv-bytes .chain-message-box {
+    margin: var(--s-2) 0;
+}
+
+/* Its place in the batch: one tick on a track. */
+.mv-position {
+    margin: 0 0 var(--s-4);
+}
+
+.mv-position-svg {
+    display: block;
+    overflow: visible;
+}
+
+.mv-position-track {
+    fill: var(--chart-track);
+}
+
+.mv-position-mark {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.mv-position-dot {
+    fill: var(--ink);
+    stroke: var(--paper);
+    stroke-width: 2;
+}
+
+.mv-position-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.mv-batch-facts {
+    margin-bottom: var(--s-4);
+}
+
+@media print {
+    .mv-controls,
+    .mv-result,
+    .iv-demo,
+    .iv-live-bar,
+    .iv-log {
+        display: none;
+    }
+}
+
+/* ==== end §5c ========================================================================= */
+
+/* ==== §5d Attestation network graph + ZRP grant monitor (stage 7, 'network-zrp') ===== */
+/*
+ * Classes (views chain/network/index.php, zrp/monitor/*.php; scripts js/chain/network.js, js/chain/zrp-monitor.js):
+ *   .net (a .chart panel) > .net-legends > .net-legend(-nodes) (.net-key-line.sN|.is-dashed, svg.net-key-glyph)
+ *     + .net-stage[data-net-stage] > svg.net-svg (.net-edges > line.net-edge.sN(.is-imported), .net-nodes >
+ *     g.net-node.k-<kind>(.is-hub) > g.net-glyph > .net-shape(.is-ink|.is-paper) + .net-shape-inset, .net-labels >
+ *     text.net-label(.is-major)) + svg.net-hits (a|g.chart-hit.net-hit > circle.chart-hit-area)
+ *     + .net-replay[data-net-replay] (.net-replay-controls, .net-scrub > svg.net-scrub-bars + input.net-scrub-range
+ *     + .net-scrub-axis) + details.net-table          the attestation network
+ *   States the script sets: .net.is-focusing with .is-lit on the focused node, its neighbours and its edges;
+ *     .is-future on what did not exist yet at the replay's date.
+ *   .net-filters (.net-types, .net-type-option)  .net-read  .net-hubs          page furniture
+ *
+ * Geometry: the drawing scales with its viewBox (1120 units wide), so labels and glyphs are re-sized per container
+ * width below to keep a true size on screen; edges are non-scaling strokes (their width is real pixels).
+ */
+
+/* ---- the filter row --------------------------------------------------------------------------- */
+.net-filters { margin-bottom: 0; }
+
+.net-types {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.net-types legend {
+    margin-bottom: 6px;
+    padding: 0;
+    color: var(--text-body);
+    font-size: 0.8125rem;
+    font-weight: var(--fw-semibold);
+}
+
+.net-type-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    min-height: 44px;
+    align-items: center;
+}
+
+.net-type-option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    color: var(--ink);
+    font-size: var(--fs-ui);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
+.net-type-option input {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    accent-color: var(--ink);
+}
+
+/* ---- legend keys ------------------------------------------------------------------------------ */
+.net-legends {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+}
+
+.net-legend { align-items: center; }
+
+.net-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.net-key-line {
+    display: inline-block;
+    flex: none;
+    width: 20px;
+    height: 0;
+    border-top: 3px solid var(--mark, var(--ink));
+    border-radius: var(--r-pill);
+}
+
+.net-key-line.is-dashed {
+    border-top-style: dashed;
+    border-top-width: 2px;
+    border-radius: 0;
+}
+
+.net-key-line.is-dashed:not(.s2, .s3, .s4) { border-top-color: var(--text-body); }
+
+.net-key-glyph {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    overflow: visible;
+}
+
+/* ---- the stage: two stacked SVGs, the drawing and its targets ------------------------------------ */
+.net-stage {
+    container: net / inline-size;
+    position: relative;
+    margin: 0 calc(-1 * var(--s-2));
+}
+
+.net-svg,
+.net-hits {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.net-hits {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
+
+.net-edge {
+    fill: none;
+    stroke: var(--mark);
+    stroke-linecap: round;
+    stroke-opacity: 0.72;
+    transition: opacity var(--dur) var(--ease), stroke-opacity var(--dur) var(--ease);
+}
+
+.net-edge.is-imported {
+    stroke-dasharray: 6 4;
+    stroke-linecap: butt;
+    stroke-opacity: 0.85;
+}
+
+/* Nodes are ink and paper only: the colour on this chart belongs to the record types. A 2px paper ring keeps a
+   glyph readable where edges cross under it. */
+.net-shape {
+    stroke: var(--paper);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.net-shape.is-ink { fill: var(--ink); }
+
+.net-shape.is-paper {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.75;
+}
+
+.net-shape-inset {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 1.75;
+    vector-effect: non-scaling-stroke;
+}
+
+.net-key-glyph .net-shape.is-ink { stroke-width: 0; }
+
+.net-node { transition: opacity var(--dur) var(--ease); }
+
+.net-label {
+    fill: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: var(--fw-semibold);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: opacity var(--dur) var(--ease);
+}
+
+.net-label:not(.is-major) {
+    fill: var(--text-body);
+    font-weight: var(--fw-medium);
+}
+
+/* Targets: at least 24px, invisible until focused (charts.css draws the 2px ink focus outline). */
+.net-hit { cursor: default; }
+a.net-hit { cursor: pointer; }
+.net-hit .chart-hit-area { vector-effect: non-scaling-stroke; }
+
+/* Focus and hover (network.js): the node, its neighbours and the edges between them stay; the rest recedes. */
+.net.is-focusing .net-edge:not(.is-lit) { stroke-opacity: 0.08; }
+.net.is-focusing .net-edge.is-lit { stroke-opacity: 1; }
+.net.is-focusing .net-node:not(.is-lit),
+.net.is-focusing .net-label:not(.is-lit) { opacity: 0.22; }
+
+/* The replay (network.js): what did not exist yet on the chosen day is not drawn and cannot be focused. */
+.net-edge.is-future,
+.net-node.is-future,
+.net-label.is-future,
+.net-hit.is-future { display: none; }
+
+/* Keep a true size on screen as the drawing scales down: bigger user units, bigger glyphs, fewer labels. */
+@container net (max-width: 899px) {
+    .net-label { font-size: 17px; stroke-width: 5px; }
+    .net-glyph, .net-hit .chart-hit-area { transform: scale(1.25); }
+}
+
+/* A phone gets the tall frame: the same layout transposed, labels placed for it (22 units, glyphs ×1.6). */
+.net-frame { position: relative; }
+.net-frame-tall { display: none; }
+
+@container net (max-width: 599px) {
+    .net-frame-wide { display: none; }
+    .net-frame-tall { display: block; }
+    .net-frame-tall .net-label { font-size: 22px; stroke-width: 6px; }
+    .net-frame-tall .net-glyph { transform: scale(1.6); }
+    .net-frame-tall .net-hit .chart-hit-area { transform: scale(1.9); }
+}
+
+/* ---- the replay: a scrubber over the attestations per month -------------------------------------- */
+.net-replay {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.net-replay[hidden] { display: none; }
+
+.net-replay-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+}
+
+.net-replay-readout {
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    font-variant-numeric: tabular-nums;
+}
+
+.net-scrub {
+    position: relative;
+    display: grid;
+    gap: 4px;
+}
+
+.net-scrub-bars {
+    display: block;
+    width: 100%;
+    height: 32px;
+}
+
+.net-scrub-bar { fill: var(--line-strong); }
+.net-scrub-bar.is-past { fill: var(--ink); }
+
+.net-scrub-range {
+    width: 100%;
+    min-height: 24px;
+    margin: 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+}
+
+.net-scrub-axis {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- the tables and the cards under the graph ------------------------------------------------- */
+.net-type-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    white-space: nowrap;
+}
+
+.net-refs {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.net-read-list {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+}
+
+.net-read-list > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 9.5rem) minmax(0, 1fr);
+    gap: var(--s-3);
+}
+
+.net-read-list dt {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.net-read-list dd {
+    margin: 0;
+    color: var(--text-body);
+}
+
+@container block (max-width: 460px) {
+    .net-read-list > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+    .net-edge,
+    .net-node,
+    .net-label { transition: none; }
+}
+
+@media print {
+    .net-replay { display: none; }
+    .net-edge.is-future,
+    .net-node.is-future,
+    .net-label.is-future { display: inline; }
+}
+
+/* ---- end of the network; the ZRP grant monitor follows ---------------------------------------- */
+
+/*
+ * The grant monitor (/zrp/monitor): .zrp-mon-grid(.is-ended) > article.zrp-mon-card(.is-live|.is-soon|.is-lapsed|
+ * .is-unknown) > .zrp-mon-top (.zrp-ring-wrap.tone-ink|tone-warning|tone-lapsed(.is-small) > svg.zrp-ring
+ * (.zrp-ring-track, .zrp-ring-arc(.is-empty), .zrp-ring-figure, .zrp-ring-unit) + .zrp-mon-head (.zrp-mon-title >
+ * .zrp-mon-ref, .zrp-mon-live, dl.zrp-mon-facts)) + .zrp-mon-mismatch + details.zrp-mon-steps (reuses §4's
+ * .zrp-chain-history rail) + .zrp-mon-sign (the §1 chain-action) + .zrp-mon-actions (.zrp-mon-revoke).
+ * Page furniture: .zrp-mon-section, .zrp-mon-contract, .zrp-mon-banner, .zrp-mon-note, .zrp-mon-count.
+ * .zrp-ring-mini: the small ring zrp-monitor.js draws into the grants page's [data-zrp-ring] slots.
+ */
+.zrp-mon-banner { margin-bottom: var(--s-5); }
+
+.zrp-mon-section .section-head { align-items: flex-end; }
+
+.zrp-mon-contract {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    color: var(--text-body);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.zrp-mon-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    align-items: start;
+}
+
+@container block (min-width: 900px) {
+    .zrp-mon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.zrp-mon-card {
+    --mon-accent: var(--zw-green);
+    position: relative;
+    display: grid;
+    gap: var(--s-4);
+    min-width: 0;
+    padding: var(--s-5) var(--s-5) var(--s-5) 28px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    container: moncard / inline-size;
+}
+
+.zrp-mon-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--mon-accent);
+}
+
+.zrp-mon-card.is-soon { --mon-accent: var(--status-warning); }
+.zrp-mon-card.is-unknown { --mon-accent: var(--line-strong); }
+
+/* Greyed out: the contract no longer confirms it. Only the reference and the explanation keep full ink. */
+.zrp-mon-card.is-lapsed {
+    --mon-accent: var(--line-strong);
+    background: var(--canvas);
+}
+
+.zrp-mon-card.is-lapsed .zrp-mon-facts dd,
+.zrp-mon-card.is-lapsed .zrp-mon-live { color: var(--text-muted); }
+
+.zrp-mon-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-5);
+}
+
+@container moncard (max-width: 420px) {
+    .zrp-mon-top { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+}
+
+/* ---- the countdown ring ------------------------------------------------------------------------ */
+.zrp-ring-wrap {
+    flex: none;
+    width: 120px;
+    height: 120px;
+}
+
+.zrp-ring-wrap.is-small {
+    width: 88px;
+    height: 88px;
+}
+
+.zrp-ring {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.zrp-ring-track {
+    fill: none;
+    stroke: var(--chart-track);
+    stroke-width: 9;
+}
+
+.zrp-ring-arc {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.zrp-ring-arc.is-empty { display: none; }
+
+.tone-warning .zrp-ring-track { stroke: var(--zw-gold-soft); }
+.tone-warning .zrp-ring-arc { stroke: var(--status-warning); }
+.tone-lapsed .zrp-ring-track { stroke: var(--line); }
+
+.zrp-ring-figure {
+    fill: var(--ink);
+    font-family: var(--font);
+    font-size: 21px;
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+.zrp-ring-unit {
+    fill: var(--text-muted);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: var(--fw-medium);
+}
+
+.zrp-ring-figure.is-long { font-size: 18px; }
+
+.tone-lapsed .zrp-ring-figure {
+    fill: var(--text-muted);
+    font-size: 18px;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .zrp-ring-arc { transition: stroke-dasharray var(--dur-slow) var(--ease), stroke var(--dur) var(--ease); }
+}
+
+/* ---- the card's head ------------------------------------------------------------------------- */
+.zrp-mon-head {
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+}
+
+.zrp-mon-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+}
+
+.zrp-mon-ref {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: var(--fw-bold);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.zrp-mon-ref a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.zrp-mon-ref a:hover { text-decoration: underline; }
+
+.zrp-mon-live {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin: 0;
+    color: var(--text-body);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+}
+
+.zrp-mon-live .icon { flex: none; margin-top: 2px; }
+.zrp-mon-card.is-live .zrp-mon-live .icon { color: var(--zw-green); }
+
+.zrp-mon-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3) var(--s-5);
+    margin: 0;
+}
+
+@container moncard (max-width: 420px) {
+    .zrp-mon-facts { grid-template-columns: minmax(0, 1fr); }
+}
+
+.zrp-mon-facts > div { min-width: 0; }
+
+.zrp-mon-facts dt {
+    margin-bottom: 2px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.zrp-mon-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.zrp-mon-num { font-variant-numeric: tabular-nums; }
+
+.zrp-mon-note {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+}
+
+.zrp-mon-mismatch { margin: 0; }
+
+.zrp-mon-steps > summary { font-size: var(--fs-small); }
+
+.zrp-mon-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: var(--r-pill);
+    background: var(--chip);
+    color: var(--ink);
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums;
+}
+
+.zrp-mon-steps .zrp-chain-history { margin-top: var(--s-3); }
+
+.zrp-mon-sign .chain-action { margin: 0; }
+
+.zrp-mon-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+}
+
+.zrp-mon-actions > .btn-ghost { margin-left: auto; }
+
+.zrp-mon-revoke { flex: 1 1 260px; min-width: 0; }
+
+.zrp-mon-revoke > summary {
+    color: var(--zw-red-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.zrp-mon-revoke form {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    max-width: none;
+    padding-top: var(--s-2);
+}
+
+.zrp-mon-revoke .field {
+    width: 100%;
+    margin: 0;
+}
+
+/* ---- the small ring on the grants page's cards (drawn by zrp-monitor.js into [data-zrp-ring]) ------------- */
+.zrp-ring-mini {
+    display: block;
+    width: 28px;
+    height: 28px;
+    overflow: visible;
+}
+
+.zrp-ring-mini .zrp-ring-track,
+.zrp-ring-mini .zrp-ring-arc { stroke-width: 14; }
+
+/* ==== end §5d ========================================================================= */

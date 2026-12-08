@@ -1,0 +1,21 @@
+{
+  "name": "potvms-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "POTVMS chain bridge (Path B): a localhost-only signing service for system transactions. No personal data on chain.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "ethers": "6.17.0",
+    "express": "5.2.1"
+  },
+  "devDependencies": {
+    "ganache": "7.9.2"
+  }
+}

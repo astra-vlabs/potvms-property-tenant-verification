@@ -1,0 +1,74 @@
+{
+    "name": "7 leaves",
+    "description": "Leaves are in batch order (audit_merkle_leaves.seq). Parents are keccak256(min(a,b) ‖ max(a,b)) over the raw 32-byte values; an odd node is promoted unchanged; a one-leaf root is the leaf. proofs[i] lists the sibling hashes from leaf i to the root (promotions contribute nothing), exactly what OpenZeppelin MerkleProof.verify expects. levels[0] is the leaves, the last level is [root].",
+    "leaves": [
+        "0x3c02816b4792086509c467e003b4c4e110b28b97007921effaba882ac42da992",
+        "0xc89c58f4aa04546d6bd423bd3de3ac81044bd0bdfe9ce235f144da70622ab95d",
+        "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+        "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+        "0x5844308a66d6c7b5bacfba7d59bd4d368b4f1ca3cfd62acb3a8bf1e35ccb0c25",
+        "0xfc3069918fa432f244dad28941b6f2f72beead4fdb7eadae27ff42efe65f392a",
+        "0xfcc654d20417b4b63afb7e39450b6851d9dc15dbc88cde020b1211d30f4283ad"
+    ],
+    "root": "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f",
+    "proofs": [
+        [
+            "0xc89c58f4aa04546d6bd423bd3de3ac81044bd0bdfe9ce235f144da70622ab95d",
+            "0xacc3ef7f6c5627608d0d3a9cd71a579149cfa14098b6fbd89384888c4b5d9c5b",
+            "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+        ],
+        [
+            "0x3c02816b4792086509c467e003b4c4e110b28b97007921effaba882ac42da992",
+            "0xacc3ef7f6c5627608d0d3a9cd71a579149cfa14098b6fbd89384888c4b5d9c5b",
+            "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+        ],
+        [
+            "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+            "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+        ],
+        [
+            "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+            "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+            "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+        ],
+        [
+            "0xfc3069918fa432f244dad28941b6f2f72beead4fdb7eadae27ff42efe65f392a",
+            "0xfcc654d20417b4b63afb7e39450b6851d9dc15dbc88cde020b1211d30f4283ad",
+            "0xa04fd68fb92dffff633a7731368b95ab2e51334efca2da583c04f823c639f49c"
+        ],
+        [
+            "0x5844308a66d6c7b5bacfba7d59bd4d368b4f1ca3cfd62acb3a8bf1e35ccb0c25",
+            "0xfcc654d20417b4b63afb7e39450b6851d9dc15dbc88cde020b1211d30f4283ad",
+            "0xa04fd68fb92dffff633a7731368b95ab2e51334efca2da583c04f823c639f49c"
+        ],
+        [
+            "0x69b37e8207daf7a42194d49666c033a5e5777c4586b251470397f7cf73d64a01",
+            "0xa04fd68fb92dffff633a7731368b95ab2e51334efca2da583c04f823c639f49c"
+        ]
+    ],
+    "levels": [
+        [
+            "0x3c02816b4792086509c467e003b4c4e110b28b97007921effaba882ac42da992",
+            "0xc89c58f4aa04546d6bd423bd3de3ac81044bd0bdfe9ce235f144da70622ab95d",
+            "0xc90ec6b53e41865a644ed52e7fa5f45acaef0009d3e75dbe94d645a888d0302b",
+            "0x4ecf67c2ee6e087df064a5e1cb8e15bcf82e2cd260550b323bf68bb88420e89a",
+            "0x5844308a66d6c7b5bacfba7d59bd4d368b4f1ca3cfd62acb3a8bf1e35ccb0c25",
+            "0xfc3069918fa432f244dad28941b6f2f72beead4fdb7eadae27ff42efe65f392a",
+            "0xfcc654d20417b4b63afb7e39450b6851d9dc15dbc88cde020b1211d30f4283ad"
+        ],
+        [
+            "0x9e6e301407a05e4ce084076eb7913c86b0f4821c7b68fd7392deb77490738776",
+            "0xacc3ef7f6c5627608d0d3a9cd71a579149cfa14098b6fbd89384888c4b5d9c5b",
+            "0x69b37e8207daf7a42194d49666c033a5e5777c4586b251470397f7cf73d64a01",
+            "0xfcc654d20417b4b63afb7e39450b6851d9dc15dbc88cde020b1211d30f4283ad"
+        ],
+        [
+            "0xa04fd68fb92dffff633a7731368b95ab2e51334efca2da583c04f823c639f49c",
+            "0x2558bc404eb3b0706d2776f68c2e6d082f23f9a5ad7c98f6d69fd568e1fb10ea"
+        ],
+        [
+            "0x3f3e06091e9c641083593276fd4dfc55332819cac10acc4480ff05cc82c8c92f"
+        ]
+    ]
+}

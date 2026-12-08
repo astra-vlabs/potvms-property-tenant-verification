@@ -1,0 +1,1389 @@
+{
+    "description": "Selectors (functions, errors) and topics (events) of every item of the six compiled ABIs, from ethers Interface.",
+    "functions": [
+        {
+            "contract": "POTVMSRegistry",
+            "name": "acceptAdmin",
+            "signature": "acceptAdmin()",
+            "selector": "0x0e18b681"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "accessLevelOf",
+            "signature": "accessLevelOf(address)",
+            "selector": "0x17dc688d"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "admin",
+            "signature": "admin()",
+            "selector": "0xf851a440"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "commitInstitution",
+            "signature": "commitInstitution(bytes32,bytes32)",
+            "selector": "0xcfee250a"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "grantRole",
+            "signature": "grantRole(address,uint8,bytes32,uint8)",
+            "selector": "0x9ecad327"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "hasRole",
+            "signature": "hasRole(address,uint8)",
+            "selector": "0x95a8c58d"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "importsSealed",
+            "signature": "importsSealed()",
+            "selector": "0x7b33926f"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "institutionCommitment",
+            "signature": "institutionCommitment(bytes32)",
+            "selector": "0x145af24e"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "institutionOf",
+            "signature": "institutionOf(address)",
+            "selector": "0xa3bbd439"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "isAdmin",
+            "signature": "isAdmin(address)",
+            "selector": "0x24d7806c"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "isIssuer",
+            "signature": "isIssuer(address)",
+            "selector": "0x877b9a67"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "LEVEL_CONFIRMATION",
+            "signature": "LEVEL_CONFIRMATION()",
+            "selector": "0xe2212454"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "LEVEL_INVESTIGATIVE",
+            "signature": "LEVEL_INVESTIGATIVE()",
+            "selector": "0x02902797"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "LEVEL_NONE",
+            "signature": "LEVEL_NONE()",
+            "selector": "0xa511c367"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "LEVEL_OVERSIGHT",
+            "signature": "LEVEL_OVERSIGHT()",
+            "selector": "0x5a089fa6"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "LEVEL_VALIDITY",
+            "signature": "LEVEL_VALIDITY()",
+            "selector": "0x7b7e954b"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "memberOf",
+            "signature": "memberOf(address)",
+            "selector": "0x3b4c9891"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "pause",
+            "signature": "pause()",
+            "selector": "0x8456cb59"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "paused",
+            "signature": "paused()",
+            "selector": "0x5c975abb"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "pendingAdmin",
+            "signature": "pendingAdmin()",
+            "selector": "0x26782247"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "revokeRole",
+            "signature": "revokeRole(address)",
+            "selector": "0x80e52e3f"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "roleOf",
+            "signature": "roleOf(address)",
+            "selector": "0xa5d7827e"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "sealImports",
+            "signature": "sealImports()",
+            "selector": "0xb99b29fa"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "transferAdmin",
+            "signature": "transferAdmin(address)",
+            "selector": "0x75829def"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "unpause",
+            "signature": "unpause()",
+            "selector": "0x3f4ba83a"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "anchorProperty",
+            "signature": "anchorProperty(bytes32,bytes32,bytes32)",
+            "selector": "0x2d1cf645"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "endorseProperty",
+            "signature": "endorseProperty(bytes32,bytes32,bytes32)",
+            "selector": "0x1c751747"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "exists",
+            "signature": "exists(bytes32)",
+            "selector": "0x38a699a4"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "importProperty",
+            "signature": "importProperty(bytes32,bytes32,bytes32,address,bool)",
+            "selector": "0x830e6242"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "isEndorsed",
+            "signature": "isEndorsed(bytes32)",
+            "selector": "0x4fc2aa45"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "isManager",
+            "signature": "isManager(bytes32,address)",
+            "selector": "0x038777f8"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "managerOf",
+            "signature": "managerOf(bytes32)",
+            "selector": "0x22380bb9"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "propertyOf",
+            "signature": "propertyOf(bytes32)",
+            "selector": "0x40331050"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "propertyOfStand",
+            "signature": "propertyOfStand(bytes32)",
+            "selector": "0x3a4af6e8"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "recommit",
+            "signature": "recommit(bytes32,bytes32,bytes32,bool)",
+            "selector": "0x967bc4c5"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "registry",
+            "signature": "registry()",
+            "selector": "0x7b103999"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "transferManagement",
+            "signature": "transferManagement(bytes32,address)",
+            "selector": "0xb105d358"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "confirmTenancy",
+            "signature": "confirmTenancy(bytes32,bytes32)",
+            "selector": "0xe8db7c95"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "coverageEnd",
+            "signature": "coverageEnd(bytes32)",
+            "selector": "0x64b0a468"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "DAY",
+            "signature": "DAY()",
+            "selector": "0x27cfe856"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "endTenancy",
+            "signature": "endTenancy(bytes32,uint8)",
+            "selector": "0x4e5c8f4c"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "importTenancy",
+            "signature": "importTenancy((bytes32,bytes32,bytes32,address,bytes32,uint64,uint64,uint64,uint8))",
+            "selector": "0x2137c2be"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "isActive",
+            "signature": "isActive(bytes32)",
+            "selector": "0x5c36901c"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "isTwoPartyAttested",
+            "signature": "isTwoPartyAttested(bytes32)",
+            "selector": "0xdf5bdcb1"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "MAX_DATE",
+            "signature": "MAX_DATE()",
+            "selector": "0x932618cc"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "MAX_OCCUPANCY_PER_SPACE",
+            "signature": "MAX_OCCUPANCY_PER_SPACE()",
+            "selector": "0x5e7fcc01"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "occupancyOf",
+            "signature": "occupancyOf(bytes32,bytes32)",
+            "selector": "0xe88a4fcd"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "properties",
+            "signature": "properties()",
+            "selector": "0xfcd802b1"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "proposalDigest",
+            "signature": "proposalDigest(bytes32,bytes32,address,bytes32,uint64,uint64)",
+            "selector": "0x23ac072f"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "proposalDigestOf",
+            "signature": "proposalDigestOf(bytes32)",
+            "selector": "0x534e99aa"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "proposeTenancy",
+            "signature": "proposeTenancy(bytes32,bytes32,bytes32,address,bytes32,uint64,uint64)",
+            "selector": "0xce0dfdb2"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "recommit",
+            "signature": "recommit(bytes32,bytes32,uint64)",
+            "selector": "0xb1fe02b4"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "registry",
+            "signature": "registry()",
+            "selector": "0x7b103999"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "rejectTenancy",
+            "signature": "rejectTenancy(bytes32,bytes32)",
+            "selector": "0x1da52e75"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "startDateOf",
+            "signature": "startDateOf(bytes32)",
+            "selector": "0xbbcb08d0"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "statusOf",
+            "signature": "statusOf(bytes32)",
+            "selector": "0xc7df14e2"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "tenancyOf",
+            "signature": "tenancyOf(bytes32)",
+            "selector": "0x1bc98098"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "termEnd",
+            "signature": "termEnd(bytes32)",
+            "selector": "0xfa30205b"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "certificateOf",
+            "signature": "certificateOf(bytes32)",
+            "selector": "0x27027589"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "importCertificate",
+            "signature": "importCertificate(bytes32,bytes32,bytes32,uint64,uint64,uint64,uint8)",
+            "selector": "0xd20072fb"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "issueCertificate",
+            "signature": "issueCertificate(bytes32,bytes32,bytes32,uint64,uint64)",
+            "selector": "0x469fa156"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "provenanceOf",
+            "signature": "provenanceOf(bytes32)",
+            "selector": "0x627b7043"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "recordOf",
+            "signature": "recordOf(bytes32)",
+            "selector": "0xd1c60a3a"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "registry",
+            "signature": "registry()",
+            "selector": "0x7b103999"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "revokeCertificate",
+            "signature": "revokeCertificate(bytes32,uint8)",
+            "selector": "0xc6da2c1d"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "statusOf",
+            "signature": "statusOf(bytes32)",
+            "selector": "0xc7df14e2"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "tenancies",
+            "signature": "tenancies()",
+            "selector": "0xbea77157"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "verify",
+            "signature": "verify(bytes32)",
+            "selector": "0x75e36616"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "anchorBatch",
+            "signature": "anchorBatch(bytes32,uint64,uint64,uint32)",
+            "selector": "0xe9de5f6d"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "batchCount",
+            "signature": "batchCount()",
+            "selector": "0x06f13056"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "batchOf",
+            "signature": "batchOf(bytes32)",
+            "selector": "0xaee05732"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "isAnchored",
+            "signature": "isAnchored(bytes32)",
+            "selector": "0x4f0b5801"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "MAX_BATCH_SIZE",
+            "signature": "MAX_BATCH_SIZE()",
+            "selector": "0xcfdbf254"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "nextSeq",
+            "signature": "nextSeq()",
+            "selector": "0xfb6320d0"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "registry",
+            "signature": "registry()",
+            "selector": "0x7b103999"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "rootAt",
+            "signature": "rootAt(uint256)",
+            "selector": "0xca2869a0"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "verifyEntry",
+            "signature": "verifyEntry(bytes32,bytes32[],bytes32)",
+            "selector": "0xcbe3e4e8"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "voidBatch",
+            "signature": "voidBatch(bytes32)",
+            "selector": "0xf4092d7e"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "decide",
+            "signature": "decide(bytes32,bytes32,bool,uint8,uint64)",
+            "selector": "0x6bb2eb2b"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "expire",
+            "signature": "expire(bytes32)",
+            "selector": "0xc6441798"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "extend",
+            "signature": "extend(bytes32,uint64)",
+            "selector": "0xc991a24b"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "grantOf",
+            "signature": "grantOf(bytes32)",
+            "selector": "0x9aee26f1"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "isAccessActive",
+            "signature": "isAccessActive(bytes32,uint8)",
+            "selector": "0x24212327"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "MAX_GRANT_DURATION",
+            "signature": "MAX_GRANT_DURATION()",
+            "selector": "0x78d10e55"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "registry",
+            "signature": "registry()",
+            "selector": "0x7b103999"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "requestAccess",
+            "signature": "requestAccess(bytes32,bytes32,uint8,uint64)",
+            "selector": "0xb511dbcf"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "requestDigest",
+            "signature": "requestDigest(address,bytes32,uint8,uint64)",
+            "selector": "0x9fd3eccc"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "requestDigestOf",
+            "signature": "requestDigestOf(bytes32)",
+            "selector": "0x377d1c17"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "revoke",
+            "signature": "revoke(bytes32)",
+            "selector": "0xb75c7dc6"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "SCOPE_ALL",
+            "signature": "SCOPE_ALL()",
+            "selector": "0x58089617"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "SCOPE_CURRENT_RESIDENCE",
+            "signature": "SCOPE_CURRENT_RESIDENCE()",
+            "selector": "0x98ac7831"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "SCOPE_IDENTITY_SUMMARY",
+            "signature": "SCOPE_IDENTITY_SUMMARY()",
+            "selector": "0x8d0f69a7"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "SCOPE_TENANCY_HISTORY",
+            "signature": "SCOPE_TENANCY_HISTORY()",
+            "selector": "0xc13ded0b"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "statusOf",
+            "signature": "statusOf(bytes32)",
+            "selector": "0xc7df14e2"
+        }
+    ],
+    "events": [
+        {
+            "contract": "POTVMSRegistry",
+            "name": "AdminTransferred",
+            "signature": "AdminTransferred(address,address)",
+            "topic": "0xf8ccb027dfcd135e000e9d45e6cc2d662578a8825d4c45b5e32e0adf67e79ec6"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "AdminTransferStarted",
+            "signature": "AdminTransferStarted(address,address)",
+            "topic": "0xe5cd1c804f1c9cc6d7009e4c0fb532f0e2d8863524c3323a6b3790c3f80bf25c"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "ImportsSealed",
+            "signature": "ImportsSealed(address)",
+            "topic": "0x69e914bc5399723274d7490a1b8a521e04510e0e3d169f30a0bd2ffac9fa85fb"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "InstitutionCommitted",
+            "signature": "InstitutionCommitted(bytes32,bytes32,bytes32)",
+            "topic": "0x9dd74da457ac90dd056153d9d8042f2b74e1e0675a53a3094e2bd5343625c04a"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "RegistryPaused",
+            "signature": "RegistryPaused(address)",
+            "topic": "0x0791e63d77b61bb6580956f9ccd39556c860ae1c97847fe2ee766e1d361b6baf"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "RegistryUnpaused",
+            "signature": "RegistryUnpaused(address)",
+            "topic": "0x9ba7d7851c953f6a5f0aad8bccc53ba3ecfe15944a69b407b3be74189f469818"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "RoleGranted",
+            "signature": "RoleGranted(address,uint8,bytes32,uint8)",
+            "topic": "0x566a7f990b1bef9a0f16ea52b5e16ff79973f06c09cd6a616b67706ebcde8d9a"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "RoleRevoked",
+            "signature": "RoleRevoked(address,uint8,bytes32)",
+            "topic": "0x1b53cdbeafcc4087abfb0e01ce5afac2950b0874dfeb763b35c51e29e00143c4"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "ManagementTransferred",
+            "signature": "ManagementTransferred(bytes32,address,address)",
+            "topic": "0x5e1b2ca6b3f454089460c4067bff807b705a41e9b6c42b9239278addde6033a6"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "PropertyAnchored",
+            "signature": "PropertyAnchored(bytes32,bytes32,bytes32,address)",
+            "topic": "0xa80f2e9934c5c541bde1aa79ff74e50026916d21e26425a7998c460ef8f7fdc0"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "PropertyEndorsed",
+            "signature": "PropertyEndorsed(bytes32,address,bytes32)",
+            "topic": "0x6a0b04246e44237f6eb32aaf9de4534b33844c94159d53753226872dfc49b85c"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "PropertyImported",
+            "signature": "PropertyImported(bytes32,bytes32,bytes32,address,bool)",
+            "topic": "0x55c67bd4daac9516901e09801562b870676a112682a358306fb85d8797062c87"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "PropertyRecommitted",
+            "signature": "PropertyRecommitted(bytes32,bytes32,bytes32,bytes32,bytes32,bool)",
+            "topic": "0x6138958644afe54f188e310660785006e02db5fdbb5e943d7c8aba801de47ac8"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyConfirmed",
+            "signature": "TenancyConfirmed(bytes32,address,bytes32)",
+            "topic": "0x64c1e7853083cce5571935892dd9b057396f40d19c4e13ffe33216dc5dc9e3e2"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyEnded",
+            "signature": "TenancyEnded(bytes32,address,uint8,uint64)",
+            "topic": "0x9274d5f71eb109896f41098071d45559342e25f5a7345583bfd8584dc530ee3a"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyImported",
+            "signature": "TenancyImported(bytes32,bytes32,bytes32,address,bytes32,uint64,uint64,uint64,uint8)",
+            "topic": "0x72b325a13cf9ecfff709e50eb4a2d2f8149222660a5e5e335b0e036d243f653a"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyProposed",
+            "signature": "TenancyProposed(bytes32,bytes32,bytes32,address,address,bytes32,uint64,uint64)",
+            "topic": "0xab2cd8b8135bf154a1deb3715ebd7ce0731a54e29cf6071659d04aad3264e8f0"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyRecommitted",
+            "signature": "TenancyRecommitted(bytes32,bytes32,bytes32,uint64,uint64)",
+            "topic": "0x70231fd4302b43ca606731c298cf35873099652adb02000d6c8307b3542e1243"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyRejected",
+            "signature": "TenancyRejected(bytes32,address,bytes32)",
+            "topic": "0xf455f3b15c641ff2984d558d091cc08bc7656c71d6cabca89db49c5671eb96ec"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "CertificateImported",
+            "signature": "CertificateImported(bytes32,bytes32,bytes32,uint64,uint64,uint64,uint8)",
+            "topic": "0x24ea097713578dcc6d4b08cdd69f646e6cfd2785fe79984b188deb1befc777ec"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "CertificateIssued",
+            "signature": "CertificateIssued(bytes32,bytes32,bytes32,uint64,uint64)",
+            "topic": "0xa01d1e7cd7c146a3e75e658fde85305418a00cbd7e7f94ab60ec480c6fd2487b"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "CertificateRevoked",
+            "signature": "CertificateRevoked(bytes32,uint8,address)",
+            "topic": "0x25442799ef161af5604d7a7e32045f3afda8b74878fe95cb53fda666e77cd5d5"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "BatchAnchored",
+            "signature": "BatchAnchored(bytes32,uint256,uint64,uint64,uint32)",
+            "topic": "0x61a25d30120710cfd667eb15ecbf3a5375a0133a5fc1f1b0188bf9a3b806c993"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "BatchVoided",
+            "signature": "BatchVoided(bytes32,address,address)",
+            "topic": "0x3e2c63efa2289ec7a14f79e2789e099d28afa8231d6d3af74cd05e10bcb7d58d"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "AccessDecided",
+            "signature": "AccessDecided(bytes32,address,bool,uint8,uint64)",
+            "topic": "0x65401a3fe07d7e2fb5d029461dc51d43843df0ac09945d5f57239f59106c5d51"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "AccessExpired",
+            "signature": "AccessExpired(bytes32,uint64)",
+            "topic": "0x383dab19c63183f0884671ffd20e091834b72f231e8717d5cd01e333d0faa8fd"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "AccessExtended",
+            "signature": "AccessExtended(bytes32,address,uint64,uint64)",
+            "topic": "0xa4870ef6e2bbf94181506dff2ee7b747eba24e1e728eea13c4dd064b9fb3114d"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "AccessRequested",
+            "signature": "AccessRequested(bytes32,address,bytes32,bytes32,uint8,uint64)",
+            "topic": "0x0d67893cc7ecee48095c6118988bd37f8bf34adfb7a2d3ec7a8b1e16eb1a49ae"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "AccessRevoked",
+            "signature": "AccessRevoked(bytes32,address)",
+            "topic": "0xe7906b77ea165c70ad8268ce5b59b778a198edf9c1ae4118378eefdc76fce5f4"
+        }
+    ],
+    "errors": [
+        {
+            "contract": "POTVMSRegistry",
+            "name": "AlreadySealed",
+            "signature": "AlreadySealed()",
+            "selector": "0x423311c0"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "CannotRevokeAdmin",
+            "signature": "CannotRevokeAdmin(address)",
+            "selector": "0x89dc1050"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "InvalidAccessLevel",
+            "signature": "InvalidAccessLevel(uint8,uint8)",
+            "selector": "0xaf74fd59"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "InvalidInstitution",
+            "signature": "InvalidInstitution(uint8,bytes32)",
+            "selector": "0x78549927"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "InvalidNominee",
+            "signature": "InvalidNominee(address)",
+            "selector": "0xf88b1857"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "InvalidRole",
+            "signature": "InvalidRole(uint8)",
+            "selector": "0xf17864de"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "NoRoleAssigned",
+            "signature": "NoRoleAssigned(address)",
+            "selector": "0x5590dfca"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "NotAdmin",
+            "signature": "NotAdmin(address)",
+            "selector": "0x17a84242"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "NotPaused",
+            "signature": "NotPaused()",
+            "selector": "0x6cd60201"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "NotPendingAdmin",
+            "signature": "NotPendingAdmin(address)",
+            "selector": "0x1d0022d1"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "Paused",
+            "signature": "Paused()",
+            "selector": "0x9e87fac8"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "RoleAlreadyAssigned",
+            "signature": "RoleAlreadyAssigned(address,uint8)",
+            "selector": "0x64bf4d08"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "ZeroAddress",
+            "signature": "ZeroAddress()",
+            "selector": "0xd92e233d"
+        },
+        {
+            "contract": "POTVMSRegistry",
+            "name": "ZeroValue",
+            "signature": "ZeroValue()",
+            "selector": "0x7c946ed7"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "AlreadyEndorsed",
+            "signature": "AlreadyEndorsed(bytes32)",
+            "selector": "0x4076c609"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "EndorsedPropertyLocked",
+            "signature": "EndorsedPropertyLocked(bytes32)",
+            "selector": "0x92d9169e"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "EndorsementMismatch",
+            "signature": "EndorsementMismatch(bytes32,bytes32,bytes32)",
+            "selector": "0x57fbbe54"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "ImportsSealed",
+            "signature": "ImportsSealed()",
+            "selector": "0x2dacaaef"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "InvalidManager",
+            "signature": "InvalidManager(address)",
+            "selector": "0x294f8a17"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "MissingRole",
+            "signature": "MissingRole(address,uint8)",
+            "selector": "0xbb6c1639"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "NotAdmin",
+            "signature": "NotAdmin(address)",
+            "selector": "0x17a84242"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "NotIssuer",
+            "signature": "NotIssuer(address)",
+            "selector": "0x3fd26f9e"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "NotManager",
+            "signature": "NotManager(bytes32,address)",
+            "selector": "0x5ae98979"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "Paused",
+            "signature": "Paused()",
+            "selector": "0x9e87fac8"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "PropertyExists",
+            "signature": "PropertyExists(bytes32)",
+            "selector": "0x84f41c29"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "PropertyNotFound",
+            "signature": "PropertyNotFound(bytes32)",
+            "selector": "0xf8db0d84"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "RegistryMismatch",
+            "signature": "RegistryMismatch(address)",
+            "selector": "0xc6f27828"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "StandAlreadyRegistered",
+            "signature": "StandAlreadyRegistered(bytes32,bytes32)",
+            "selector": "0x94aa0b09"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "StandLocked",
+            "signature": "StandLocked(bytes32)",
+            "selector": "0xb7854c85"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "ZeroAddress",
+            "signature": "ZeroAddress()",
+            "selector": "0xd92e233d"
+        },
+        {
+            "contract": "PropertyAnchor",
+            "name": "ZeroValue",
+            "signature": "ZeroValue()",
+            "selector": "0x7c946ed7"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "ImportsSealed",
+            "signature": "ImportsSealed()",
+            "selector": "0x2dacaaef"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "InvalidDateRange",
+            "signature": "InvalidDateRange(uint64,uint64)",
+            "selector": "0x9f8f2ef9"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "InvalidEndTime",
+            "signature": "InvalidEndTime(uint64)",
+            "selector": "0xe3c0d542"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "InvalidReasonCode",
+            "signature": "InvalidReasonCode(uint8)",
+            "selector": "0xc0a52d4d"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "InvalidRenewal",
+            "signature": "InvalidRenewal(bytes32,uint64,uint64)",
+            "selector": "0xa9603521"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "InvalidTenant",
+            "signature": "InvalidTenant(address)",
+            "selector": "0x704dedbf"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "MissingRole",
+            "signature": "MissingRole(address,uint8)",
+            "selector": "0xbb6c1639"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "NotAdmin",
+            "signature": "NotAdmin(address)",
+            "selector": "0x17a84242"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "NotIssuer",
+            "signature": "NotIssuer(address)",
+            "selector": "0x3fd26f9e"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "NotPropertyManager",
+            "signature": "NotPropertyManager(bytes32,address)",
+            "selector": "0x14d7d0b8"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "NotTenancyParty",
+            "signature": "NotTenancyParty(bytes32,address)",
+            "selector": "0x7eab7401"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "NotTenancyTenant",
+            "signature": "NotTenancyTenant(bytes32,address)",
+            "selector": "0xc99bc04b"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "Paused",
+            "signature": "Paused()",
+            "selector": "0x9e87fac8"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "PropertyNotEndorsed",
+            "signature": "PropertyNotEndorsed(bytes32)",
+            "selector": "0x46d3acb4"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "ProposalMismatch",
+            "signature": "ProposalMismatch(bytes32,bytes32)",
+            "selector": "0x06a129fc"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "ProposerNotManager",
+            "signature": "ProposerNotManager(bytes32,address)",
+            "selector": "0x3803224d"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "RegistryMismatch",
+            "signature": "RegistryMismatch(address)",
+            "selector": "0xc6f27828"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "SpaceFull",
+            "signature": "SpaceFull(bytes32,bytes32)",
+            "selector": "0xd4a60a44"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyExists",
+            "signature": "TenancyExists(bytes32)",
+            "selector": "0x3054b528"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyLapsed",
+            "signature": "TenancyLapsed(bytes32)",
+            "selector": "0xf23a0384"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyNotActive",
+            "signature": "TenancyNotActive(bytes32)",
+            "selector": "0xd73013b5"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyNotProposed",
+            "signature": "TenancyNotProposed(bytes32)",
+            "selector": "0x5fdcfc30"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "TenancyOverlap",
+            "signature": "TenancyOverlap(bytes32,bytes32)",
+            "selector": "0xec438c16"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "UnknownProperty",
+            "signature": "UnknownProperty(bytes32)",
+            "selector": "0xb8cb777e"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "ZeroAddress",
+            "signature": "ZeroAddress()",
+            "selector": "0xd92e233d"
+        },
+        {
+            "contract": "TenancyAttestation",
+            "name": "ZeroValue",
+            "signature": "ZeroValue()",
+            "selector": "0x7c946ed7"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "CertificateExists",
+            "signature": "CertificateExists(bytes32)",
+            "selector": "0x8c0d57d5"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "CertificateNotValid",
+            "signature": "CertificateNotValid(bytes32,uint8)",
+            "selector": "0x2146881c"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "CertificateOutlivesTenancy",
+            "signature": "CertificateOutlivesTenancy(uint64,uint64)",
+            "selector": "0x0c130807"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "ImportsSealed",
+            "signature": "ImportsSealed()",
+            "selector": "0x2dacaaef"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "InvalidReasonCode",
+            "signature": "InvalidReasonCode(uint8)",
+            "selector": "0xc0a52d4d"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "InvalidRevocation",
+            "signature": "InvalidRevocation(uint64)",
+            "selector": "0x526a04d0"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "InvalidValidity",
+            "signature": "InvalidValidity(uint64,uint64)",
+            "selector": "0x470cda9d"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "IssuedBeforeTenancy",
+            "signature": "IssuedBeforeTenancy(uint64,uint64)",
+            "selector": "0x5fd82bbe"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "MissingRole",
+            "signature": "MissingRole(address,uint8)",
+            "selector": "0xbb6c1639"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "NotAdmin",
+            "signature": "NotAdmin(address)",
+            "selector": "0x17a84242"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "NotIssuer",
+            "signature": "NotIssuer(address)",
+            "selector": "0x3fd26f9e"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "Paused",
+            "signature": "Paused()",
+            "selector": "0x9e87fac8"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "RegistryMismatch",
+            "signature": "RegistryMismatch(address)",
+            "selector": "0xc6f27828"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "TenancyNotActive",
+            "signature": "TenancyNotActive(bytes32)",
+            "selector": "0xd73013b5"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "TenancyNotAttested",
+            "signature": "TenancyNotAttested(bytes32)",
+            "selector": "0x6f842452"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "ZeroAddress",
+            "signature": "ZeroAddress()",
+            "selector": "0xd92e233d"
+        },
+        {
+            "contract": "CertificateRegistry",
+            "name": "ZeroValue",
+            "signature": "ZeroValue()",
+            "selector": "0x7c946ed7"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "AnchorerStillIssuer",
+            "signature": "AnchorerStillIssuer(bytes32,address)",
+            "selector": "0x79f5ae35"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "BatchAlreadyVoided",
+            "signature": "BatchAlreadyVoided(bytes32)",
+            "selector": "0xb4378ccc"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "ImportsSealed",
+            "signature": "ImportsSealed()",
+            "selector": "0x2dacaaef"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "InvalidBatchRange",
+            "signature": "InvalidBatchRange(uint64,uint64,uint32)",
+            "selector": "0x3b2ac730"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "MissingRole",
+            "signature": "MissingRole(address,uint8)",
+            "selector": "0xbb6c1639"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "NonContiguousBatch",
+            "signature": "NonContiguousBatch(uint64,uint64)",
+            "selector": "0x2539cd8c"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "NotAdmin",
+            "signature": "NotAdmin(address)",
+            "selector": "0x17a84242"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "NotIssuer",
+            "signature": "NotIssuer(address)",
+            "selector": "0x3fd26f9e"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "Paused",
+            "signature": "Paused()",
+            "selector": "0x9e87fac8"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "RegistryMismatch",
+            "signature": "RegistryMismatch(address)",
+            "selector": "0xc6f27828"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "RootAlreadyAnchored",
+            "signature": "RootAlreadyAnchored(bytes32)",
+            "selector": "0xdb34c203"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "UnknownBatch",
+            "signature": "UnknownBatch(bytes32)",
+            "selector": "0x877402b0"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "ZeroAddress",
+            "signature": "ZeroAddress()",
+            "selector": "0xd92e233d"
+        },
+        {
+            "contract": "AuditAnchor",
+            "name": "ZeroValue",
+            "signature": "ZeroValue()",
+            "selector": "0x7c946ed7"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "AccessNotActive",
+            "signature": "AccessNotActive(bytes32)",
+            "selector": "0xfc3a38bb"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "ImportsSealed",
+            "signature": "ImportsSealed()",
+            "selector": "0x2dacaaef"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "InvalidDenial",
+            "signature": "InvalidDenial()",
+            "selector": "0xd5c507f1"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "InvalidExpiry",
+            "signature": "InvalidExpiry(uint64)",
+            "selector": "0x5e23ca68"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "InvalidScope",
+            "signature": "InvalidScope(uint8)",
+            "selector": "0x07f7de28"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "MissingRole",
+            "signature": "MissingRole(address,uint8)",
+            "selector": "0xbb6c1639"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "NotAdmin",
+            "signature": "NotAdmin(address)",
+            "selector": "0x17a84242"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "NotExpirable",
+            "signature": "NotExpirable(bytes32)",
+            "selector": "0x63c986ea"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "NotIssuer",
+            "signature": "NotIssuer(address)",
+            "selector": "0x3fd26f9e"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "NotPending",
+            "signature": "NotPending(bytes32,uint8)",
+            "selector": "0x4d81461b"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "OfficerNotActive",
+            "signature": "OfficerNotActive(bytes32,address)",
+            "selector": "0x7a04b6db"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "Paused",
+            "signature": "Paused()",
+            "selector": "0x9e87fac8"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "RegistryMismatch",
+            "signature": "RegistryMismatch(address)",
+            "selector": "0xc6f27828"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "RequestExists",
+            "signature": "RequestExists(bytes32)",
+            "selector": "0xa4a99c61"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "RequestMismatch",
+            "signature": "RequestMismatch(bytes32,bytes32)",
+            "selector": "0xc52d083c"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "SelfDecision",
+            "signature": "SelfDecision(bytes32)",
+            "selector": "0xd3eaa171"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "WrongInstitution",
+            "signature": "WrongInstitution(bytes32,address)",
+            "selector": "0xba0fe2c1"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "ZeroAddress",
+            "signature": "ZeroAddress()",
+            "selector": "0xd92e233d"
+        },
+        {
+            "contract": "InvestigativeAccess",
+            "name": "ZeroValue",
+            "signature": "ZeroValue()",
+            "selector": "0x7c946ed7"
+        }
+    ]
+}

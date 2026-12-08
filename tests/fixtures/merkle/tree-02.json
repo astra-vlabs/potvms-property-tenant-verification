@@ -1,0 +1,26 @@
+{
+    "name": "2 leaves",
+    "description": "Leaves are in batch order (audit_merkle_leaves.seq). Parents are keccak256(min(a,b) ‖ max(a,b)) over the raw 32-byte values; an odd node is promoted unchanged; a one-leaf root is the leaf. proofs[i] lists the sibling hashes from leaf i to the root (promotions contribute nothing), exactly what OpenZeppelin MerkleProof.verify expects. levels[0] is the leaves, the last level is [root].",
+    "leaves": [
+        "0x9d3704644c175b5ebb2062a241d65e3eb0a5235e446030656a6f5f2aac1aa99c",
+        "0x1d8af8b7c7b0954a227f39cb7b744584cb0773a7a45ae9d29946e44a8a5e168e"
+    ],
+    "root": "0xf48ff0b59c91ce330bdb13e6cbcc62bed0ee84dfc3a19c12f0471b1b17c8aa95",
+    "proofs": [
+        [
+            "0x1d8af8b7c7b0954a227f39cb7b744584cb0773a7a45ae9d29946e44a8a5e168e"
+        ],
+        [
+            "0x9d3704644c175b5ebb2062a241d65e3eb0a5235e446030656a6f5f2aac1aa99c"
+        ]
+    ],
+    "levels": [
+        [
+            "0x9d3704644c175b5ebb2062a241d65e3eb0a5235e446030656a6f5f2aac1aa99c",
+            "0x1d8af8b7c7b0954a227f39cb7b744584cb0773a7a45ae9d29946e44a8a5e168e"
+        ],
+        [
+            "0xf48ff0b59c91ce330bdb13e6cbcc62bed0ee84dfc3a19c12f0471b1b17c8aa95"
+        ]
+    ]
+}
